@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 description = "Terminal CLI for the Sonarr API"
 readme = "README.md"
+homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords = ["cli", "pvr", "servarr", "sonarr", "tv"]

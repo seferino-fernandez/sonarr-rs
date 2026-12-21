@@ -27,7 +27,7 @@ destructive gate. It is always one of the presets on `Policy`: `READ`,
 
 ```toml
 [dependencies]
-sonarr-catalog = "0.1.0"
+sonarr-catalog = "0.1"
 ```
 
 ## Features

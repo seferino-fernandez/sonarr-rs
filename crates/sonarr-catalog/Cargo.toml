@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 description = "Internal operation catalogue shared by sonarr-cli and sonarr-mcp"
 readme = "README.md"
+homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords = ["cli", "mcp", "servarr", "sonarr", "tv"]

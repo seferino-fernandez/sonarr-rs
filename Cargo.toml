@@ -11,6 +11,7 @@ members = [
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
+homepage = "https://github.com/seferino-fernandez/sonarr-rs#readme"
 repository = "https://github.com/seferino-fernandez/sonarr-rs"
 license = "MIT"
 

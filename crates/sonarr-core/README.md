@@ -40,7 +40,7 @@ Add `sonarr-core` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-sonarr-core = "0.1.0"
+sonarr-core = "0.1"
 ```
 
 [Configuration](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#configuration) in the workspace README lists

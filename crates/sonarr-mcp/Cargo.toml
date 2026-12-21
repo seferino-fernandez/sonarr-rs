@@ -5,6 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 description = "Model Context Protocol server exposing the Sonarr API to LLM clients"
 readme = "README.md"
+homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords = ["ai", "llm", "mcp", "servarr", "sonarr"]
