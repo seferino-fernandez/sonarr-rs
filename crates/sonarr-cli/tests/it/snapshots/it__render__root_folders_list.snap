@@ -1,0 +1,70 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table root-folders list
+exit 0
+--- stdout
++----+------+------------+------------+
+| ID | Path | Accessible | Free Space |
++=====================================+
+| 1  | /tv  | Yes        | 1.1 TiB    |
++----+------+------------+------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table root-folders list
+exit 0
+--- stdout
+No root folders configured.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv root-folders list
+exit 0
+--- stdout
+ID,Path,Accessible,FreeSpace
+1,/tv,true,1234567890123
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv root-folders list
+exit 0
+--- stdout
+ID,Path,Accessible,FreeSpace
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json root-folders list
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "path": "/tv",
+    "accessible": true,
+    "freeSpace": 1234567890123,
+    "unmappedFolders": []
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json root-folders list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

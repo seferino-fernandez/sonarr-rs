@@ -1,0 +1,30 @@
+{
+  "id": 3,
+  "label": "needs-search",
+  "delayProfileIds": [
+    1
+  ],
+  "importListIds": [
+    2
+  ],
+  "notificationIds": [
+    5
+  ],
+  "restrictionIds": [
+    6,
+    7
+  ],
+  "indexerIds": [
+    8
+  ],
+  "downloadClientIds": [
+    10
+  ],
+  "autoTagIds": [
+    11
+  ],
+  "seriesIds": [
+    4,
+    9
+  ]
+}

@@ -1,0 +1,145 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table series lookup breaking
+exit 0
+--- stdout
++----+----------+------+--------+-----------+-------+--------------+
+| ID | Title    | Year | Status | Monitored | TVDB  | Path         |
++==================================================================+
+| 1  | The Wire | 2002 | Ended  | Yes       | 79126 | /tv/The Wire |
++----+----------+------+--------+-----------+-------+--------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table series lookup breaking
+exit 0
+--- stdout
+No series in the library.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv series lookup breaking
+exit 0
+--- stdout
+ID,Title,Year,Status,Monitored,TVDB,Path
+1,The Wire,2002,Ended,true,79126,/tv/The Wire
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv series lookup breaking
+exit 0
+--- stdout
+ID,Title,Year,Status,Monitored,TVDB,Path
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json series lookup breaking
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "title": "The Wire",
+    "alternateTitles": [],
+    "sortTitle": "wire",
+    "status": "ended",
+    "ended": true,
+    "overview": "Baltimore drug scene, seen through the eyes of drug dealers and law enforcement.",
+    "previousAiring": "2008-03-10T02:00:00Z",
+    "network": "HBO",
+    "airTime": "21:00",
+    "images": [
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/1/poster.jpg",
+        "remoteUrl": "https://artworks.example/posters/79126.jpg"
+      }
+    ],
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "seasons": [
+      {
+        "seasonNumber": 1,
+        "monitored": true,
+        "statistics": {
+          "previousAiring": "2002-09-09T01:00:00Z",
+          "episodeFileCount": 13,
+          "episodeCount": 13,
+          "totalEpisodeCount": 13,
+          "sizeOnDisk": 20329417212,
+          "releaseGroups": [
+            "NTb"
+          ],
+          "percentOfEpisodes": 100.0
+        }
+      }
+    ],
+    "year": 2002,
+    "path": "/tv/The Wire",
+    "qualityProfileId": 1,
+    "seasonFolder": true,
+    "monitored": true,
+    "monitorNewItems": "all",
+    "useSceneNumbering": false,
+    "runtime": 60,
+    "tvdbId": 79126,
+    "tvRageId": 2532,
+    "tvMazeId": 179,
+    "tmdbId": 1438,
+    "firstAired": "2002-06-02T00:00:00Z",
+    "lastAired": "2008-03-09T00:00:00Z",
+    "seriesType": "standard",
+    "cleanTitle": "thewire",
+    "imdbId": "tt0306414",
+    "titleSlug": "the-wire",
+    "rootFolderPath": "/tv/",
+    "certification": "TV-MA",
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "tags": [],
+    "added": "2026-01-15T10:00:00Z",
+    "ratings": {
+      "votes": 51234,
+      "value": 9.3
+    },
+    "statistics": {
+      "seasonCount": 1,
+      "episodeFileCount": 13,
+      "episodeCount": 13,
+      "totalEpisodeCount": 13,
+      "sizeOnDisk": 20329417212,
+      "releaseGroups": [
+        "NTb"
+      ],
+      "percentOfEpisodes": 100.0
+    },
+    "languageProfileId": 1
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json series lookup breaking
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

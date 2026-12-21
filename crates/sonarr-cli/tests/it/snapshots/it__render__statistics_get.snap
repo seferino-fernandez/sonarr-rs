@@ -1,0 +1,146 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table statistics get
+exit 0
+--- stdout
+Library statistics
+Series
+  Total       42
+  Monitored   38
+  Completed   20
+  Continuing  17
+  Ended       24
+  Upcoming    1
+  Deleted     0
+  Standard    36
+  Daily       2
+  Anime       4
+Seasons
+  Total      187
+  Completed  160
+Episodes
+  Total       2,312
+  Monitored   2,004
+  Downloaded  1,890
+  Missing     96
+  Unaired     18
+Files
+  Episode Files  1,890
+  Size On Disk   3.5 TiB
+Quality Profiles
+  ID  Name      Series  Files  Size
+  4   HD-1080p  30      1,500  2.6 TiB
+Qualities
+  Quality      Files  Size
+  WEBDL-1080p  1,200  1.9 TiB
+Tags
+  ID  Label  Series  Files  Size
+  2   kids   5       310    381.8 GiB
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table statistics get
+exit 0
+--- stdout
+Library statistics
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv statistics get
+exit 0
+--- stdout
+Series,Monitored Series,Completed Series,Continuing Series,Ended Series,Upcoming Series,Deleted Series,Standard Series,Daily Series,Anime Series,Seasons,Completed Seasons,Episodes,Monitored Episodes,Downloaded Episodes,Missing Episodes,Unaired Episodes,Episode Files,Size On Disk
+42,38,20,17,24,1,0,36,2,4,187,160,2312,2004,1890,96,18,1890,3874512998400
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv statistics get
+exit 0
+--- stdout
+Series,Monitored Series,Completed Series,Continuing Series,Ended Series,Upcoming Series,Deleted Series,Standard Series,Daily Series,Anime Series,Seasons,Completed Seasons,Episodes,Monitored Episodes,Downloaded Episodes,Missing Episodes,Unaired Episodes,Episode Files,Size On Disk
+,,,,,,,,,,,,,,,,,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json statistics get
+exit 0
+--- stdout
+{
+  "id": 0,
+  "seriesCount": 42,
+  "monitoredSeriesCount": 38,
+  "completedSeriesCount": 20,
+  "continuingSeriesCount": 17,
+  "endedSeriesCount": 24,
+  "upcomingSeriesCount": 1,
+  "deletedSeriesCount": 0,
+  "standardSeriesCount": 36,
+  "dailySeriesCount": 2,
+  "animeSeriesCount": 4,
+  "seasonCount": 187,
+  "completedSeasonCount": 160,
+  "totalEpisodeCount": 2312,
+  "monitoredEpisodeCount": 2004,
+  "downloadedEpisodeCount": 1890,
+  "missingEpisodeCount": 96,
+  "unairedEpisodeCount": 18,
+  "episodeFileCount": 1890,
+  "sizeOnDisk": 3874512998400,
+  "qualityProfileStatistics": [
+    {
+      "qualityProfileId": 4,
+      "name": "HD-1080p",
+      "seriesCount": 30,
+      "episodeFileCount": 1500,
+      "sizeOnDisk": 2904512998400
+    }
+  ],
+  "qualityStatistics": [
+    {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "episodeFileCount": 1200,
+      "sizeOnDisk": 2104512998400
+    }
+  ],
+  "tagStatistics": [
+    {
+      "tagId": 2,
+      "label": "kids",
+      "seriesCount": 5,
+      "episodeFileCount": 310,
+      "sizeOnDisk": 410000000000
+    }
+  ]
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json statistics get
+exit 0
+--- stdout
+{
+  "qualityProfileStatistics": [],
+  "qualityStatistics": [],
+  "tagStatistics": []
+}
+␄
+--- stderr
+␄

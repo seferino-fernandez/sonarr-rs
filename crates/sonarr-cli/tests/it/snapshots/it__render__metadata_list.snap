@@ -1,0 +1,84 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table metadata list
+exit 0
+--- stdout
++----+------+----------------+---------+
+| ID | Name | Implementation | Enabled |
++======================================+
+| 5  | Kodi | XbmcMetadata   | Yes     |
++----+------+----------------+---------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table metadata list
+exit 0
+--- stdout
+No metadata providers configured.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv metadata list
+exit 0
+--- stdout
+ID,Name,Implementation,Enabled
+5,Kodi,XbmcMetadata,true
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv metadata list
+exit 0
+--- stdout
+ID,Name,Implementation,Enabled
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json metadata list
+exit 0
+--- stdout
+[
+  {
+    "id": 5,
+    "name": "Kodi",
+    "fields": [
+      {
+        "name": "seriesMetadata",
+        "value": true,
+        "privacy": "normal"
+      },
+      {
+        "name": "episodeMetadata",
+        "value": true,
+        "privacy": "normal"
+      }
+    ],
+    "implementationName": "Kodi (XBMC)",
+    "implementation": "XbmcMetadata",
+    "configContract": "XbmcMetadataSettings",
+    "tags": [],
+    "enable": true
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json metadata list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

@@ -1,0 +1,52 @@
+{
+  "id": 0,
+  "seriesCount": 42,
+  "monitoredSeriesCount": 38,
+  "completedSeriesCount": 20,
+  "continuingSeriesCount": 17,
+  "endedSeriesCount": 24,
+  "upcomingSeriesCount": 1,
+  "deletedSeriesCount": 0,
+  "standardSeriesCount": 36,
+  "dailySeriesCount": 2,
+  "animeSeriesCount": 4,
+  "seasonCount": 187,
+  "completedSeasonCount": 160,
+  "totalEpisodeCount": 2312,
+  "monitoredEpisodeCount": 2004,
+  "downloadedEpisodeCount": 1890,
+  "missingEpisodeCount": 96,
+  "unairedEpisodeCount": 18,
+  "episodeFileCount": 1890,
+  "sizeOnDisk": 3874512998400,
+  "qualityProfileStatistics": [
+    {
+      "qualityProfileId": 4,
+      "name": "HD-1080p",
+      "seriesCount": 30,
+      "episodeFileCount": 1500,
+      "sizeOnDisk": 2904512998400
+    }
+  ],
+  "qualityStatistics": [
+    {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "episodeFileCount": 1200,
+      "sizeOnDisk": 2104512998400
+    }
+  ],
+  "tagStatistics": [
+    {
+      "tagId": 2,
+      "label": "kids",
+      "seriesCount": 5,
+      "episodeFileCount": 310,
+      "sizeOnDisk": 410000000000
+    }
+  ]
+}

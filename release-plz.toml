@@ -1,0 +1,14 @@
+[workspace]
+changelog_update = false
+git_release_enable = false
+git_tag_enable = false
+
+[[package]]
+name = "sonarr-cli"
+changelog_update = true
+changelog_path = "CHANGELOG.md"
+changelog_include = ["sonarr-core", "sonarr-catalog", "sonarr-mcp"]
+git_release_enable = true
+git_release_name = "sonarr v{{ version }}"
+git_tag_enable = true
+git_tag_name = "v{{ version }}"

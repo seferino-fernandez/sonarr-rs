@@ -1,0 +1,13 @@
+{
+  "id": 41,
+  "name": "Backup",
+  "commandName": "Backup",
+  "body": { "name": "Backup", "sendUpdatesToClient": false },
+  "priority": "normal",
+  "status": "queued",
+  "result": "unknown",
+  "queued": "2026-10-21T10:00:00Z",
+  "trigger": "manual",
+  "sendUpdatesToClient": false,
+  "updateScheduledTask": true
+}

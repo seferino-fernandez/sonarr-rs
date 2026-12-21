@@ -1,0 +1,16 @@
+{
+  "id": 3,
+  "name": "Trakt Watchlist",
+  "implementation": "TraktUserImport",
+  "configContract": "TraktUserSettings",
+  "enableAutomaticAdd": true,
+  "shouldMonitor": "all",
+  "rootFolderPath": "/tv",
+  "qualityProfileId": 1,
+  "listType": "trakt",
+  "fields": [
+    { "name": "authUser", "value": "operator", "privacy": "userName" },
+    { "name": "apiKey", "label": "API Key", "value": "synthetic-token", "privacy": "apiKey" }
+  ],
+  "tags": []
+}

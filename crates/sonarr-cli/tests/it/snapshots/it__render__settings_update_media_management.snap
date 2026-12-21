@@ -1,0 +1,77 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table settings update media-management -
+exit 0
+--- stdout
+Media Management   id 1
+  Auto Unmonitor Previously Downloaded Episodes  No
+  Chmod Folder                                   755
+  Copy Using Hardlinks                           Yes
+  Create Empty Series Folders                    No
+  Delete Empty Folders                           No
+  Download Propers And Repacks                   preferAndUpgrade
+  Enable Media Info                              Yes
+  Episode Title Required                         always
+  Extra File Extensions                          srt
+  File Date                                      none
+  Import Extra Files                             No
+  Minimum Free Space When Importing              100
+  Recycle Bin                                    /recycle
+  Recycle Bin Cleanup Days                       7
+  Rescan After Refresh                           always
+  Set Permissions Linux                          No
+  Skip Free Space Check When Importing           No
+  Use Script Import                              No
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv settings update media-management -
+exit 0
+--- stdout
+Auto Unmonitor Previously Downloaded Episodes,Chmod Folder,Chown Group,Copy Using Hardlinks,Create Empty Series Folders,Delete Empty Folders,Download Propers And Repacks,Enable Media Info,Episode Title Required,Extra File Extensions,File Date,ID,Import Extra Files,Minimum Free Space When Importing,Recycle Bin,Recycle Bin Cleanup Days,Rescan After Refresh,Script Import Path,Set Permissions Linux,Skip Free Space Check When Importing,Use Script Import
+false,755,,true,false,false,preferAndUpgrade,true,always,srt,none,1,false,100,/recycle,7,always,,false,false,false
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json settings update media-management -
+exit 0
+--- stdout
+{
+  "id": 1,
+  "autoUnmonitorPreviouslyDownloadedEpisodes": false,
+  "recycleBin": "/recycle",
+  "recycleBinCleanupDays": 7,
+  "downloadPropersAndRepacks": "preferAndUpgrade",
+  "createEmptySeriesFolders": false,
+  "deleteEmptyFolders": false,
+  "fileDate": "none",
+  "rescanAfterRefresh": "always",
+  "setPermissionsLinux": false,
+  "chmodFolder": "755",
+  "chownGroup": "",
+  "episodeTitleRequired": "always",
+  "skipFreeSpaceCheckWhenImporting": false,
+  "minimumFreeSpaceWhenImporting": 100,
+  "copyUsingHardlinks": true,
+  "useScriptImport": false,
+  "scriptImportPath": "",
+  "importExtraFiles": false,
+  "extraFileExtensions": "srt",
+  "enableMediaInfo": true
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

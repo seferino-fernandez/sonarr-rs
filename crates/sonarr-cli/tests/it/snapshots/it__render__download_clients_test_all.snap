@@ -1,0 +1,91 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table download-clients test-all
+exit 3
+--- stdout
++----+------+-------+----------+
+| ID | Name | Valid | Failures |
++==============================+
+| 1  | sab  | Yes   | 0        |
+|----+------+-------+----------|
+| 2  |      | No    | 1        |
++----+------+-------+----------+
+␄
+--- stderr
+sonarr: 1 of 2 download client tests failed
+␄
+
+=== table, empty
+$ sonarr --yes --output table download-clients test-all
+exit 0
+--- stdout
++----+------+-------+----------+
+| ID | Name | Valid | Failures |
++==============================+
++----+------+-------+----------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv download-clients test-all
+exit 3
+--- stdout
+ID,Name,Valid,Failures
+1,sab,true,0
+2,,false,1
+␄
+--- stderr
+sonarr: 1 of 2 download client tests failed
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv download-clients test-all
+exit 0
+--- stdout
+ID,Name,Valid,Failures
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json download-clients test-all
+exit 3
+--- stdout
+[
+  {
+    "id": 1,
+    "isValid": true,
+    "name": "sab",
+    "validationFailures": []
+  },
+  {
+    "id": 2,
+    "isValid": false,
+    "name": "",
+    "validationFailures": [
+      {
+        "errorMessage": "Unable to connect",
+        "isWarning": false,
+        "propertyName": "host",
+        "severity": "error"
+      }
+    ]
+  }
+]
+␄
+--- stderr
+sonarr: 1 of 2 download client tests failed
+␄
+
+=== json, empty
+$ sonarr --yes --output json download-clients test-all
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

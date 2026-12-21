@@ -1,0 +1,40 @@
+{
+  "id": 1,
+  "name": "Discord",
+  "fields": [
+    {
+      "order": 0,
+      "name": "webHookUrl",
+      "label": "Webhook URL",
+      "value": "https://discord.example/api/webhooks/1",
+      "type": "url",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 1,
+      "name": "username",
+      "label": "Username",
+      "value": "Sonarr",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    }
+  ],
+  "implementationName": "Discord",
+  "implementation": "Discord",
+  "configContract": "DiscordSettings",
+  "infoLink": "https://wiki.servarr.com/sonarr/supported#discord",
+  "tags": [],
+  "onGrab": true,
+  "onDownload": true,
+  "onUpgrade": true,
+  "onHealthIssue": true,
+  "includeHealthWarnings": false,
+  "supportsOnGrab": true,
+  "supportsOnDownload": true,
+  "supportsOnUpgrade": true,
+  "supportsOnHealthIssue": true
+}

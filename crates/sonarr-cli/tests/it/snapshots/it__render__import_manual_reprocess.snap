@@ -1,0 +1,100 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table manual-import reprocess -
+exit 0
+--- stdout
++----+----------------------------------------------------+-----------+----------+-------------+-----------+---------------+-------------------------------+
+| ID | Path                                               | Series ID | Episodes | Quality     | Languages | Release Group | Rejections                    |
++==========================================================================================================================================================+
+| 1  | /downloads/Show.S01E01.1080p/Show.S01E01.1080p.mkv | 12        | S01E01   | WEBDL-1080p | English   | GRP2          | Episode file already imported |
++----+----------------------------------------------------+-----------+----------+-------------+-----------+---------------+-------------------------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table manual-import reprocess -
+exit 0
+--- stdout
+No manual-import items.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv manual-import reprocess -
+exit 0
+--- stdout
+ID,Path,Series ID,Episodes,Quality,Languages,Release Group,Rejections
+1,/downloads/Show.S01E01.1080p/Show.S01E01.1080p.mkv,12,S01E01,WEBDL-1080p,English,GRP2,Episode file already imported
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv manual-import reprocess -
+exit 0
+--- stdout
+ID,Path,Series ID,Episodes,Quality,Languages,Release Group,Rejections
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json manual-import reprocess -
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "path": "/downloads/Show.S01E01.1080p/Show.S01E01.1080p.mkv",
+    "seriesId": 12,
+    "seasonNumber": 1,
+    "episodes": [
+      {
+        "id": 101,
+        "seriesId": 12,
+        "seasonNumber": 1,
+        "episodeNumber": 1
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p"
+      }
+    },
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "releaseGroup": "GRP2",
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "releaseType": "singleEpisode",
+    "rejections": [
+      {
+        "reason": "Episode file already imported",
+        "type": "permanent"
+      }
+    ]
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json manual-import reprocess -
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

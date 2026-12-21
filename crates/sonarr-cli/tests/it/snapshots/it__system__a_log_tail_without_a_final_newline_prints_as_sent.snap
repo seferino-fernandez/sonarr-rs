@@ -1,0 +1,17 @@
+---
+source: crates/sonarr-cli/tests/it/system.rs
+expression: printed.concat()
+---
+=== table
+second␄
+=== csv
+second␄
+=== json
+{
+  "filename": "sonarr.txt",
+  "totalLines": 2,
+  "returnedLines": 1,
+  "truncated": true,
+  "content": "second"
+}
+␄

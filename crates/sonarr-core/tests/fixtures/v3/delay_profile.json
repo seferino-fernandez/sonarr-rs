@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "enableUsenet": true,
+  "enableTorrent": false,
+  "preferredProtocol": "usenet",
+  "usenetDelay": 0,
+  "torrentDelay": 0,
+  "bypassIfHighestQuality": true,
+  "bypassIfAboveCustomFormatScore": false,
+  "minimumCustomFormatScore": 0,
+  "order": 1,
+  "tags": []
+}

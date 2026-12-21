@@ -1,0 +1,8 @@
+{
+  "id": 7,
+  "name": "sonarr_backup.zip",
+  "path": "/backups/sonarr_backup.zip",
+  "size": 12345678,
+  "time": "2026-01-14T04:29:53Z",
+  "type": "manual"
+}

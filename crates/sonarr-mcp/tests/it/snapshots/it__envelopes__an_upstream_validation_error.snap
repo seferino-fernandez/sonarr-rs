@@ -1,0 +1,5 @@
+---
+source: crates/sonarr-mcp/tests/it/envelopes.rs
+expression: "envelope(&upstream, McpConfig::default(), \"sonarr_add_tag\",\njson!({\"label\": \" \"}),).await"
+---
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","content":[{"type":"text","text":"Sonarr API request failed with status 400: Label must not be empty"}],"isError":true}}

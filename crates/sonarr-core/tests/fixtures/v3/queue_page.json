@@ -1,0 +1,53 @@
+{
+  "page": 2,
+  "pageSize": 10,
+  "sortKey": "timeleft",
+  "sortDirection": "ascending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "id": 1,
+      "seriesId": 1,
+      "episodeId": 11,
+      "seasonNumber": 1,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "web",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "size": 1563801324.0,
+      "title": "S01E01",
+      "estimatedCompletionTime": "2026-10-21T10:15:00Z",
+      "added": "2026-10-21T10:00:00Z",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "SABnzbd_nzo_7c1f2b",
+      "protocol": "usenet",
+      "downloadClient": "sab",
+      "downloadClientHasPostImportCategory": false,
+      "indexer": "Newznab",
+      "outputPath": "/downloads/incomplete/The.Wire.S01E01.1080p.WEB-DL",
+      "episodeHasFile": false,
+      "sizeleft": 781900662.0,
+      "timeleft": "00:15:00"
+    }
+  ]
+}

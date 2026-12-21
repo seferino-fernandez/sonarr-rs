@@ -1,0 +1,32 @@
+{
+  "id": 7,
+  "name": "HD",
+  "upgradeAllowed": true,
+  "cutoff": 1,
+  "items": [
+    {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "items": [],
+      "allowed": true
+    },
+    {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "items": [],
+      "allowed": true
+    }
+  ],
+  "minFormatScore": 0,
+  "cutoffFormatScore": 0,
+  "minUpgradeFormatScore": 1,
+  "formatItems": []
+}

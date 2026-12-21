@@ -1,0 +1,148 @@
+---
+source: crates/sonarr-mcp/tests/it/listing.rs
+expression: inventory(false).await
+---
+name | CLI path | title | ro,destr,idem,open | properties | required
+sonarr_list_calendar | calendar list | List calendar | ro,no-destr,idem,no-open | end,include_episode_file,include_episode_images,include_series,start,tags,unmonitored,verbose | -
+sonarr_list_series | series list | List series | ro,no-destr,idem,no-open | include_season_images,page,page_size,tvdb_id,verbose | -
+sonarr_get_series | series get | Get series | ro,no-destr,idem,no-open | id,include_season_images | id
+sonarr_lookup_series | series lookup | Lookup series | ro,no-destr,idem,open | term,verbose | term
+sonarr_add_series | series add | Add series | no-ro,no-destr,no-idem,open | language_profile_id,monitored,quality_profile_id,root_folder,tvdb_id | tvdb_id,quality_profile_id,root_folder
+sonarr_update_series | series update | Update series | no-ro,no-destr,idem,no-open | move_files,resource | resource
+sonarr_set_series_monitored | series monitor | Set series monitored | no-ro,no-destr,idem,no-open | id,monitored | id,monitored
+sonarr_set_season_monitoring | series season-pass | Set season monitoring | no-ro,no-destr,idem,no-open | ignore_episodes_with_files,ignore_episodes_without_files,monitor,series | series
+sonarr_delete_series | series delete | Delete series | no-ro,destr,idem,no-open | add_import_list_exclusion,delete_files,id | id
+sonarr_bulk_edit_series | series bulk-edit | Bulk edit series | no-ro,destr,idem,no-open | apply_tags,ids,monitor_new_items,monitored,move_files,quality_profile_id,root_folder,season_folder,series_type,tags | ids
+sonarr_bulk_delete_series | series bulk-delete | Bulk delete series | no-ro,destr,idem,no-open | add_import_list_exclusion,delete_files,ids | ids
+sonarr_preview_series_rename | series rename-preview | Preview series rename | ro,no-destr,idem,no-open | season_number,series_id,verbose | series_id
+sonarr_list_episodes | episodes list | List episodes | ro,no-destr,idem,no-open | episode_file_id,episode_ids,include_episode_file,include_images,include_series,season_number,series_id,verbose | -
+sonarr_get_episode | episodes get | Get episode | ro,no-destr,idem,no-open | id | id
+sonarr_set_episodes_monitored | episodes monitor | Set episodes monitored | no-ro,no-destr,idem,no-open | episode_ids,monitored | episode_ids,monitored
+sonarr_list_episode_files | episode-files list | List episode files | ro,no-destr,idem,no-open | episode_file_ids,series_id,verbose | -
+sonarr_get_episode_file | episode-files get | Get episode file | ro,no-destr,idem,no-open | id | id
+sonarr_update_episode_file | episode-files update | Update episode file | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_bulk_update_episode_files | episode-files bulk-edit | Bulk update episode files | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_delete_episode_file | episode-files delete | Delete episode file | no-ro,destr,idem,no-open | id | id
+sonarr_bulk_delete_episode_files | episode-files bulk-delete | Bulk delete episode files | no-ro,destr,idem,no-open | ids | ids
+sonarr_get_system_status | system status | Get system status | ro,no-destr,idem,no-open | - | -
+sonarr_get_api_info | system api-info | Get API info | ro,no-destr,idem,no-open | - | -
+sonarr_list_health_checks | system health | List health checks | ro,no-destr,idem,no-open | verbose | -
+sonarr_list_disk_space | system disk-space | List disk space | ro,no-destr,idem,no-open | verbose | -
+sonarr_restart_system | system restart | Restart Sonarr | no-ro,destr,no-idem,no-open | - | -
+sonarr_shutdown_system | system shutdown | Shut down Sonarr | no-ro,destr,no-idem,no-open | - | -
+sonarr_list_tasks | tasks list | List tasks | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_task | tasks get | Get task | ro,no-destr,idem,no-open | id | id
+sonarr_list_logs | logs list | List logs | ro,no-destr,idem,no-open | level,page,page_size,verbose | -
+sonarr_list_log_files | logs files | List log files | ro,no-destr,idem,no-open | source,verbose | -
+sonarr_get_log_file | logs file | Get log file | ro,no-destr,idem,no-open | filename,source,tail | -
+sonarr_list_quality_profiles | quality-profiles list | List quality profiles | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_quality_profile | quality-profiles get | Get quality profile | ro,no-destr,idem,no-open | id | id
+sonarr_create_quality_profile | quality-profiles create | Create quality profile | no-ro,no-destr,no-idem,no-open | resource | resource
+sonarr_update_quality_profile | quality-profiles update | Update quality profile | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_delete_quality_profile | quality-profiles delete | Delete quality profile | no-ro,destr,idem,no-open | id | id
+sonarr_get_quality_profile_schema | quality-profiles schema | Get quality profile schema | ro,no-destr,idem,no-open | - | -
+sonarr_list_language_profiles | language-profiles list | List language profiles | ro,no-destr,idem,no-open | verbose | -
+sonarr_list_root_folders | root-folders list | List root folders | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_root_folder | root-folders get | Get root folder | ro,no-destr,idem,no-open | id | id
+sonarr_add_root_folder | root-folders create | Add root folder | no-ro,no-destr,no-idem,no-open | path | path
+sonarr_delete_root_folder | root-folders delete | Delete root folder | no-ro,destr,idem,no-open | id | id
+sonarr_list_tags | tags list | List tags | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_tag | tags get | Get tag | ro,no-destr,idem,no-open | id | id
+sonarr_add_tag | tags create | Add tag | no-ro,no-destr,no-idem,no-open | label | label
+sonarr_delete_tag | tags delete | Delete tag | no-ro,destr,idem,no-open | id | id
+sonarr_list_tag_details | tags details | List tag details | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_tag_details | tags detail | Get tag details | ro,no-destr,idem,no-open | id | id
+sonarr_update_tag | tags update | Update tag | no-ro,no-destr,idem,no-open | id,label | id,label
+sonarr_list_backups | backups list | List backups | ro,no-destr,idem,no-open | verbose | -
+sonarr_delete_backup | backups delete | Delete backup | no-ro,destr,idem,no-open | id | id
+sonarr_restore_backup | backups restore | Restore backup | no-ro,destr,idem,no-open | id | id
+sonarr_list_updates | updates list | List updates | ro,no-destr,idem,no-open | verbose | -
+sonarr_list_languages | languages list | List languages | ro,no-destr,idem,no-open | verbose | -
+sonarr_list_indexer_flags | indexer-flags list | List indexer flags | ro,no-destr,idem,no-open | verbose | -
+sonarr_list_wanted_missing | wanted missing | List wanted missing | ro,no-destr,idem,no-open | include_images,include_series,monitored,page,page_size,sort_direction,sort_key,verbose | -
+sonarr_list_wanted_cutoff | wanted cutoff | List wanted cutoff | ro,no-destr,idem,no-open | include_episode_file,include_images,include_series,monitored,page,page_size,sort_direction,sort_key,verbose | -
+sonarr_list_queue | queue list | List queue | ro,no-destr,idem,no-open | include_episode,include_series,include_unknown_series_items,languages,page,page_size,protocol,quality,series_ids,sort_direction,sort_key,status,verbose | -
+sonarr_get_queue_status | queue status | Get queue status | ro,no-destr,idem,no-open | - | -
+sonarr_grab_queue_item | queue grab | Grab queue item | no-ro,no-destr,no-idem,open | id | id
+sonarr_grab_queue_items | queue bulk-grab | Grab queue items | no-ro,no-destr,no-idem,open | ids | ids
+sonarr_remove_queue_item | queue delete | Remove queue item | no-ro,destr,idem,no-open | blocklist,change_category,id,remove_from_client,skip_redownload | id
+sonarr_remove_queue_items | queue bulk-delete | Remove queue items | no-ro,destr,idem,no-open | blocklist,change_category,ids,remove_from_client,skip_redownload | ids
+sonarr_list_history | history list | List history | ro,no-destr,idem,no-open | download_id,episode_id,event_types,include_episode,include_series,languages,page,page_size,quality,series_ids,sort_direction,sort_key,verbose | -
+sonarr_list_history_by_series | history series | List history by series | ro,no-destr,idem,no-open | event_type,include_episode,include_series,season_number,series_id,verbose | series_id
+sonarr_retry_history_item | history retry | Retry history item | no-ro,no-destr,no-idem,open | id | id
+sonarr_list_blocklist | blocklist list | List blocklist | ro,no-destr,idem,no-open | page,page_size,protocols,series_ids,sort_direction,sort_key,verbose | -
+sonarr_remove_blocklist_item | blocklist delete | Remove blocklist item | no-ro,destr,idem,no-open | id | id
+sonarr_clear_blocklist | blocklist clear | Clear blocklist | no-ro,destr,idem,no-open | - | -
+sonarr_list_commands | commands list | List commands | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_command | commands get | Get command | ro,no-destr,idem,no-open | id | id
+sonarr_cancel_command | commands cancel | Cancel command | no-ro,no-destr,no-idem,no-open | id | id
+sonarr_search_series | commands series-search | Search series | no-ro,no-destr,no-idem,open | series_id | series_id
+sonarr_search_episodes | commands episode-search | Search episodes | no-ro,no-destr,no-idem,open | episode_ids | episode_ids
+sonarr_search_season | commands season-search | Search season | no-ro,no-destr,no-idem,open | season_number,series_id | series_id,season_number
+sonarr_search_missing | commands missing-search | Search missing | no-ro,no-destr,no-idem,open | - | -
+sonarr_search_cutoff_unmet | commands cutoff-search | Search cutoff unmet | no-ro,no-destr,no-idem,open | - | -
+sonarr_refresh_series | commands refresh | Refresh series | no-ro,no-destr,no-idem,open | series_id | -
+sonarr_rescan_series | commands rescan | Rescan series | no-ro,no-destr,no-idem,open | series_id | -
+sonarr_sync_rss | commands rss-sync | Sync RSS | no-ro,no-destr,no-idem,open | - | -
+sonarr_rename_files | commands rename | Rename files | no-ro,no-destr,no-idem,open | series_id | series_id
+sonarr_run_command | commands run | Run command | no-ro,destr,no-idem,open | body,name | name
+sonarr_search_releases | releases search | Search releases | ro,no-destr,idem,open | episode_id,season_number,series_id,verbose | series_id
+sonarr_grab_release | releases grab | Grab release | no-ro,no-destr,no-idem,open | guid,indexer_id | guid,indexer_id
+sonarr_parse_title | releases parse | Parse release title | ro,no-destr,idem,no-open | path,title | title
+sonarr_list_manual_import | manual-import list | List manual import | ro,no-destr,idem,no-open | download_id,filter_existing_files,folder,season_number,series_id,verbose | -
+sonarr_reprocess_manual_import | manual-import reprocess | Reprocess manual import | ro,no-destr,idem,no-open | files | files
+sonarr_commit_manual_import | manual-import commit | Commit manual import | no-ro,destr,no-idem,open | files,import_mode | files,import_mode
+sonarr_list_providers | - | List providers | ro,no-destr,idem,no-open | kind,verbose | kind
+sonarr_get_provider | - | Get provider | ro,no-destr,idem,no-open | id,kind | kind,id
+sonarr_get_provider_schema | - | Get provider schema | ro,no-destr,idem,no-open | implementation,kind | kind
+sonarr_create_provider | - | Create provider | no-ro,no-destr,no-idem,open | force_save,kind,resource | kind,resource
+sonarr_update_provider | - | Update provider | no-ro,no-destr,idem,open | force_save,kind,resource | kind,resource
+sonarr_bulk_edit_providers | - | Bulk edit providers | no-ro,no-destr,idem,no-open | apply_tags,enable,enable_automatic_add,enable_automatic_search,enable_interactive_search,enable_rss,ids,kind,priority,quality_profile_id,remove_completed_downloads,remove_failed_downloads,root_folder_path,tags | kind,ids
+sonarr_bulk_delete_providers | - | Bulk delete providers | no-ro,destr,idem,no-open | ids,kind | kind,ids
+sonarr_test_provider | - | Test provider | no-ro,no-destr,no-idem,open | id,kind | kind,id
+sonarr_test_all_providers | - | Test all providers | no-ro,no-destr,no-idem,open | kind | kind
+sonarr_delete_provider | - | Delete provider | no-ro,destr,idem,no-open | id,kind | kind,id
+sonarr_list_exclusions | exclusions list | List exclusions | ro,no-destr,idem,no-open | page,page_size,sort_direction,sort_key,verbose | -
+sonarr_get_exclusion | exclusions get | Get exclusion | ro,no-destr,idem,no-open | id | id
+sonarr_create_exclusion | exclusions create | Create exclusion | no-ro,no-destr,no-idem,no-open | resource | resource
+sonarr_update_exclusion | exclusions update | Update exclusion | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_delete_exclusion | exclusions delete | Delete exclusion | no-ro,destr,idem,no-open | id | id
+sonarr_bulk_delete_exclusions | exclusions bulk-delete | Bulk delete exclusions | no-ro,destr,idem,no-open | ids | ids
+sonarr_list_custom_formats | custom-formats list | List custom formats | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_custom_format | custom-formats get | Get custom format | ro,no-destr,idem,no-open | id | id
+sonarr_get_custom_format_schema | custom-formats schema | Get custom format schema | ro,no-destr,idem,no-open | - | -
+sonarr_create_custom_format | custom-formats create | Create custom format | no-ro,no-destr,no-idem,no-open | resource | resource
+sonarr_update_custom_format | custom-formats update | Update custom format | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_delete_custom_format | custom-formats delete | Delete custom format | no-ro,destr,idem,no-open | id | id
+sonarr_bulk_edit_custom_formats | custom-formats bulk-edit | Bulk edit custom formats | no-ro,no-destr,idem,no-open | ids,include_custom_format_when_renaming | ids,include_custom_format_when_renaming
+sonarr_bulk_delete_custom_formats | custom-formats bulk-delete | Bulk delete custom formats | no-ro,destr,idem,no-open | ids | ids
+sonarr_list_auto_tagging | auto-tagging list | List auto tagging | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_auto_tagging | auto-tagging get | Get auto tagging | ro,no-destr,idem,no-open | id | id
+sonarr_get_auto_tagging_schema | auto-tagging schema | Get auto tagging schema | ro,no-destr,idem,no-open | verbose | -
+sonarr_create_auto_tagging | auto-tagging create | Create auto tagging | no-ro,no-destr,no-idem,no-open | resource | resource
+sonarr_update_auto_tagging | auto-tagging update | Update auto tagging | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_delete_auto_tagging | auto-tagging delete | Delete auto tagging | no-ro,destr,idem,no-open | id | id
+sonarr_list_remote_path_mappings | remote-path-mappings list | List remote path mappings | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_remote_path_mapping | remote-path-mappings get | Get remote path mapping | ro,no-destr,idem,no-open | id | id
+sonarr_add_remote_path_mapping | remote-path-mappings create | Add remote path mapping | no-ro,no-destr,no-idem,no-open | host,local_path,remote_path | host,remote_path,local_path
+sonarr_update_remote_path_mapping | remote-path-mappings update | Update remote path mapping | no-ro,no-destr,idem,no-open | host,id,local_path,remote_path | id,host,remote_path,local_path
+sonarr_delete_remote_path_mapping | remote-path-mappings delete | Delete remote path mapping | no-ro,destr,idem,no-open | id | id
+sonarr_get_naming_examples | settings naming-examples | Get naming examples | ro,no-destr,idem,no-open | anime_episode_format,colon_replacement_format,custom_colon_replacement_format,daily_episode_format,id,multi_episode_style,rename_episodes,replace_illegal_characters,resource_name,season_folder_format,series_folder_format,specials_folder_format,standard_episode_format | -
+sonarr_get_settings | - | Get settings | ro,no-destr,idem,no-open | section | section
+sonarr_update_settings | - | Update settings | no-ro,no-destr,idem,no-open | section,settings | section,settings
+sonarr_list_delay_profiles | delay-profiles list | List delay profiles | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_delay_profile | delay-profiles get | Get delay profile | ro,no-destr,idem,no-open | id | id
+sonarr_create_delay_profile | delay-profiles create | Create delay profile | no-ro,no-destr,no-idem,no-open | resource | resource
+sonarr_update_delay_profile | delay-profiles update | Update delay profile | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_delete_delay_profile | delay-profiles delete | Delete delay profile | no-ro,destr,idem,no-open | id | id
+sonarr_reorder_delay_profile | delay-profiles reorder | Reorder delay profile | no-ro,no-destr,idem,no-open | after,id | id
+sonarr_list_release_profiles | release-profiles list | List release profiles | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_release_profile | release-profiles get | Get release profile | ro,no-destr,idem,no-open | id | id
+sonarr_create_release_profile | release-profiles create | Create release profile | no-ro,no-destr,no-idem,no-open | resource | resource
+sonarr_update_release_profile | release-profiles update | Update release profile | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_delete_release_profile | release-profiles delete | Delete release profile | no-ro,destr,idem,no-open | id | id
+sonarr_list_quality_definitions | quality-definitions list | List quality definitions | ro,no-destr,idem,no-open | verbose | -
+sonarr_get_quality_definition | quality-definitions get | Get quality definition | ro,no-destr,idem,no-open | id | id
+sonarr_update_quality_definition | quality-definitions update | Update quality definition | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_bulk_update_quality_definitions | quality-definitions bulk-edit | Bulk update quality definitions | no-ro,no-destr,idem,no-open | resource | resource
+sonarr_get_quality_definition_limits | quality-definitions limits | Get quality definition limits | ro,no-destr,idem,no-open | - | -

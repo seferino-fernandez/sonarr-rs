@@ -1,0 +1,63 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table series season-update 1 -
+exit 0
+--- stdout
+Season 1 · Half Loop
+  Monitored     No
+  Episodes      9/9
+  Size on disk  33.7 GiB
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv series season-update 1 -
+exit 0
+--- stdout
+Season,Title,Monitored,Episodes,Size On Disk
+1,Half Loop,false,9/9,36178888887
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json series season-update 1 -
+exit 0
+--- stdout
+{
+  "seasonNumber": 1,
+  "monitored": false,
+  "statistics": {
+    "previousAiring": "2022-03-25T07:00:00Z",
+    "episodeFileCount": 9,
+    "episodeCount": 9,
+    "totalEpisodeCount": 9,
+    "sizeOnDisk": 36178888887,
+    "releaseGroups": [
+      "NTb"
+    ],
+    "percentOfEpisodes": 100.0,
+    "monitoredEpisodeCount": 9
+  },
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "/MediaCover/12/poster-1.jpg",
+      "remoteUrl": "https://artworks.thetvdb.com/banners/seasons/1.jpg"
+    }
+  ],
+  "title": "Half Loop"
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

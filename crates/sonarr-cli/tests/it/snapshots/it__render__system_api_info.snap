@@ -1,0 +1,46 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table system api-info
+exit 0
+--- stdout
++---------+------------+
+| Current | Deprecated |
++======================+
+| v5      | v3         |
++---------+------------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv system api-info
+exit 0
+--- stdout
+Current,Deprecated
+v5,v3
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json system api-info
+exit 0
+--- stdout
+{
+  "current": "v5",
+  "deprecated": [
+    "v3"
+  ]
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

@@ -1,0 +1,47 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table settings update download-client -
+exit 0
+--- stdout
+Download Client   id 1
+  Auto Redownload Failed                          No
+  Auto Redownload Failed From Interactive Search  Yes
+  Download Client Working Folders                 _UNPACK_|_FAILED_
+  Enable Completed Download Handling              Yes
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv settings update download-client -
+exit 0
+--- stdout
+Auto Redownload Failed,Auto Redownload Failed From Interactive Search,Download Client Working Folders,Enable Completed Download Handling,ID
+false,true,_UNPACK_|_FAILED_,true,1
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json settings update download-client -
+exit 0
+--- stdout
+{
+  "id": 1,
+  "downloadClientWorkingFolders": "_UNPACK_|_FAILED_",
+  "enableCompletedDownloadHandling": true,
+  "autoRedownloadFailed": false,
+  "autoRedownloadFailedFromInteractiveSearch": true
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

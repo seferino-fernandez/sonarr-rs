@@ -1,0 +1,7 @@
+---
+source: crates/sonarr-cli/tests/it/masking.rs
+expression: "format!(\"{}␄\", run_against(&memory, &command))"
+---
+ID,Name,Implementation,Enabled
+1,Kodi (XBMC) / Emby,XbmcMetadata,true
+␄

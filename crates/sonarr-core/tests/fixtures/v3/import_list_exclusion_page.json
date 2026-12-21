@@ -1,0 +1,9 @@
+{
+  "page": 2,
+  "pageSize": 500,
+  "totalRecords": 502,
+  "records": [
+    { "id": 11, "tvdbId": 81189, "title": "Breaking Bad" },
+    { "id": 12, "tvdbId": 121361, "title": "Game of Thrones" }
+  ]
+}

@@ -1,0 +1,99 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table history episode 1
+exit 0
+--- stdout
++-----+---------+-----------+------------+---------------------------------------------------------------+------------------+
+| ID  | Event   | Series ID | Episode ID | Source Title                                                  | Date             |
++===========================================================================================================================+
+| 101 | Grabbed | 12        | 3001       | Severance.S01E02.Half.Loop.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb | 2026-10-18 21:04 |
++-----+---------+-----------+------------+---------------------------------------------------------------+------------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table history episode 1
+exit 0
+--- stdout
+No history records.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv history episode 1
+exit 0
+--- stdout
+ID,Event,Series ID,Episode ID,Source Title,Date
+101,Grabbed,12,3001,Severance.S01E02.Half.Loop.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb,2026-10-18T21:04:11Z
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv history episode 1
+exit 0
+--- stdout
+ID,Event,Series ID,Episode ID,Source Title,Date
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json history episode 1
+exit 0
+--- stdout
+[
+  {
+    "id": 101,
+    "episodeId": 3001,
+    "seriesId": 12,
+    "sourceTitle": "Severance.S01E02.Half.Loop.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb",
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-10-18T21:04:11Z",
+    "downloadId": "SABnzbd_nzo_kq3x9a1b",
+    "eventType": "grabbed",
+    "data": {
+      "indexer": "NZBgeek",
+      "releaseGroup": "NTb",
+      "size": "4019876543"
+    }
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json history episode 1
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

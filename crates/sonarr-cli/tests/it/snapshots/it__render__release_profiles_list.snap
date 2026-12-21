@@ -1,0 +1,73 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table release-profiles list
+exit 0
+--- stdout
++----+-------------+---------+-----------+
+| ID | Name        | Enabled | IndexerID |
++========================================+
+| 1  | Prefer x265 | Yes     | 0         |
++----+-------------+---------+-----------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table release-profiles list
+exit 0
+--- stdout
+No release profiles.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv release-profiles list
+exit 0
+--- stdout
+ID,Name,Enabled,IndexerID
+1,Prefer x265,true,0
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv release-profiles list
+exit 0
+--- stdout
+ID,Name,Enabled,IndexerID
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json release-profiles list
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "name": "Prefer x265",
+    "enabled": true,
+    "required": [
+      "x265"
+    ],
+    "ignored": [],
+    "tags": []
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json release-profiles list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

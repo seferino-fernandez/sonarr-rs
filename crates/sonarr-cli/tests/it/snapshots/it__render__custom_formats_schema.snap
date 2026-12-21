@@ -1,0 +1,36 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table custom-formats schema
+exit 2
+--- stdout
+␄
+--- stderr
+sonarr: this command prints only JSON; use --output json instead of --output table
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv custom-formats schema
+exit 2
+--- stdout
+␄
+--- stderr
+sonarr: this command prints only JSON; use --output json instead of --output csv
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json custom-formats schema
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

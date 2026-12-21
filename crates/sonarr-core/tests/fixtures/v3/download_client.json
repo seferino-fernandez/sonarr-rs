@@ -1,0 +1,56 @@
+{
+  "id": 1,
+  "name": "sab",
+  "fields": [
+    {
+      "order": 0,
+      "name": "host",
+      "label": "Host",
+      "value": "sabnzbd",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 1,
+      "name": "port",
+      "label": "Port",
+      "value": 8080,
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 2,
+      "name": "apiKey",
+      "label": "API Key",
+      "value": "client-key-9b41",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "apiKey",
+      "isFloat": false
+    },
+    {
+      "order": 3,
+      "name": "tvCategory",
+      "label": "Category",
+      "value": "tv",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    }
+  ],
+  "implementationName": "SABnzbd",
+  "implementation": "Sabnzbd",
+  "configContract": "SabnzbdSettings",
+  "infoLink": "https://wiki.servarr.com/sonarr/supported#sabnzbd",
+  "tags": [],
+  "enable": true,
+  "protocol": "usenet",
+  "priority": 1,
+  "removeCompletedDownloads": true,
+  "removeFailedDownloads": true
+}

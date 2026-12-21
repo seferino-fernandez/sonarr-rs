@@ -1,0 +1,16 @@
+{
+  "version": "4.0.18.2971",
+  "branch": "main",
+  "releaseDate": "2026-01-14T04:29:53Z",
+  "installed": false,
+  "installable": true,
+  "latest": true,
+  "changes": {
+    "new": [
+      "New feature"
+    ],
+    "fixed": [
+      "Bug fix"
+    ]
+  }
+}

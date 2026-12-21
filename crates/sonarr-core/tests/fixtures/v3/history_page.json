@@ -1,0 +1,31 @@
+{
+  "page": 1,
+  "pageSize": 20,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "id": 101,
+      "episodeId": 3001,
+      "seriesId": 12,
+      "sourceTitle": "Severance.S01E02.Half.Loop.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb",
+      "languages": [{ "id": 1, "name": "English" }],
+      "quality": {
+        "quality": { "id": 3, "name": "WEBDL-1080p", "source": "web", "resolution": 1080 },
+        "revision": { "version": 1, "real": 0, "isRepack": false }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "qualityCutoffNotMet": false,
+      "date": "2026-10-18T21:04:11Z",
+      "downloadId": "SABnzbd_nzo_kq3x9a1b",
+      "eventType": "grabbed",
+      "data": {
+        "indexer": "NZBgeek",
+        "releaseGroup": "NTb",
+        "size": "4019876543"
+      }
+    }
+  ]
+}

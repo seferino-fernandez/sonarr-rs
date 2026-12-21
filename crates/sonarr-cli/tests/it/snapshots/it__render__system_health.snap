@@ -1,0 +1,91 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table system health
+exit 3
+--- stdout
++--------------------+---------+--------------------------------------+
+| Source             | Type    | Message                              |
++=====================================================================+
+| IndexerStatusCheck | Warning | Indexers unavailable due to failures |
+|--------------------+---------+--------------------------------------|
+| UpdateCheck        | Notice  | Unable to check for updates          |
+|--------------------+---------+--------------------------------------|
+| RootFolderCheck    | Error   | Missing root folder                  |
++--------------------+---------+--------------------------------------+
+␄
+--- stderr
+sonarr: Sonarr reports 1 health check error(s)
+␄
+
+=== table, empty
+$ sonarr --yes --output table system health
+exit 0
+--- stdout
+No active health warnings.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv system health
+exit 3
+--- stdout
+Source,Type,Message
+IndexerStatusCheck,Warning,Indexers unavailable due to failures
+UpdateCheck,Notice,Unable to check for updates
+RootFolderCheck,Error,Missing root folder
+␄
+--- stderr
+sonarr: Sonarr reports 1 health check error(s)
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv system health
+exit 0
+--- stdout
+Source,Type,Message
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json system health
+exit 3
+--- stdout
+[
+  {
+    "id": 1,
+    "source": "IndexerStatusCheck",
+    "type": "warning",
+    "message": "Indexers unavailable due to failures",
+    "wikiUrl": "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable"
+  },
+  {
+    "id": 2,
+    "source": "UpdateCheck",
+    "type": "notice",
+    "message": "Unable to check for updates"
+  },
+  {
+    "id": 3,
+    "source": "RootFolderCheck",
+    "type": "error",
+    "message": "Missing root folder"
+  }
+]
+␄
+--- stderr
+sonarr: Sonarr reports 1 health check error(s)
+␄
+
+=== json, empty
+$ sonarr --yes --output json system health
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

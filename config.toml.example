@@ -1,0 +1,53 @@
+# sonarr-rs example configuration, read by both `sonarr` and `sonarr-mcp`.
+#
+# Copy this file to ~/.config/sonarr/config.toml, or point --config or
+# SONARR_CONFIG at it.
+#
+# Each key resolves from the highest layer that sets it: a command-line flag,
+# then its environment variable (named next to each key below), then this
+# file, then the default shown. The API key adds one layer below its variable:
+# SONARR_API_KEY, then SONARR_API_KEY_FILE, then api_key or api_key_file here.
+# Only the winning API key source is read, and a blank winning key is an error
+# rather than falling through to the next source.
+
+# Sonarr base URL. Flag: --base-url. Env: SONARR_BASE_URL.
+base_url = "http://localhost:8989"
+
+# API key, sent to Sonarr as the X-Api-Key header. Required from some layer.
+# Flag: --api-key. Env: SONARR_API_KEY.
+# api_key = "your-api-key"
+
+# Path to a file holding the API key (Docker secret convention; surrounding
+# whitespace is trimmed). Set api_key or api_key_file, not both.
+# Env: SONARR_API_KEY_FILE.
+# api_key_file = "/run/secrets/sonarr-api-key"
+
+[log]
+# Log level for sonarr-mcp: trace, debug, info, warn or error. -v/-q override
+# it, and RUST_LOG overrides both. Env: SONARR_LOG_LEVEL.
+level = "info"
+
+[http]
+# Limit for a JSON request, in seconds. Connecting is always limited to
+# 10 seconds. Env: SONARR_HTTP_TIMEOUT_SECS.
+timeout_secs = 30
+
+# Limit for a download or upload, in seconds.
+# Env: SONARR_HTTP_TRANSFER_TIMEOUT_SECS.
+transfer_timeout_secs = 300
+
+[mcp]
+# Cap on a whole serialized tool result, success or error, in bytes; a larger
+# result is replaced with a bounded response_too_large error.
+# Env: SONARR_MCP_MAX_RESPONSE_BYTES.
+# max_response_bytes = 65536
+
+# When a destructive tool asks for confirmation: "auto" asks clients that
+# support MCP form elicitation (2026-07-28+ MRTR or 2025-06-18) and runs it
+# for others, "require" refuses it for other clients, "off" never asks.
+# Env: SONARR_MCP_CONFIRM_DESTRUCTIVE.
+# confirm_destructive = "auto"
+
+# List and allow only tools annotated as read-only. Flag: --read-only (it can
+# only turn the mode on). Env: SONARR_MCP_READ_ONLY (true or false).
+# read_only = false

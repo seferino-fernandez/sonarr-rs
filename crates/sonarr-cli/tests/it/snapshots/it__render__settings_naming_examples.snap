@@ -1,0 +1,72 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table settings naming-examples
+exit 0
+--- stdout
+Naming Examples
+  Anime Episode Example        The Series Title's! (2010) - S01E01 - 001 - Episode Title (1) [HDTV-720p v2]
+  Anime Multi Episode Example  The Series Title's! (2010) - S01E01-E02-E03 - 001-002-003 - Episode Title [HDTV-720p v2]
+  Multi Episode Example        The Series Title's! (2010) - S01E01-E02-E03 - Episode Title [HDTV-720p Proper]
+  Season Folder Example        Season 01
+  Series Folder Example        The Series Title's! (2010)
+  Single Episode Example       The Series Title's! (2010) - S01E01 - Episode Title (1) [HDTV-720p Proper]
+  Specials Folder Example      Specials
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table settings naming-examples
+exit 0
+--- stdout
+Naming Examples
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv settings naming-examples
+exit 0
+--- stdout
+Anime Episode Example,Anime Multi Episode Example,Multi Episode Example,Season Folder Example,Series Folder Example,Single Episode Example,Specials Folder Example
+The Series Title's! (2010) - S01E01 - 001 - Episode Title (1) [HDTV-720p v2],The Series Title's! (2010) - S01E01-E02-E03 - 001-002-003 - Episode Title [HDTV-720p v2],The Series Title's! (2010) - S01E01-E02-E03 - Episode Title [HDTV-720p Proper],Season 01,The Series Title's! (2010),The Series Title's! (2010) - S01E01 - Episode Title (1) [HDTV-720p Proper],Specials
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv settings naming-examples
+exit 0
+--- stdout
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json settings naming-examples
+exit 0
+--- stdout
+{
+  "singleEpisodeExample": "The Series Title's! (2010) - S01E01 - Episode Title (1) [HDTV-720p Proper]",
+  "multiEpisodeExample": "The Series Title's! (2010) - S01E01-E02-E03 - Episode Title [HDTV-720p Proper]",
+  "animeEpisodeExample": "The Series Title's! (2010) - S01E01 - 001 - Episode Title (1) [HDTV-720p v2]",
+  "animeMultiEpisodeExample": "The Series Title's! (2010) - S01E01-E02-E03 - 001-002-003 - Episode Title [HDTV-720p v2]",
+  "seriesFolderExample": "The Series Title's! (2010)",
+  "seasonFolderExample": "Season 01",
+  "specialsFolderExample": "Specials"
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json settings naming-examples
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

@@ -1,0 +1,20 @@
+id: comment-hygiene
+language: Rust
+severity: error
+message: Comments and lint reasons state the present-day why; they do not cite issues, plans or history.
+rule:
+  all:
+    - any:
+        - kind: line_comment
+        - kind: block_comment
+        - kind: string_literal
+          inside:
+            kind: attribute
+            regex: '^(expect|allow|cfg_attr)\s*\('
+            stopBy: end
+    - any:
+        # Issue and PR numbers, without matching `#[`, `r#"` or `&#39;`.
+        - regex: '(^|[^&\w])#[0-9]+\b'
+        - regex: '(?i)\b(stage|phase) (one|two|three|[0-9]+)\b|\blater stages?\b|\bfollow-?ups?\b'
+        - regex: '\bTODO\b|\bFIXME\b|\bXXX\b'
+        - regex: '(?i)\bpreviously\b|\bwas (changed|renamed|moved)\b|\bbefore (the|this) (refactor|change|removal)\b|\bno longer\b'

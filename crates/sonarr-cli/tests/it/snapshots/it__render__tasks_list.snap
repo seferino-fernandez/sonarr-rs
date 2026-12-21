@@ -1,0 +1,73 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table tasks list
+exit 0
+--- stdout
++----+--------+----------+------------------+------------------+
+| ID | Name   | Interval | Last Execution   | Next Execution   |
++==============================================================+
+| 1  | Backup | 10080    | 2026-10-14 03:00 | 2026-10-21 03:00 |
++----+--------+----------+------------------+------------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table tasks list
+exit 0
+--- stdout
+No scheduled tasks.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv tasks list
+exit 0
+--- stdout
+ID,Name,Interval,Last Execution,Next Execution
+1,Backup,10080,2026-10-14T03:00:00Z,2026-10-21T03:00:00Z
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv tasks list
+exit 0
+--- stdout
+ID,Name,Interval,Last Execution,Next Execution
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json tasks list
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "name": "Backup",
+    "taskName": "Backup",
+    "interval": 10080,
+    "lastExecution": "2026-10-14T03:00:00Z",
+    "lastStartTime": "2026-10-14T03:00:00Z",
+    "nextExecution": "2026-10-21T03:00:00Z",
+    "lastDuration": "00:00:01.2345678"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json tasks list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

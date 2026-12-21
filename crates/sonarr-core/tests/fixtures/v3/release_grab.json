@@ -1,0 +1,22 @@
+{
+  "guid": "abc",
+  "qualityWeight": 0,
+  "age": 0,
+  "ageHours": 0.0,
+  "ageMinutes": 0.0,
+  "size": 0,
+  "indexerId": 3,
+  "fullSeason": false,
+  "sceneSource": false,
+  "seasonNumber": 0,
+  "approved": false,
+  "temporarilyRejected": false,
+  "rejected": false,
+  "tvdbId": 0,
+  "tvRageId": 0,
+  "downloadAllowed": false,
+  "releaseWeight": 0,
+  "customFormatScore": 0,
+  "protocol": "unknown",
+  "indexerFlags": 0
+}

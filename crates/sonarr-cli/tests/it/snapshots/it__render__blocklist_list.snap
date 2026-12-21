@@ -1,0 +1,143 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table blocklist list
+exit 0
+--- stdout
++----+-----------+----------------------------------------------+------------------+----------+---------+
+| ID | Series ID | Source Title                                 | Date             | Protocol | Indexer |
++=======================================================================================================+
+| 11 | 1         | The.Wire.S01E01.1080p.WEB-DL.DD5.1.H.264-NTb | 2026-10-19 08:30 | Usenet   | Newznab |
+|----+-----------+----------------------------------------------+------------------+----------+---------|
+| 22 | 1         | The.Wire.S01E02.1080p.WEB-DL.DD5.1.H.264-NTb | 2026-10-19 08:30 | Usenet   | Newznab |
++----+-----------+----------------------------------------------+------------------+----------+---------+
+Showing 1–2 of 2 · page 1/1
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table blocklist list
+exit 0
+--- stdout
+Blocklist is empty.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv blocklist list
+exit 0
+--- stdout
+ID,Series ID,Source Title,Date,Protocol,Indexer
+11,1,The.Wire.S01E01.1080p.WEB-DL.DD5.1.H.264-NTb,2026-10-19T08:30:00Z,Usenet,Newznab
+22,1,The.Wire.S01E02.1080p.WEB-DL.DD5.1.H.264-NTb,2026-10-19T08:30:00Z,Usenet,Newznab
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv blocklist list
+exit 0
+--- stdout
+ID,Series ID,Source Title,Date,Protocol,Indexer
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json blocklist list
+exit 0
+--- stdout
+{
+  "items": [
+    {
+      "id": 11,
+      "seriesId": 1,
+      "episodeIds": [
+        11
+      ],
+      "sourceTitle": "The.Wire.S01E01.1080p.WEB-DL.DD5.1.H.264-NTb",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "web",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "date": "2026-10-19T08:30:00Z",
+      "protocol": "usenet",
+      "indexer": "Newznab",
+      "message": "Download failed"
+    },
+    {
+      "id": 22,
+      "seriesId": 1,
+      "episodeIds": [
+        12
+      ],
+      "sourceTitle": "The.Wire.S01E02.1080p.WEB-DL.DD5.1.H.264-NTb",
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "web",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "date": "2026-10-19T08:30:00Z",
+      "protocol": "usenet",
+      "indexer": "Newznab",
+      "message": "Download failed"
+    }
+  ],
+  "count": 2,
+  "page": 1,
+  "page_size": 250,
+  "total_records": 2
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json blocklist list
+exit 0
+--- stdout
+{
+  "items": [],
+  "count": 0,
+  "page": 1,
+  "page_size": 250,
+  "total_records": 0
+}
+␄
+--- stderr
+␄

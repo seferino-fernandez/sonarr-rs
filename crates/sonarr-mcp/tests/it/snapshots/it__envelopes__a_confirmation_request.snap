@@ -1,0 +1,5 @@
+---
+source: crates/sonarr-mcp/tests/it/envelopes.rs
+expression: "envelope(&upstream, McpConfig::default(), \"sonarr_delete_series\",\njson!({\"id\": 7}),).await"
+---
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required","inputRequests":{"confirm":{"method":"elicitation/create","params":{"message":"Tool 'sonarr_delete_series' is destructive and cannot be undone. Confirm?","mode":"form","requestedSchema":{"properties":{"confirm":{"description":"Confirm execution of destructive tool 'sonarr_delete_series'.","title":"Confirm destructive operation","type":"boolean"}},"required":["confirm"],"type":"object"}}}},"requestState":"[sealed]"}}

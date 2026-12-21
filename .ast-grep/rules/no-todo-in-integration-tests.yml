@@ -1,0 +1,14 @@
+id: no-todo-in-integration-tests
+language: Rust
+severity: error
+message: Test code must not contain placeholder macros.
+files:
+  - crates/*/tests/**/*.rs
+  # Unit tests kept in their own files sit outside any inline `#[cfg(test)]` module body.
+  - crates/*/src/**/tests.rs
+  - crates/*/src/**/tests/**/*.rs
+rule:
+  kind: macro_invocation
+  has:
+    field: macro
+    regex: '(^|::)(todo|unimplemented)$'

@@ -1,0 +1,36 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table episodes monitor --episode-ids 1,2 true
+exit 0
+--- stdout
+No episodes for this series.
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv episodes monitor --episode-ids 1,2 true
+exit 0
+--- stdout
+ID,Season,Episode,Title,Aired,HasFile,Monitored
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json episodes monitor --episode-ids 1,2 true
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

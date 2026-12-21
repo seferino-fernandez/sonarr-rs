@@ -1,0 +1,72 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table system disk-space
+exit 0
+--- stdout
++------+-------+----------+----------+
+| Path | Label | Free     | Total    |
++====================================+
+| /tv  | Media | 11.4 TiB | 18.2 TiB |
++------+-------+----------+----------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table system disk-space
+exit 0
+--- stdout
++------+-------+------+-------+
+| Path | Label | Free | Total |
++=============================+
++------+-------+------+-------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv system disk-space
+exit 0
+--- stdout
+Path,Label,Free,Total
+/tv,Media,12561165582336,20000000000000
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv system disk-space
+exit 0
+--- stdout
+Path,Label,Free,Total
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json system disk-space
+exit 0
+--- stdout
+[
+  {
+    "path": "/tv",
+    "label": "Media",
+    "freeSpace": 12561165582336,
+    "totalSpace": 20000000000000
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json system disk-space
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

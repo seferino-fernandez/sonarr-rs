@@ -1,0 +1,37 @@
+//! CLI command modules.
+
+pub(crate) mod auto_tagging;
+pub(crate) mod backup;
+pub(crate) mod blocklist;
+pub(crate) mod calendar;
+pub(crate) mod command;
+pub(crate) mod completions;
+pub(crate) mod custom_format;
+pub(crate) mod delay_profile;
+pub(crate) mod episode;
+pub(crate) mod episodefile;
+pub(crate) mod exclusion;
+pub(crate) mod history;
+pub(crate) mod import;
+pub(crate) mod indexer_flag;
+pub(crate) mod language;
+pub(crate) mod language_profiles;
+pub(crate) mod logs;
+pub(crate) mod man;
+pub(crate) mod parse;
+pub(crate) mod provider;
+pub(crate) mod quality_definition;
+pub(crate) mod quality_profiles;
+pub(crate) mod queue;
+pub(crate) mod release;
+pub(crate) mod release_profile;
+pub(crate) mod remote_path_mapping;
+pub(crate) mod rootfolder;
+pub(crate) mod series;
+pub(crate) mod settings;
+#[cfg(feature = "v5")]
+pub(crate) mod statistics;
+pub(crate) mod system;
+pub(crate) mod tag;
+pub(crate) mod update;
+pub(crate) mod wanted;

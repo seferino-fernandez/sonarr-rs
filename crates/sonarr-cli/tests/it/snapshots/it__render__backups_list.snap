@@ -1,0 +1,71 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table backups list
+exit 0
+--- stdout
++----+-------------------+----------------------------+----------+------------------+
+| ID | Name              | Path                       | Size     | Time             |
++===================================================================================+
+| 7  | sonarr_backup.zip | /backups/sonarr_backup.zip | 11.8 MiB | 2026-01-14 04:29 |
++----+-------------------+----------------------------+----------+------------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table backups list
+exit 0
+--- stdout
+No backups.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv backups list
+exit 0
+--- stdout
+ID,Name,Path,Size,Time
+7,sonarr_backup.zip,/backups/sonarr_backup.zip,12345678,2026-01-14T04:29:53Z
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv backups list
+exit 0
+--- stdout
+ID,Name,Path,Size,Time
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json backups list
+exit 0
+--- stdout
+[
+  {
+    "id": 7,
+    "name": "sonarr_backup.zip",
+    "path": "/backups/sonarr_backup.zip",
+    "type": "manual",
+    "size": 12345678,
+    "time": "2026-01-14T04:29:53Z"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json backups list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

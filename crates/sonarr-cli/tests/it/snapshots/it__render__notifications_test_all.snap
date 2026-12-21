@@ -1,0 +1,91 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table notifications test-all
+exit 3
+--- stdout
++----+---------+-------+----------+
+| ID | Name    | Valid | Failures |
++=================================+
+| 1  | Discord | Yes   | 0        |
+|----+---------+-------+----------|
+| 2  |         | No    | 1        |
++----+---------+-------+----------+
+␄
+--- stderr
+sonarr: 1 of 2 notification tests failed
+␄
+
+=== table, empty
+$ sonarr --yes --output table notifications test-all
+exit 0
+--- stdout
++----+------+-------+----------+
+| ID | Name | Valid | Failures |
++==============================+
++----+------+-------+----------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv notifications test-all
+exit 3
+--- stdout
+ID,Name,Valid,Failures
+1,Discord,true,0
+2,,false,1
+␄
+--- stderr
+sonarr: 1 of 2 notification tests failed
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv notifications test-all
+exit 0
+--- stdout
+ID,Name,Valid,Failures
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json notifications test-all
+exit 3
+--- stdout
+[
+  {
+    "id": 1,
+    "isValid": true,
+    "name": "Discord",
+    "validationFailures": []
+  },
+  {
+    "id": 2,
+    "isValid": false,
+    "name": "",
+    "validationFailures": [
+      {
+        "errorMessage": "Unable to connect",
+        "isWarning": false,
+        "propertyName": "host",
+        "severity": "error"
+      }
+    ]
+  }
+]
+␄
+--- stderr
+sonarr: 1 of 2 notification tests failed
+␄
+
+=== json, empty
+$ sonarr --yes --output json notifications test-all
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

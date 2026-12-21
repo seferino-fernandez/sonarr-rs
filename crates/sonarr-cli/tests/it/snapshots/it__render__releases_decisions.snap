@@ -1,0 +1,108 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table releases decisions --series-id 1
+exit 0
+--- stdout
++--------------------------+------------+----------+------------+---------+---------+----------+---------------+----------+------------------------------+
+| Title                    | Indexer ID | Protocol | Size       | Age (h) | Seeders | Approved | GUID          | Decision | Rejections                   |
++========================================================================================================================================================+
+| Show.S01E01.1080p.WEB-DL | 3          | Torrent  | 1500000000 | 50.5    | 42      | No       | guid-approved | rejected | CAM is not wanted in profile |
++--------------------------+------------+----------+------------+---------+---------+----------+---------------+----------+------------------------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table releases decisions --series-id 1
+exit 0
+--- stdout
++-------+------------+----------+------+---------+---------+----------+------+----------+------------+
+| Title | Indexer ID | Protocol | Size | Age (h) | Seeders | Approved | GUID | Decision | Rejections |
++====================================================================================================+
++-------+------------+----------+------+---------+---------+----------+------+----------+------------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv releases decisions --series-id 1
+exit 0
+--- stdout
+Title,Indexer ID,Protocol,Size,Age (h),Seeders,Approved,GUID,Decision,Rejections
+Show.S01E01.1080p.WEB-DL,3,Torrent,1500000000,50.5,42,false,guid-approved,rejected,CAM is not wanted in profile
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv releases decisions --series-id 1
+exit 0
+--- stdout
+Title,Indexer ID,Protocol,Size,Age (h),Seeders,Approved,GUID,Decision,Rejections
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json releases decisions --series-id 1
+exit 0
+--- stdout
+[
+  {
+    "id": 0,
+    "parsedInfo": {
+      "seriesTitle": "Show",
+      "seasonNumber": 1,
+      "episodeNumbers": [
+        1
+      ],
+      "releaseGroup": "GRP",
+      "seasonNumbers": [
+        1
+      ]
+    },
+    "release": {
+      "guid": "guid-approved",
+      "ageHours": 50.5,
+      "size": 1500000000,
+      "indexerId": 3,
+      "indexer": "Indexer A",
+      "title": "Show.S01E01.1080p.WEB-DL",
+      "publishDate": "2026-11-04T10:00:00Z",
+      "seeders": 42,
+      "protocol": "torrent"
+    },
+    "decision": {
+      "approved": false,
+      "temporarilyRejected": false,
+      "rejected": true,
+      "rejections": [
+        {
+          "message": "CAM is not wanted in profile",
+          "reason": "qualityNotWanted",
+          "type": "permanent"
+        }
+      ]
+    },
+    "history": {
+      "grabbed": "2026-11-05T12:30:00Z"
+    },
+    "episodeRequested": true,
+    "downloadAllowed": true
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json releases decisions --series-id 1
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

@@ -1,0 +1,109 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table system status
+exit 0
+--- stdout
+Sonarr   v4.0.0   Production   Docker
+  Runtime      .NET 6.0.36
+  OS           ubuntu 24.04 (linux)
+  Database     SQLite 3.46.1
+  Auth         Forms
+  API Version  v5
+Paths
+  App Data  /config
+  Startup   /app/sonarr/bin
+Build
+  Branch      main
+  Build Time  2026-09-30 18:00
+  Migration   215
+  Started     2026-10-20 08:00
+
+Server prefers API v5; v3, which sonarr-rs uses, is deprecated on this server.
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table system status
+exit 0
+--- stdout
+
+  API Version  v5
+
+Server prefers API v5; v3, which sonarr-rs uses, is deprecated on this server.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv system status
+exit 0
+--- stdout
+App,Instance,Version,OS,Runtime
+Sonarr,Sonarr,4.0.0,ubuntu,6.0.36
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv system status
+exit 0
+--- stdout
+App,Instance,Version,OS,Runtime
+,,,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json system status
+exit 0
+--- stdout
+{
+  "appName": "Sonarr",
+  "instanceName": "Sonarr",
+  "version": "4.0.0",
+  "buildTime": "2026-09-30T18:00:00Z",
+  "isDebug": false,
+  "isProduction": true,
+  "isAdmin": false,
+  "isUserInteractive": false,
+  "startupPath": "/app/sonarr/bin",
+  "appData": "/config",
+  "osName": "ubuntu",
+  "osVersion": "24.04",
+  "isNetCore": true,
+  "isLinux": true,
+  "isOsx": false,
+  "isWindows": false,
+  "isDocker": true,
+  "mode": "console",
+  "branch": "main",
+  "authentication": "forms",
+  "sqliteVersion": "3.46.1",
+  "migrationVersion": 215,
+  "urlBase": "",
+  "runtimeVersion": "6.0.36",
+  "runtimeName": ".NET",
+  "startTime": "2026-10-20T08:00:00Z",
+  "packageVersion": "4.0.0",
+  "packageAuthor": "Sonarr",
+  "packageUpdateMechanism": "docker",
+  "databaseVersion": "3.46.1",
+  "databaseType": "sqLite"
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json system status
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

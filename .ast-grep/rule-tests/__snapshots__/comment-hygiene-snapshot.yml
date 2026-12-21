@@ -1,0 +1,129 @@
+id: comment-hygiene
+snapshots:
+  "#[allow(dead_code, reason = \"removed in a follow-up\")]\nfn csv() {}":
+    labels:
+    - source: "\"removed in a follow-up\""
+      style: primary
+      start: 28
+      end: 52
+    - source: allow(dead_code, reason = "removed in a follow-up")
+      style: secondary
+      start: 2
+      end: 53
+  "#[cfg_attr(not(test), expect(dead_code, reason = \"stage two\"))]\nfn csv() {}":
+    labels:
+    - source: "\"stage two\""
+      style: primary
+      start: 49
+      end: 60
+    - source: cfg_attr(not(test), expect(dead_code, reason = "stage two"))
+      style: secondary
+      start: 2
+      end: 62
+  "#[expect(dead_code, reason = \"used by #70\")]\nfn csv() {}":
+    labels:
+    - source: "\"used by #70\""
+      style: primary
+      start: 29
+      end: 42
+    - source: "expect(dead_code, reason = \"used by #70\")"
+      style: secondary
+      start: 2
+      end: 43
+  "/* tracked in #7 */\nfn s() {}":
+    labels:
+    - source: "/* tracked in #7 */"
+      style: primary
+      start: 0
+      end: 19
+  "// A follow-up adds paging.\nfn s() {}":
+    labels:
+    - source: // A follow-up adds paging.
+      style: primary
+      start: 0
+      end: 27
+  "// Captured before the refactor.\nfn s() {}":
+    labels:
+    - source: // Captured before the refactor.
+      style: primary
+      start: 0
+      end: 32
+  "// FIXME\nfn s() {}":
+    labels:
+    - source: // FIXME
+      style: primary
+      start: 0
+      end: 8
+  "// Followups: retries.\nfn s() {}":
+    labels:
+    - source: "// Followups: retries."
+      style: primary
+      start: 0
+      end: 22
+  "// Handled by later stages.\nfn s() {}":
+    labels:
+    - source: // Handled by later stages.
+      style: primary
+      start: 0
+      end: 27
+  "// Phase 3 removes this.\nfn s() {}":
+    labels:
+    - source: // Phase 3 removes this.
+      style: primary
+      start: 0
+      end: 24
+  "// Previously this returned a list.\nfn s() {}":
+    labels:
+    - source: // Previously this returned a list.
+      style: primary
+      start: 0
+      end: 35
+  "// TODO: retry\nfn s() {}":
+    labels:
+    - source: "// TODO: retry"
+      style: primary
+      start: 0
+      end: 14
+  "// The cache is no longer needed.\nfn s() {}":
+    labels:
+    - source: // The cache is no longer needed.
+      style: primary
+      start: 0
+      end: 33
+  "// The field was renamed upstream.\nfn s() {}":
+    labels:
+    - source: // The field was renamed upstream.
+      style: primary
+      start: 0
+      end: 34
+  "// XXX broken\nfn s() {}":
+    labels:
+    - source: // XXX broken
+      style: primary
+      start: 0
+      end: 13
+  "// see #12\nfn s() {}":
+    labels:
+    - source: "// see #12"
+      style: primary
+      start: 0
+      end: 10
+  "// stage two\nfn s() {}":
+    labels:
+    - source: // stage two
+      style: primary
+      start: 0
+      end: 12
+  "//#3\nfn s() {}":
+    labels:
+    - source: //#3
+      style: primary
+      start: 0
+      end: 4
+  "/// Fixed in PR #340.\nfn s() {}":
+    labels:
+    - source: |
+        /// Fixed in PR #340.
+      style: primary
+      start: 0
+      end: 22

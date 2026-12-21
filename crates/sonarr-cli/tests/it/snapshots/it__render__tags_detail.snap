@@ -1,0 +1,104 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table tags detail 1
+exit 0
+--- stdout
+needs-search   id 3
+  Series            4,9
+  Delay Profiles    1
+  Import Lists      2
+  Notifications     5
+  Release Profiles  6,7
+  Indexers          8
+  Download Clients  10
+  Auto Tags         11
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table tags detail 1
+exit 0
+--- stdout
+
+  Series            
+  Delay Profiles    
+  Import Lists      
+  Notifications     
+  Release Profiles  
+  Indexers          
+  Download Clients  
+  Auto Tags         
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv tags detail 1
+exit 0
+--- stdout
+ID,Label,Series,Delay Profiles,Import Lists,Notifications,Release Profiles,Indexers,Download Clients,Auto Tags
+3,needs-search,"4,9",1,2,5,"6,7",8,10,11
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv tags detail 1
+exit 0
+--- stdout
+ID,Label,Series,Delay Profiles,Import Lists,Notifications,Release Profiles,Indexers,Download Clients,Auto Tags
+,,,,,,,,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json tags detail 1
+exit 0
+--- stdout
+{
+  "id": 3,
+  "label": "needs-search",
+  "delayProfileIds": [
+    1
+  ],
+  "importListIds": [
+    2
+  ],
+  "notificationIds": [
+    5
+  ],
+  "restrictionIds": [
+    6,
+    7
+  ],
+  "indexerIds": [
+    8
+  ],
+  "downloadClientIds": [
+    10
+  ],
+  "autoTagIds": [
+    11
+  ],
+  "seriesIds": [
+    4,
+    9
+  ]
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json tags detail 1
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

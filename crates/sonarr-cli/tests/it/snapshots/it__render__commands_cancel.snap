@@ -1,0 +1,48 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table commands cancel 1
+exit 0
+--- stdout
++-----------+------------+-------+--------+
+| Operation | Command ID | Count | Queued |
++=========================================+
+| cancel    | 1          | 1     | No     |
++-----------+------------+-------+--------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv commands cancel 1
+exit 0
+--- stdout
+Operation,Command ID,Count,Queued
+cancel,1,1,false
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json commands cancel 1
+exit 0
+--- stdout
+{
+  "operation": "cancel",
+  "commandIds": [
+    1
+  ],
+  "count": 1,
+  "queued": false
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

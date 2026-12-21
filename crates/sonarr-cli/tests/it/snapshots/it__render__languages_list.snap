@@ -1,0 +1,76 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table languages list
+exit 0
+--- stdout
++----+---------+
+| ID | Name    |
++==============+
+| 0  | Unknown |
+|----+---------|
+| 1  | English |
++----+---------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table languages list
+exit 0
+--- stdout
+No languages.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv languages list
+exit 0
+--- stdout
+ID,Name
+0,Unknown
+1,English
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv languages list
+exit 0
+--- stdout
+ID,Name
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json languages list
+exit 0
+--- stdout
+[
+  {
+    "id": 0,
+    "name": "Unknown",
+    "nameLower": "unknown"
+  },
+  {
+    "id": 1,
+    "name": "English",
+    "nameLower": "english"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json languages list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

@@ -1,0 +1,9 @@
+---
+source: crates/sonarr-cli/tests/it/masking.rs
+expression: "format!(\"{}␄\", run_against(&memory, &command))"
+---
+Kodi (XBMC) / Emby   id 1   XbmcMetadata   Enabled
+Fields
+  seriesMetadata   Yes
+  episodeMetadata  Yes
+␄

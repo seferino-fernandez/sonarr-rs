@@ -1,0 +1,70 @@
+[package]
+name = "sonarr-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Model Context Protocol server exposing the Sonarr API to LLM clients"
+readme = "README.md"
+repository.workspace = true
+license.workspace = true
+keywords = ["ai", "llm", "mcp", "servarr", "sonarr"]
+categories = ["command-line-utilities"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/sonarr-mcp-{ target }.{ archive-format }"
+bin-dir = "sonarr-mcp{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[package.metadata.binstall.overrides.aarch64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[features]
+# Sonarr v5 (`/api/v5`) tools. Off by default while upstream v5 is in beta.
+v5 = ["sonarr-catalog/v5", "sonarr-core/v5"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "sonarr-mcp"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap = { workspace = true }
+clap_complete = { workspace = true }
+clap_complete_nushell = { workspace = true }
+clap_mangen = { workspace = true }
+clap-verbosity-flag = { workspace = true }
+rmcp.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+sha2.workspace = true
+sonarr-catalog = { workspace = true, features = ["mcp"] }
+sonarr-core = { workspace = true, features = ["schema"] }
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+insta.workspace = true
+predicates.workspace = true
+sonarr-catalog = { workspace = true, features = ["cli", "mcp"] }
+sonarr-core = { workspace = true, features = ["schema", "test-util"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["io-util", "process", "test-util"] }
+wiremock.workspace = true
+
+[lints]
+workspace = true

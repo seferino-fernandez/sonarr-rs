@@ -1,0 +1,15 @@
+[
+  { "id": 1, "isValid": true, "validationFailures": [] },
+  {
+    "id": 2,
+    "isValid": false,
+    "validationFailures": [
+      {
+        "propertyName": "host",
+        "errorMessage": "Unable to connect",
+        "severity": "error",
+        "isWarning": false
+      }
+    ]
+  }
+]

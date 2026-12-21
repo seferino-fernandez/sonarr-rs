@@ -1,0 +1,53 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table delay-profiles create -
+exit 0
+--- stdout
++----+-------+----------+--------+---------+-------------+--------------+
+| ID | Order | Protocol | Usenet | Torrent | UsenetDelay | TorrentDelay |
++=======================================================================+
+| 1  | 1     | usenet   | Yes    | No      | 0           | 0            |
++----+-------+----------+--------+---------+-------------+--------------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv delay-profiles create -
+exit 0
+--- stdout
+ID,Order,Protocol,Usenet,Torrent,UsenetDelay,TorrentDelay
+1,1,usenet,true,false,0,0
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json delay-profiles create -
+exit 0
+--- stdout
+{
+  "id": 1,
+  "enableUsenet": true,
+  "enableTorrent": false,
+  "preferredProtocol": "usenet",
+  "usenetDelay": 0,
+  "torrentDelay": 0,
+  "bypassIfHighestQuality": true,
+  "bypassIfAboveCustomFormatScore": false,
+  "minimumCustomFormatScore": 0,
+  "order": 1,
+  "tags": []
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

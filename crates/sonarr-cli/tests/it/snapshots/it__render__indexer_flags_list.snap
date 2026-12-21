@@ -1,0 +1,76 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table indexer-flags list
+exit 0
+--- stdout
++----+-------------+
+| ID | Name        |
++==================+
+| 1  | G_Freeleech |
+|----+-------------|
+| 2  | G_Halfleech |
++----+-------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table indexer-flags list
+exit 0
+--- stdout
+No indexer flags.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv indexer-flags list
+exit 0
+--- stdout
+ID,Name
+1,G_Freeleech
+2,G_Halfleech
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv indexer-flags list
+exit 0
+--- stdout
+ID,Name
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json indexer-flags list
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "name": "G_Freeleech",
+    "nameLower": "g_freeleech"
+  },
+  {
+    "id": 2,
+    "name": "G_Halfleech",
+    "nameLower": "g_halfleech"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json indexer-flags list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

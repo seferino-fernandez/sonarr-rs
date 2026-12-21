@@ -1,0 +1,9 @@
+---
+source: crates/sonarr-cli/tests/it/masking.rs
+expression: "format!(\"{}␄\", run_against(&memory, &command))"
+---
+Implementation: XbmcMetadata
+Fields:
+seriesMetadata = true
+episodeMetadata = true
+␄

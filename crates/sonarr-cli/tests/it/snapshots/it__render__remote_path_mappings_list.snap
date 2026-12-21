@@ -1,0 +1,69 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table remote-path-mappings list
+exit 0
+--- stdout
++----+------+-------------+------------+
+| ID | Host | Remote Path | Local Path |
++======================================+
+| 1  | nas  | /downloads  | /data      |
++----+------+-------------+------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table remote-path-mappings list
+exit 0
+--- stdout
+No remote path mappings configured.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv remote-path-mappings list
+exit 0
+--- stdout
+ID,Host,Remote Path,Local Path
+1,nas,/downloads,/data
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv remote-path-mappings list
+exit 0
+--- stdout
+ID,Host,Remote Path,Local Path
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json remote-path-mappings list
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "host": "nas",
+    "remotePath": "/downloads",
+    "localPath": "/data"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json remote-path-mappings list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

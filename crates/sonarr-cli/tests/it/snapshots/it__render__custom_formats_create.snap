@@ -1,0 +1,46 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table custom-formats create -
+exit 0
+--- stdout
++----+------+-------+
+| ID | Name | Specs |
++===================+
+| 1  | x265 | 0     |
++----+------+-------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv custom-formats create -
+exit 0
+--- stdout
+ID,Name,Specs
+1,x265,0
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json custom-formats create -
+exit 0
+--- stdout
+{
+  "id": 1,
+  "name": "x265",
+  "includeCustomFormatWhenRenaming": true,
+  "specifications": []
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

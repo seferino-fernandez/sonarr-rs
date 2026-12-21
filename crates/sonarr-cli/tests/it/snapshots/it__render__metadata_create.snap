@@ -1,0 +1,60 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table metadata create -
+exit 0
+--- stdout
+Kodi   id 5   XbmcMetadata   Enabled
+Fields
+  seriesMetadata   Yes
+  episodeMetadata  Yes
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv metadata create -
+exit 0
+--- stdout
+ID,Name,Implementation,Enabled,seriesMetadata,episodeMetadata
+5,Kodi,XbmcMetadata,true,true,true
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json metadata create -
+exit 0
+--- stdout
+{
+  "id": 5,
+  "name": "Kodi",
+  "fields": [
+    {
+      "name": "seriesMetadata",
+      "value": true,
+      "privacy": "normal"
+    },
+    {
+      "name": "episodeMetadata",
+      "value": true,
+      "privacy": "normal"
+    }
+  ],
+  "implementationName": "Kodi (XBMC)",
+  "implementation": "XbmcMetadata",
+  "configContract": "XbmcMetadataSettings",
+  "tags": [],
+  "enable": true
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

@@ -1,0 +1,75 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table queue status
+exit 0
+--- stdout
++-------+-------+---------+--------+----------+
+| Total | Count | Unknown | Errors | Warnings |
++=============================================+
+| 3     | 2     | 1       | true   | false    |
++-------+-------+---------+--------+----------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table queue status
+exit 0
+--- stdout
++-------+-------+---------+--------+----------+
+| Total | Count | Unknown | Errors | Warnings |
++=============================================+
+|       |       |         |        |          |
++-------+-------+---------+--------+----------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv queue status
+exit 0
+--- stdout
+Total,Count,Unknown,Errors,Warnings
+3,2,1,true,false
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv queue status
+exit 0
+--- stdout
+Total,Count,Unknown,Errors,Warnings
+,,,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json queue status
+exit 0
+--- stdout
+{
+  "totalCount": 3,
+  "count": 2,
+  "unknownCount": 1,
+  "errors": true,
+  "warnings": false,
+  "unknownErrors": false,
+  "unknownWarnings": true
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json queue status
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

@@ -1,0 +1,78 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table calendar list
+exit 0
+--- stdout
++-----------+--------+---------+-------+------------+----------+-----------+
+| Series ID | Season | Episode | Title | Air Date   | Has File | Monitored |
++==========================================================================+
+| 5         | 1      | 2       | Pilot | 2026-06-24 | No       | Yes       |
++-----------+--------+---------+-------+------------+----------+-----------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table calendar list
+exit 0
+--- stdout
+No episodes in this window.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv calendar list
+exit 0
+--- stdout
+Series ID,Season,Episode,Title,Air Date,Has File,Monitored
+5,1,2,Pilot,2026-06-24,false,true
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv calendar list
+exit 0
+--- stdout
+Series ID,Season,Episode,Title,Air Date,Has File,Monitored
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json calendar list
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "seriesId": 5,
+    "tvdbId": 349232,
+    "seasonNumber": 1,
+    "episodeNumber": 2,
+    "title": "Pilot",
+    "airDate": "2026-06-24",
+    "airDateUtc": "2026-06-25T01:00:00Z",
+    "runtime": 45,
+    "overview": "The team takes on its first case.",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json calendar list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

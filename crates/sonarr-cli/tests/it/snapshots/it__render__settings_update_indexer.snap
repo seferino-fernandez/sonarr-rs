@@ -1,0 +1,47 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table settings update indexer -
+exit 0
+--- stdout
+Indexer   id 1
+  Maximum Size       0
+  Minimum Age        5
+  Retention          1500
+  Rss Sync Interval  15
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv settings update indexer -
+exit 0
+--- stdout
+ID,Maximum Size,Minimum Age,Retention,Rss Sync Interval
+1,0,5,1500,15
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json settings update indexer -
+exit 0
+--- stdout
+{
+  "id": 1,
+  "minimumAge": 5,
+  "retention": 1500,
+  "maximumSize": 0,
+  "rssSyncInterval": 15
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

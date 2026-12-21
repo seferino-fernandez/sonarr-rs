@@ -1,0 +1,63 @@
+{
+  "id": 1,
+  "name": "Newznab",
+  "fields": [
+    {
+      "order": 0,
+      "name": "baseUrl",
+      "label": "URL",
+      "value": "https://indexer.example",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 1,
+      "name": "apiPath",
+      "label": "API Path",
+      "value": "/api",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 2,
+      "name": "apiKey",
+      "label": "API Key",
+      "value": "indexer-key-5d2e",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "apiKey",
+      "isFloat": false
+    },
+    {
+      "order": 3,
+      "name": "categories",
+      "label": "Categories",
+      "value": [
+        5030,
+        5040
+      ],
+      "type": "select",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    }
+  ],
+  "implementationName": "Newznab",
+  "implementation": "Newznab",
+  "configContract": "NewznabSettings",
+  "infoLink": "https://wiki.servarr.com/sonarr/supported#newznab",
+  "tags": [],
+  "enableRss": true,
+  "enableAutomaticSearch": true,
+  "enableInteractiveSearch": true,
+  "supportsRss": true,
+  "supportsSearch": true,
+  "protocol": "usenet",
+  "priority": 25,
+  "seasonSearchMaximumSingleEpisodeAge": 0,
+  "downloadClientId": 0
+}

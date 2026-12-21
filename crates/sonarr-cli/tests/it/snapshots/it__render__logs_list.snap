@@ -1,0 +1,83 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table logs list
+exit 0
+--- stdout
++---------------------+-------+-----------+---------+
+| Time                | Level | Logger    | Message |
++===================================================+
+| 2026-10-21 08:00:00 | info  | Bootstrap | started |
++---------------------+-------+-----------+---------+
+Showing 1–1 of 100 · page 1/2
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table logs list
+exit 0
+--- stdout
+No log entries.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv logs list
+exit 0
+--- stdout
+ID,Time,Level,Logger,Message,Method,Exception Type,Exception
+1,2026-10-21T08:00:00Z,info,Bootstrap,started,,,
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv logs list
+exit 0
+--- stdout
+ID,Time,Level,Logger,Message,Method,Exception Type,Exception
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json logs list
+exit 0
+--- stdout
+{
+  "items": [
+    {
+      "id": 1,
+      "time": "2026-10-21T08:00:00Z",
+      "level": "info",
+      "logger": "Bootstrap",
+      "message": "started"
+    }
+  ],
+  "count": 1,
+  "page": 2,
+  "page_size": 50,
+  "total_records": 100
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json logs list
+exit 0
+--- stdout
+{
+  "items": [],
+  "count": 0,
+  "page": 2,
+  "page_size": 50,
+  "total_records": 0
+}
+␄
+--- stderr
+␄

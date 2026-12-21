@@ -1,0 +1,82 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table notifications update -
+exit 0
+--- stdout
+Discord   id 1   Discord
+  On Grab      Yes
+  On Download  Yes
+  On Upgrade   Yes
+Fields
+  Webhook URL  https://discord.example/api/webhooks/1
+  Username     Sonarr
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv notifications update -
+exit 0
+--- stdout
+ID,Name,Implementation,On Grab,On Download,On Upgrade,webHookUrl,username
+1,Discord,Discord,true,true,true,https://discord.example/api/webhooks/1,Sonarr
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json notifications update -
+exit 0
+--- stdout
+{
+  "id": 1,
+  "name": "Discord",
+  "fields": [
+    {
+      "order": 0,
+      "name": "webHookUrl",
+      "label": "Webhook URL",
+      "value": "https://discord.example/api/webhooks/1",
+      "type": "url",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 1,
+      "name": "username",
+      "label": "Username",
+      "value": "Sonarr",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    }
+  ],
+  "implementationName": "Discord",
+  "implementation": "Discord",
+  "configContract": "DiscordSettings",
+  "infoLink": "https://wiki.servarr.com/sonarr/supported#discord",
+  "tags": [],
+  "onGrab": true,
+  "onDownload": true,
+  "onUpgrade": true,
+  "onHealthIssue": true,
+  "includeHealthWarnings": false,
+  "supportsOnGrab": true,
+  "supportsOnDownload": true,
+  "supportsOnUpgrade": true,
+  "supportsOnHealthIssue": true
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

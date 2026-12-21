@@ -1,0 +1,52 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table queue bulk-grab 1 2
+exit 0
+--- stdout
++-----------+---------------+-------+--------+
+| Operation | Queue Item ID | Count | Queued |
++============================================+
+| bulk-grab | 1             | 2     | No     |
+|-----------+---------------+-------+--------|
+| bulk-grab | 2             | 2     | No     |
++-----------+---------------+-------+--------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv queue bulk-grab 1 2
+exit 0
+--- stdout
+Operation,Queue Item ID,Count,Queued
+bulk-grab,1,2,false
+bulk-grab,2,2,false
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json queue bulk-grab 1 2
+exit 0
+--- stdout
+{
+  "operation": "bulk-grab",
+  "queueItemIds": [
+    1,
+    2
+  ],
+  "count": 2,
+  "queued": false
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

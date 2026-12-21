@@ -1,0 +1,88 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table import-lists bulk-edit --ids 1,2 --enable-automatic-add true
+exit 0
+--- stdout
++----+-----------------+-----------------+----------+---------+-----------------+
+| ID | Name            | Implementation  | Auto Add | Monitor | Quality Profile |
++===============================================================================+
+| 3  | Trakt Watchlist | TraktUserImport | Yes      | All     | 1               |
++----+-----------------+-----------------+----------+---------+-----------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table import-lists bulk-edit --ids 1,2 --enable-automatic-add true
+exit 0
+--- stdout
+No import lists configured.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv import-lists bulk-edit --ids 1,2 --enable-automatic-add true
+exit 0
+--- stdout
+ID,Name,Implementation,Auto Add,Monitor,Quality Profile
+3,Trakt Watchlist,TraktUserImport,true,all,1
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv import-lists bulk-edit --ids 1,2 --enable-automatic-add true
+exit 0
+--- stdout
+ID,Name,Implementation,Auto Add,Monitor,Quality Profile
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json import-lists bulk-edit --ids 1,2 --enable-automatic-add true
+exit 0
+--- stdout
+[
+  {
+    "id": 3,
+    "name": "Trakt Watchlist",
+    "fields": [
+      {
+        "name": "authUser",
+        "value": "********",
+        "privacy": "userName"
+      },
+      {
+        "name": "apiKey",
+        "label": "API Key",
+        "value": "********",
+        "privacy": "apiKey"
+      }
+    ],
+    "implementation": "TraktUserImport",
+    "configContract": "TraktUserSettings",
+    "tags": [],
+    "enableAutomaticAdd": true,
+    "shouldMonitor": "all",
+    "rootFolderPath": "/tv",
+    "qualityProfileId": 1,
+    "listType": "trakt"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json import-lists bulk-edit --ids 1,2 --enable-automatic-add true
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

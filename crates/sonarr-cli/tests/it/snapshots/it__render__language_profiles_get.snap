@@ -1,0 +1,84 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table language-profiles get 1
+exit 0
+--- stdout
++----+---------+----------------+
+| ID | Name    | UpgradeAllowed |
++===============================+
+| 1  | English | Yes            |
++----+---------+----------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table language-profiles get 1
+exit 0
+--- stdout
++----+------+----------------+
+| ID | Name | UpgradeAllowed |
++============================+
+|    |      |                |
++----+------+----------------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv language-profiles get 1
+exit 0
+--- stdout
+ID,Name,UpgradeAllowed
+1,English,true
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv language-profiles get 1
+exit 0
+--- stdout
+ID,Name,UpgradeAllowed
+,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json language-profiles get 1
+exit 0
+--- stdout
+{
+  "id": 1,
+  "name": "English",
+  "upgradeAllowed": true,
+  "cutoff": {
+    "id": 1,
+    "name": "English"
+  },
+  "languages": [
+    {
+      "language": {
+        "id": 1,
+        "name": "English"
+      },
+      "allowed": true
+    }
+  ]
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json language-profiles get 1
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

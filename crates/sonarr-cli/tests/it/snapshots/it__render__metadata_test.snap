@@ -1,0 +1,76 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table metadata test 1
+exit 3
+--- stdout
+invalid:
+  host: Connection refused, retry later [error]
+␄
+--- stderr
+sonarr: metadata 1 failed its test
+␄
+
+=== table, empty
+$ sonarr --yes --output table metadata test 1
+exit 0
+--- stdout
+valid
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv metadata test 1
+exit 3
+--- stdout
+Valid,Property Name,Error Message
+false,host,"Connection refused, retry later"
+␄
+--- stderr
+sonarr: metadata 1 failed its test
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv metadata test 1
+exit 0
+--- stdout
+Valid,Property Name,Error Message
+true,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json metadata test 1
+exit 3
+--- stdout
+{
+  "isValid": false,
+  "validationFailures": [
+    {
+      "errorMessage": "Connection refused, retry later",
+      "isWarning": false,
+      "propertyName": "host",
+      "severity": "error"
+    }
+  ]
+}
+␄
+--- stderr
+sonarr: metadata 1 failed its test
+␄
+
+=== json, empty
+$ sonarr --yes --output json metadata test 1
+exit 0
+--- stdout
+{
+  "isValid": true,
+  "validationFailures": []
+}
+␄
+--- stderr
+␄

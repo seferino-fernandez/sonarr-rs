@@ -1,0 +1,5 @@
+---
+source: crates/sonarr-mcp/tests/it/envelopes.rs
+expression: "envelope(&upstream, settings, \"sonarr_list_tags\", json!({})).await"
+---
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","content":[{"type":"text","text":"{\"bytes\":674,\"error\":\"response_too_large\",\"hint\":\"narrow the call: pass a smaller page_size, a filter, or use a get tool\",\"limit\":300}"}],"isError":true}}

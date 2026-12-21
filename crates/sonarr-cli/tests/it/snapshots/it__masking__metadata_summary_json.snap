@@ -1,0 +1,28 @@
+---
+source: crates/sonarr-cli/tests/it/masking.rs
+expression: "format!(\"{}␄\", run_against(&memory, &command))"
+---
+[
+  {
+    "id": 1,
+    "name": "Kodi (XBMC) / Emby",
+    "fields": [
+      {
+        "name": "seriesMetadata",
+        "value": true,
+        "privacy": "normal"
+      },
+      {
+        "name": "episodeMetadata",
+        "value": true,
+        "privacy": "normal"
+      }
+    ],
+    "implementationName": "Kodi (XBMC)",
+    "implementation": "XbmcMetadata",
+    "configContract": "XbmcMetadataSettings",
+    "tags": [],
+    "enable": true
+  }
+]
+␄

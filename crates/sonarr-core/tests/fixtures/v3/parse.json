@@ -1,0 +1,82 @@
+{
+  "title": "The.Expanse.S03E05.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb",
+  "parsedEpisodeInfo": {
+    "releaseTitle": "The.Expanse.S03E05.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb",
+    "seriesTitle": "The Expanse",
+    "seriesTitleInfo": {
+      "title": "The Expanse",
+      "titleWithoutYear": "The Expanse",
+      "year": 0,
+      "allTitles": ["The Expanse"]
+    },
+    "quality": {
+      "quality": {"id": 3, "name": "WEBDL-1080p", "source": "web", "resolution": 1080},
+      "revision": {"version": 1, "real": 0, "isRepack": false}
+    },
+    "seasonNumber": 3,
+    "episodeNumbers": [5],
+    "absoluteEpisodeNumbers": [],
+    "specialAbsoluteEpisodeNumbers": [],
+    "languages": [{"id": 1, "name": "English"}],
+    "fullSeason": false,
+    "isPartialSeason": false,
+    "isMultiSeason": false,
+    "isSeasonExtra": false,
+    "isSplitEpisode": false,
+    "isMiniSeries": false,
+    "special": false,
+    "releaseGroup": "NTb",
+    "releaseHash": "",
+    "seasonPart": 0,
+    "releaseTokens": ".1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb",
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "isPossibleSceneSeasonSpecial": false,
+    "releaseType": "singleEpisode"
+  },
+  "series": {
+    "id": 12,
+    "title": "The Expanse",
+    "sortTitle": "expanse",
+    "status": "ended",
+    "ended": true,
+    "network": "Prime Video",
+    "year": 2015,
+    "path": "/tv/The Expanse",
+    "qualityProfileId": 4,
+    "seasonFolder": true,
+    "monitored": true,
+    "tvdbId": 280619,
+    "imdbId": "tt3230854",
+    "titleSlug": "the-expanse",
+    "seriesType": "standard"
+  },
+  "episodes": [
+    {
+      "id": 845,
+      "seriesId": 12,
+      "tvdbId": 6619553,
+      "episodeFileId": 0,
+      "seasonNumber": 3,
+      "episodeNumber": 5,
+      "title": "Triple Point",
+      "airDate": "2018-05-09",
+      "airDateUtc": "2018-05-10T01:00:00Z",
+      "hasFile": false,
+      "monitored": true,
+      "absoluteEpisodeNumber": 31,
+      "unverifiedSceneNumbering": false
+    }
+  ],
+  "languages": [{"id": 1, "name": "English"}],
+  "customFormats": [
+    {
+      "id": 2,
+      "name": "WEB Tier 01",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": []
+    }
+  ],
+  "customFormatScore": 1700
+}

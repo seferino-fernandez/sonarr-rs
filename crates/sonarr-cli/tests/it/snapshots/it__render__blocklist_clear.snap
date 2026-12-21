@@ -1,0 +1,75 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table blocklist clear
+exit 0
+--- stdout
++-----------+-------+--------+
+| Operation | Count | Queued |
++============================+
+| clear     | 2     | No     |
++-----------+-------+--------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table blocklist clear
+exit 0
+--- stdout
++-----------+-------+--------+
+| Operation | Count | Queued |
++============================+
+| clear     | 0     | No     |
++-----------+-------+--------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv blocklist clear
+exit 0
+--- stdout
+Operation,Count,Queued
+clear,2,false
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv blocklist clear
+exit 0
+--- stdout
+Operation,Count,Queued
+clear,0,false
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json blocklist clear
+exit 0
+--- stdout
+{
+  "operation": "clear",
+  "count": 2,
+  "queued": false
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json blocklist clear
+exit 0
+--- stdout
+{
+  "operation": "clear",
+  "count": 0,
+  "queued": false
+}
+␄
+--- stderr
+␄

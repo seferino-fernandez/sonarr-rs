@@ -1,0 +1,69 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table system restart
+exit 0
+--- stdout
++------------+
+| Restarting |
++============+
+| Yes        |
++------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table system restart
+exit 0
+--- stdout
++------------+
+| Restarting |
++============+
+|            |
++------------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv system restart
+exit 0
+--- stdout
+Restarting
+true
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv system restart
+exit 0
+--- stdout
+Restarting
+
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json system restart
+exit 0
+--- stdout
+{
+  "restarting": true
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json system restart
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

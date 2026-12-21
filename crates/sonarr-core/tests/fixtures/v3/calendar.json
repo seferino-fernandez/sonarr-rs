@@ -1,0 +1,19 @@
+[
+  {
+    "id": 1,
+    "seriesId": 5,
+    "tvdbId": 349232,
+    "episodeFileId": 0,
+    "seasonNumber": 1,
+    "episodeNumber": 2,
+    "title": "Pilot",
+    "airDate": "2026-06-24",
+    "airDateUtc": "2026-06-25T01:00:00Z",
+    "runtime": 45,
+    "overview": "The team takes on its first case.",
+    "hasFile": false,
+    "monitored": true,
+    "unverifiedSceneNumbering": false,
+    "grabDate": null
+  }
+]

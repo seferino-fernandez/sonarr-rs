@@ -1,0 +1,89 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table exclusions list
+exit 0
+--- stdout
++----+---------+-----------------+
+| ID | TVDB ID | Title           |
++================================+
+| 11 | 81189   | Breaking Bad    |
+|----+---------+-----------------|
+| 12 | 121361  | Game of Thrones |
++----+---------+-----------------+
+Showing 1–2 of 502 · page 1/11
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table exclusions list
+exit 0
+--- stdout
+No exclusions.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv exclusions list
+exit 0
+--- stdout
+ID,TVDB ID,Title
+11,81189,Breaking Bad
+12,121361,Game of Thrones
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv exclusions list
+exit 0
+--- stdout
+ID,TVDB ID,Title
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json exclusions list
+exit 0
+--- stdout
+{
+  "items": [
+    {
+      "id": 11,
+      "tvdbId": 81189,
+      "title": "Breaking Bad"
+    },
+    {
+      "id": 12,
+      "tvdbId": 121361,
+      "title": "Game of Thrones"
+    }
+  ],
+  "count": 2,
+  "page": 2,
+  "page_size": 500,
+  "total_records": 502
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json exclusions list
+exit 0
+--- stdout
+{
+  "items": [],
+  "count": 0,
+  "page": 2,
+  "page_size": 500,
+  "total_records": 0
+}
+␄
+--- stderr
+␄

@@ -1,0 +1,69 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table custom-formats bulk-edit --ids 1,2 --include-custom-format-when-renaming true
+exit 0
+--- stdout
++----+------+-------+
+| ID | Name | Specs |
++===================+
+| 1  | x265 | 0     |
++----+------+-------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table custom-formats bulk-edit --ids 1,2 --include-custom-format-when-renaming true
+exit 0
+--- stdout
+No custom formats.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv custom-formats bulk-edit --ids 1,2 --include-custom-format-when-renaming true
+exit 0
+--- stdout
+ID,Name,Specs
+1,x265,0
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv custom-formats bulk-edit --ids 1,2 --include-custom-format-when-renaming true
+exit 0
+--- stdout
+ID,Name,Specs
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json custom-formats bulk-edit --ids 1,2 --include-custom-format-when-renaming true
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "name": "x265",
+    "includeCustomFormatWhenRenaming": true,
+    "specifications": []
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json custom-formats bulk-edit --ids 1,2 --include-custom-format-when-renaming true
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

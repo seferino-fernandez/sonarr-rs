@@ -1,0 +1,28 @@
+{
+  "id": 1,
+  "path": "/downloads/Show.S01E01.1080p/Show.S01E01.1080p.mkv",
+  "relativePath": "Show.S01E01.1080p.mkv",
+  "folderName": "Show.S01E01.1080p",
+  "name": "Show.S01E01.1080p",
+  "size": 1500000000,
+  "series": { "id": 12, "title": "Show", "tvdbId": 349232 },
+  "seasonNumber": 1,
+  "episodes": [
+    { "id": 101, "seriesId": 12, "seasonNumber": 1, "episodeNumber": 1, "title": "Pilot" }
+  ],
+  "releaseGroup": "GRP",
+  "quality": {
+    "quality": { "id": 3, "name": "WEBDL-1080p", "source": "web", "resolution": 1080 },
+    "revision": { "version": 1, "real": 0, "isRepack": false }
+  },
+  "languages": [{ "id": 1, "name": "English" }],
+  "qualityWeight": 1000,
+  "downloadId": "SABnzbd_nzo_abc123",
+  "customFormats": [],
+  "customFormatScore": 0,
+  "indexerFlags": 0,
+  "releaseType": "singleEpisode",
+  "rejections": [
+    { "reason": "Not an upgrade for existing episode file(s)", "type": "permanent" }
+  ]
+}

@@ -1,0 +1,66 @@
+[package]
+name = "sonarr-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Terminal CLI for the Sonarr API"
+readme = "README.md"
+repository.workspace = true
+license.workspace = true
+keywords = ["cli", "pvr", "servarr", "sonarr", "tv"]
+categories = ["command-line-utilities"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/sonarr-{ target }.{ archive-format }"
+bin-dir = "sonarr{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[package.metadata.binstall.overrides.aarch64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[features]
+# Sonarr v5 (`/api/v5`) commands. Off by default while upstream v5 is in beta.
+v5 = ["sonarr-catalog/v5", "sonarr-core/v5"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "sonarr"
+path = "src/main.rs"
+
+[dependencies]
+anstyle.workspace = true
+bytesize.workspace = true
+clap = { workspace = true }
+clap_complete = { workspace = true }
+clap_complete_nushell = { workspace = true }
+clap_mangen = { workspace = true }
+clap-verbosity-flag = { workspace = true }
+comfy-table.workspace = true
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sonarr-catalog = { workspace = true, features = ["cli"] }
+sonarr-core = { workspace = true, features = ["clap"] }
+tokio = { workspace = true, features = ["fs"] }
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true
+assert_cmd.workspace = true
+insta.workspace = true
+predicates.workspace = true
+sonarr-core = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+tracing.workspace = true
+wiremock.workspace = true
+
+[lints]
+workspace = true

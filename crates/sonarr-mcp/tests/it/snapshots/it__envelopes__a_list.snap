@@ -1,0 +1,5 @@
+---
+source: crates/sonarr-mcp/tests/it/envelopes.rs
+expression: "envelope(&upstream, McpConfig::default(), \"sonarr_list_tags\", json!({})).await"
+---
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","content":[{"type":"text","text":"{\"count\":2,\"items\":[{\"id\":7,\"label\":\"weekly\"},{\"id\":9,\"label\":\"café \\\"TV\\\"\"}]}"}],"structuredContent":{"count":2,"items":[{"id":7,"label":"weekly"},{"id":9,"label":"café \"TV\""}]},"isError":false}}

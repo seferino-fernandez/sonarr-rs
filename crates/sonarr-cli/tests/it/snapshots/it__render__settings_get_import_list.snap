@@ -1,0 +1,63 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table settings get import-list
+exit 0
+--- stdout
+Import List   id 1
+  List Sync Level  logOnly
+  List Sync Tag    4
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table settings get import-list
+exit 0
+--- stdout
+Import List
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv settings get import-list
+exit 0
+--- stdout
+ID,List Sync Level,List Sync Tag
+1,logOnly,4
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv settings get import-list
+exit 0
+--- stdout
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json settings get import-list
+exit 0
+--- stdout
+{
+  "id": 1,
+  "listSyncLevel": "logOnly",
+  "listSyncTag": 4
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json settings get import-list
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

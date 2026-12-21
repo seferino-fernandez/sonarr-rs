@@ -1,0 +1,95 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table quality-profiles list
+exit 0
+--- stdout
++----+------+----------------+--------+
+| ID | Name | UpgradeAllowed | Cutoff |
++=====================================+
+| 7  | HD   | Yes            | 1      |
++----+------+----------------+--------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table quality-profiles list
+exit 0
+--- stdout
+No quality profiles.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv quality-profiles list
+exit 0
+--- stdout
+ID,Name,UpgradeAllowed,Cutoff
+7,HD,true,1
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv quality-profiles list
+exit 0
+--- stdout
+ID,Name,UpgradeAllowed,Cutoff
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json quality-profiles list
+exit 0
+--- stdout
+[
+  {
+    "id": 7,
+    "name": "HD",
+    "upgradeAllowed": true,
+    "cutoff": 1,
+    "items": [
+      {
+        "quality": {
+          "id": 4,
+          "name": "HDTV-720p",
+          "source": "television",
+          "resolution": 720
+        },
+        "items": [],
+        "allowed": true
+      },
+      {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "web",
+          "resolution": 1080
+        },
+        "items": [],
+        "allowed": true
+      }
+    ],
+    "minFormatScore": 0,
+    "cutoffFormatScore": 0,
+    "minUpgradeFormatScore": 1,
+    "formatItems": []
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json quality-profiles list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

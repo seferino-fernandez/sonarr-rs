@@ -1,0 +1,46 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table remote-path-mappings update 1 --host nas --remote-path /data/ --local-path /mnt/
+exit 0
+--- stdout
++----+------+-------------+------------+
+| ID | Host | Remote Path | Local Path |
++======================================+
+| 1  | nas  | /downloads  | /data      |
++----+------+-------------+------------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv remote-path-mappings update 1 --host nas --remote-path /data/ --local-path /mnt/
+exit 0
+--- stdout
+ID,Host,Remote Path,Local Path
+1,nas,/downloads,/data
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json remote-path-mappings update 1 --host nas --remote-path /data/ --local-path /mnt/
+exit 0
+--- stdout
+{
+  "id": 1,
+  "host": "nas",
+  "remotePath": "/downloads",
+  "localPath": "/data"
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

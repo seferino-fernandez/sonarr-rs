@@ -1,0 +1,98 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table download-clients create -
+exit 0
+--- stdout
+sab   id 1   Sabnzbd   Usenet   Enabled
+  Priority  1
+Fields
+  Host      sabnzbd
+  Port      8080
+  API Key   ********
+  Category  tv
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv download-clients create -
+exit 0
+--- stdout
+ID,Name,Implementation,Protocol,Priority,Enabled,host,port,apiKey,tvCategory
+1,sab,Sabnzbd,Usenet,1,true,sabnzbd,8080,********,tv
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json download-clients create -
+exit 0
+--- stdout
+{
+  "id": 1,
+  "name": "sab",
+  "fields": [
+    {
+      "order": 0,
+      "name": "host",
+      "label": "Host",
+      "value": "sabnzbd",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 1,
+      "name": "port",
+      "label": "Port",
+      "value": 8080,
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 2,
+      "name": "apiKey",
+      "label": "API Key",
+      "value": "********",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "apiKey",
+      "isFloat": false
+    },
+    {
+      "order": 3,
+      "name": "tvCategory",
+      "label": "Category",
+      "value": "tv",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    }
+  ],
+  "implementationName": "SABnzbd",
+  "implementation": "Sabnzbd",
+  "configContract": "SabnzbdSettings",
+  "infoLink": "https://wiki.servarr.com/sonarr/supported#sabnzbd",
+  "tags": [],
+  "enable": true,
+  "protocol": "usenet",
+  "priority": 1,
+  "removeCompletedDownloads": true,
+  "removeFailedDownloads": true
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

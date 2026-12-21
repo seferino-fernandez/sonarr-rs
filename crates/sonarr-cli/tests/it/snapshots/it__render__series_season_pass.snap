@@ -1,0 +1,48 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table series season-pass -
+exit 0
+--- stdout
++-------------+-----------+-------+--------+
+| Operation   | Series ID | Count | Queued |
++==========================================+
+| season-pass | 1         | 1     | No     |
++-------------+-----------+-------+--------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv series season-pass -
+exit 0
+--- stdout
+Operation,Series ID,Count,Queued
+season-pass,1,1,false
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json series season-pass -
+exit 0
+--- stdout
+{
+  "operation": "season-pass",
+  "seriesIds": [
+    1
+  ],
+  "count": 1,
+  "queued": false
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

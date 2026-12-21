@@ -1,0 +1,52 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table import-lists bulk-delete --ids 1,2
+exit 0
+--- stdout
++-------------+----------------+-------+--------+
+| Operation   | Import List ID | Count | Queued |
++===============================================+
+| bulk-delete | 1              | 2     | No     |
+|-------------+----------------+-------+--------|
+| bulk-delete | 2              | 2     | No     |
++-------------+----------------+-------+--------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv import-lists bulk-delete --ids 1,2
+exit 0
+--- stdout
+Operation,Import List ID,Count,Queued
+bulk-delete,1,2,false
+bulk-delete,2,2,false
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json import-lists bulk-delete --ids 1,2
+exit 0
+--- stdout
+{
+  "operation": "bulk-delete",
+  "importListIds": [
+    1,
+    2
+  ],
+  "count": 2,
+  "queued": false
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

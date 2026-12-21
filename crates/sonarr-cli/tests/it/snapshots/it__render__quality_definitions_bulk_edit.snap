@@ -1,0 +1,93 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table quality-definitions bulk-edit -
+exit 0
+--- stdout
++----+-----------+--------+---------+-----------+---------------+
+| ID | Title     | Weight | MinSize | MaxSize   | PreferredSize |
++===============================================================+
+| 1  | SDTV      | 1      | 0       | 100       | 95            |
+|----+-----------+--------+---------+-----------+---------------|
+| 2  | HDTV-720p | 6      | 3       | unlimited | 120           |
++----+-----------+--------+---------+-----------+---------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table quality-definitions bulk-edit -
+exit 0
+--- stdout
+No quality definitions.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv quality-definitions bulk-edit -
+exit 0
+--- stdout
+ID,Title,Weight,MinSize,MaxSize,PreferredSize
+1,SDTV,1,0,100,95
+2,HDTV-720p,6,3,,120
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv quality-definitions bulk-edit -
+exit 0
+--- stdout
+ID,Title,Weight,MinSize,MaxSize,PreferredSize
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json quality-definitions bulk-edit -
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "quality": {
+      "id": 1,
+      "name": "SDTV",
+      "source": "television",
+      "resolution": 480
+    },
+    "title": "SDTV",
+    "weight": 1,
+    "minSize": 0.0,
+    "maxSize": 100.0,
+    "preferredSize": 95.0
+  },
+  {
+    "id": 2,
+    "quality": {
+      "id": 4,
+      "name": "HDTV-720p",
+      "source": "television",
+      "resolution": 720
+    },
+    "title": "HDTV-720p",
+    "weight": 6,
+    "minSize": 3.0,
+    "preferredSize": 120.0
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json quality-definitions bulk-edit -
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

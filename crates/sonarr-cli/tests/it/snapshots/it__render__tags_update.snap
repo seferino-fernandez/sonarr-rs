@@ -1,0 +1,44 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table tags update 1 --label weekly
+exit 0
+--- stdout
++----+---------------+
+| ID | Label         |
++====================+
+| 2  | archive, "HD" |
++----+---------------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv tags update 1 --label weekly
+exit 0
+--- stdout
+ID,Label
+2,"archive, ""HD"""
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json tags update 1 --label weekly
+exit 0
+--- stdout
+{
+  "id": 2,
+  "label": "archive, \"HD\""
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

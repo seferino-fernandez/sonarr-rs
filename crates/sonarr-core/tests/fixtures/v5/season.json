@@ -1,0 +1,22 @@
+{
+  "seasonNumber": 1,
+  "monitored": false,
+  "title": "Half Loop",
+  "statistics": {
+    "previousAiring": "2022-03-25T07:00:00Z",
+    "episodeFileCount": 9,
+    "episodeCount": 9,
+    "totalEpisodeCount": 9,
+    "monitoredEpisodeCount": 9,
+    "sizeOnDisk": 36178888887,
+    "releaseGroups": ["NTb"],
+    "percentOfEpisodes": 100.0
+  },
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "/MediaCover/12/poster-1.jpg",
+      "remoteUrl": "https://artworks.thetvdb.com/banners/seasons/1.jpg"
+    }
+  ]
+}

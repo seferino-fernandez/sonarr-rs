@@ -1,0 +1,74 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table quality-profiles schema
+exit 2
+--- stdout
+␄
+--- stderr
+sonarr: this command prints only JSON; use --output json instead of --output table
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv quality-profiles schema
+exit 2
+--- stdout
+␄
+--- stderr
+sonarr: this command prints only JSON; use --output json instead of --output csv
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json quality-profiles schema
+exit 0
+--- stdout
+{
+  "id": 7,
+  "name": "HD",
+  "upgradeAllowed": true,
+  "cutoff": 1,
+  "items": [
+    {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "items": [],
+      "allowed": true
+    },
+    {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "items": [],
+      "allowed": true
+    }
+  ],
+  "minFormatScore": 0,
+  "cutoffFormatScore": 0,
+  "minUpgradeFormatScore": 1,
+  "formatItems": []
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json quality-profiles schema
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

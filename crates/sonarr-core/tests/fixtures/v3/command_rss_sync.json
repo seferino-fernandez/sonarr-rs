@@ -1,0 +1,10 @@
+{
+  "id": 11,
+  "name": "RssSync",
+  "commandName": "RSS Sync",
+  "priority": "low",
+  "status": "completed",
+  "result": "indeterminate",
+  "queued": "2026-10-18T12:00:00Z",
+  "trigger": "scheduled"
+}

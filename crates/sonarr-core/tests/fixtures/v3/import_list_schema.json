@@ -1,0 +1,16 @@
+[
+  {
+    "implementation": "TraktUserImport",
+    "implementationName": "Trakt User",
+    "configContract": "TraktUserSettings",
+    "listType": "trakt",
+    "fields": []
+  },
+  {
+    "implementation": "PlexImport",
+    "implementationName": "Plex Watchlist",
+    "configContract": "PlexListSettings",
+    "listType": "plex",
+    "fields": []
+  }
+]

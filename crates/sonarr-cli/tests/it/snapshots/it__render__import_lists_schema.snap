@@ -1,0 +1,91 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table import-lists schema
+exit 0
+--- stdout
++-----------------+-------------------+-----------+
+| Implementation  | Config Contract   | List Type |
++=================================================+
+| TraktUserImport | TraktUserSettings | Trakt     |
++-----------------+-------------------+-----------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table import-lists schema
+exit 0
+--- stdout
++----------------+-----------------+-----------+
+| Implementation | Config Contract | List Type |
++==============================================+
++----------------+-----------------+-----------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv import-lists schema
+exit 0
+--- stdout
+Implementation,Config Contract,List Type
+TraktUserImport,TraktUserSettings,trakt
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv import-lists schema
+exit 0
+--- stdout
+Implementation,Config Contract,List Type
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json import-lists schema
+exit 0
+--- stdout
+[
+  {
+    "id": 3,
+    "name": "Trakt Watchlist",
+    "fields": [
+      {
+        "name": "authUser",
+        "value": "********",
+        "privacy": "userName"
+      },
+      {
+        "name": "apiKey",
+        "label": "API Key",
+        "value": "********",
+        "privacy": "apiKey"
+      }
+    ],
+    "implementation": "TraktUserImport",
+    "configContract": "TraktUserSettings",
+    "tags": [],
+    "enableAutomaticAdd": true,
+    "shouldMonitor": "all",
+    "rootFolderPath": "/tv",
+    "qualityProfileId": 1,
+    "listType": "trakt"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json import-lists schema
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

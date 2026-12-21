@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "source": "IndexerStatusCheck",
+    "type": "warning",
+    "message": "Indexers unavailable due to failures",
+    "wikiUrl": "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable"
+  },
+  {
+    "id": 2,
+    "source": "UpdateCheck",
+    "type": "notice",
+    "message": "Unable to check for updates",
+    "wikiUrl": null
+  },
+  {
+    "id": 3,
+    "source": "RootFolderCheck",
+    "type": "error",
+    "message": "Missing root folder"
+  }
+]

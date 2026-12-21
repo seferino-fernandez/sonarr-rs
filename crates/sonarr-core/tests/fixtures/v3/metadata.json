@@ -1,0 +1,13 @@
+{
+  "id": 5,
+  "name": "Kodi",
+  "implementationName": "Kodi (XBMC)",
+  "implementation": "XbmcMetadata",
+  "configContract": "XbmcMetadataSettings",
+  "enable": true,
+  "fields": [
+    { "name": "seriesMetadata", "value": true, "privacy": "normal" },
+    { "name": "episodeMetadata", "value": true, "privacy": "normal" }
+  ],
+  "tags": []
+}

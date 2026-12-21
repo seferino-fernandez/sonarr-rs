@@ -1,0 +1,5 @@
+---
+source: crates/sonarr-mcp/tests/it/envelopes.rs
+expression: "envelope(&upstream, read_only(), \"sonarr_delete_series\",\njson!({\"id\": 7}),).await"
+---
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","content":[{"type":"text","text":"read_only: the server runs in read-only mode; tool sonarr_delete_series modifies sonarr"}],"isError":true}}

@@ -1,0 +1,70 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table logs files
+exit 0
+--- stdout
++------------+------------------+
+| Filename   | Last Written     |
++===============================+
+| sonarr.txt | 2026-01-14 04:29 |
++------------+------------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table logs files
+exit 0
+--- stdout
+No log files.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv logs files
+exit 0
+--- stdout
+ID,Filename,Last Write Time,Contents URL,Download URL
+1,sonarr.txt,2026-01-14T04:29:53Z,/api/v3/log/file/sonarr.txt,/api/v3/log/file/sonarr.txt/download
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv logs files
+exit 0
+--- stdout
+ID,Filename,Last Write Time,Contents URL,Download URL
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json logs files
+exit 0
+--- stdout
+[
+  {
+    "id": 1,
+    "filename": "sonarr.txt",
+    "lastWriteTime": "2026-01-14T04:29:53Z",
+    "contentsUrl": "/api/v3/log/file/sonarr.txt",
+    "downloadUrl": "/api/v3/log/file/sonarr.txt/download"
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json logs files
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

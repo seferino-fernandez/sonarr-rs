@@ -1,0 +1,70 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table quality-definitions limits
+exit 0
+--- stdout
++-----+------+
+| Min | Max  |
++============+
+| 0   | 1000 |
++-----+------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table quality-definitions limits
+exit 0
+--- stdout
++-----+-----+
+| Min | Max |
++===========+
+|     |     |
++-----+-----+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv quality-definitions limits
+exit 0
+--- stdout
+Min,Max
+0,1000
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv quality-definitions limits
+exit 0
+--- stdout
+Min,Max
+,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json quality-definitions limits
+exit 0
+--- stdout
+{
+  "min": 0,
+  "max": 1000
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json quality-definitions limits
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

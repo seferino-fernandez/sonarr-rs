@@ -1,0 +1,67 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table logs file sonarr.txt
+exit 0
+--- stdout
+2026-01-14 04:29:53.0|Info|Bootstrap|Starting Sonarr
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table logs file sonarr.txt
+exit 0
+--- stdout
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv logs file sonarr.txt
+exit 0
+--- stdout
+2026-01-14 04:29:53.0|Info|Bootstrap|Starting Sonarr
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv logs file sonarr.txt
+exit 0
+--- stdout
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json logs file sonarr.txt
+exit 0
+--- stdout
+{
+  "filename": "sonarr.txt",
+  "totalLines": 1,
+  "returnedLines": 1,
+  "truncated": false,
+  "content": "2026-01-14 04:29:53.0|Info|Bootstrap|Starting Sonarr\n"
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json logs file sonarr.txt
+exit 0
+--- stdout
+{
+  "filename": "sonarr.txt",
+  "totalLines": 0,
+  "returnedLines": 0,
+  "truncated": false,
+  "content": ""
+}
+␄
+--- stderr
+␄

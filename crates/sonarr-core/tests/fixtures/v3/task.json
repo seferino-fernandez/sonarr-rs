@@ -1,0 +1,10 @@
+{
+  "id": 1,
+  "name": "Backup",
+  "taskName": "Backup",
+  "interval": 10080,
+  "lastExecution": "2026-10-14T03:00:00Z",
+  "lastStartTime": "2026-10-14T03:00:00Z",
+  "nextExecution": "2026-10-21T03:00:00Z",
+  "lastDuration": "00:00:01.2345678"
+}

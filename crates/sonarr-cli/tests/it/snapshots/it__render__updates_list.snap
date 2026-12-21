@@ -1,0 +1,79 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table updates list
+exit 0
+--- stdout
++-------------+--------+------------------+-----------+--------+
+| Version     | Branch | Released         | Installed | Latest |
++==============================================================+
+| 4.0.18.2971 | main   | 2026-01-14 04:29 | No        | Yes    |
++-------------+--------+------------------+-----------+--------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table updates list
+exit 0
+--- stdout
+No updates available.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv updates list
+exit 0
+--- stdout
+Version,Branch,Released,Installed,Latest
+4.0.18.2971,main,2026-01-14T04:29:53Z,false,true
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv updates list
+exit 0
+--- stdout
+Version,Branch,Released,Installed,Latest
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json updates list
+exit 0
+--- stdout
+[
+  {
+    "version": "4.0.18.2971",
+    "branch": "main",
+    "releaseDate": "2026-01-14T04:29:53Z",
+    "installed": false,
+    "installable": true,
+    "latest": true,
+    "changes": {
+      "new": [
+        "New feature"
+      ],
+      "fixed": [
+        "Bug fix"
+      ]
+    }
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json updates list
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

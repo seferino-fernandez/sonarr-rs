@@ -1,0 +1,10 @@
+{
+  "singleEpisodeExample": "The Series Title's! (2010) - S01E01 - Episode Title (1) [HDTV-720p Proper]",
+  "multiEpisodeExample": "The Series Title's! (2010) - S01E01-E02-E03 - Episode Title [HDTV-720p Proper]",
+  "dailyEpisodeExample": null,
+  "animeEpisodeExample": "The Series Title's! (2010) - S01E01 - 001 - Episode Title (1) [HDTV-720p v2]",
+  "animeMultiEpisodeExample": "The Series Title's! (2010) - S01E01-E02-E03 - 001-002-003 - Episode Title [HDTV-720p v2]",
+  "seriesFolderExample": "The Series Title's! (2010)",
+  "seasonFolderExample": "Season 01",
+  "specialsFolderExample": "Specials"
+}

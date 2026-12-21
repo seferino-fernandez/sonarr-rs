@@ -1,0 +1,51 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table commands series-search --series-id 1
+exit 4
+--- stdout
++---------------+------------+-------+--------+
+| Operation     | Command ID | Count | Queued |
++=============================================+
+| series-search | 41         | 1     | Yes    |
++---------------+------------+-------+--------+
+␄
+--- stderr
+sonarr: Sonarr queued command 41; follow it with `sonarr commands get 41`
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv commands series-search --series-id 1
+exit 4
+--- stdout
+Operation,Command ID,Count,Queued
+series-search,41,1,true
+␄
+--- stderr
+sonarr: Sonarr queued command 41; follow it with `sonarr commands get 41`
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json commands series-search --series-id 1
+exit 4
+--- stdout
+{
+  "operation": "series-search",
+  "commandIds": [
+    41
+  ],
+  "count": 1,
+  "queued": true
+}
+␄
+--- stderr
+sonarr: Sonarr queued command 41; follow it with `sonarr commands get 41`
+␄
+
+=== json, empty: as populated

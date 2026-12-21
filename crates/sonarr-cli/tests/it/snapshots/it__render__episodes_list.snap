@@ -1,0 +1,79 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table episodes list --series-id 1
+exit 0
+--- stdout
++-----+--------+---------+-------+------------+---------+-----------+
+| ID  | Season | Episode | Title | Aired      | HasFile | Monitored |
++===================================================================+
+| 101 | 1      | 1       | Pilot | 2019-01-07 | No      | No        |
++-----+--------+---------+-------+------------+---------+-----------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table episodes list --series-id 1
+exit 0
+--- stdout
+No episodes for this series.
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv episodes list --series-id 1
+exit 0
+--- stdout
+ID,Season,Episode,Title,Aired,HasFile,Monitored
+101,1,1,Pilot,2019-01-07,false,false
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv episodes list --series-id 1
+exit 0
+--- stdout
+ID,Season,Episode,Title,Aired,HasFile,Monitored
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json episodes list --series-id 1
+exit 0
+--- stdout
+[
+  {
+    "id": 101,
+    "seriesId": 12,
+    "tvdbId": 349232,
+    "seasonNumber": 1,
+    "episodeNumber": 1,
+    "title": "Pilot",
+    "airDate": "2019-01-07",
+    "airDateUtc": "2019-01-08T03:00:00Z",
+    "runtime": 44,
+    "overview": "The crew takes on its first case.",
+    "hasFile": false,
+    "monitored": false,
+    "absoluteEpisodeNumber": 1,
+    "unverifiedSceneNumbering": false
+  }
+]
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json episodes list --series-id 1
+exit 0
+--- stdout
+[]
+␄
+--- stderr
+␄

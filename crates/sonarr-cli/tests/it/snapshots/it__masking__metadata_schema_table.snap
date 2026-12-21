@@ -1,0 +1,10 @@
+---
+source: crates/sonarr-cli/tests/it/masking.rs
+expression: "format!(\"{}␄\", run_against(&memory, &command))"
+---
++----------------+----------------------+
+| Implementation | Config Contract      |
++=======================================+
+| XbmcMetadata   | XbmcMetadataSettings |
++----------------+----------------------+
+␄

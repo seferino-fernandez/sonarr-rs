@@ -1,0 +1,43 @@
+[package]
+name = "sonarr-catalog"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Internal operation catalogue shared by sonarr-cli and sonarr-mcp"
+readme = "README.md"
+repository.workspace = true
+license.workspace = true
+keywords = ["cli", "mcp", "servarr", "sonarr", "tv"]
+categories = ["command-line-utilities"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# The CLI face of every operation: command paths and help text, and backup
+# restores from a local archive file.
+cli = ["dep:clap", "dep:tokio", "sonarr-core/clap"]
+# The MCP face of every operation: tool names, titles and descriptions, typed
+# arguments with their input schemas, and compact results with their output
+# schemas.
+mcp = ["dep:jiff", "dep:schemars", "dep:serde_path_to_error", "sonarr-core/schema"]
+# Sonarr v5 operations. Off by default while upstream v5 is in beta.
+v5 = ["sonarr-core/v5"]
+
+[dependencies]
+clap = { workspace = true, optional = true }
+jiff = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error = { workspace = true, optional = true }
+sonarr-core.workspace = true
+tokio = { workspace = true, features = ["fs"], optional = true }
+
+[dev-dependencies]
+jiff.workspace = true
+sonarr-core = { workspace = true, features = ["test-util"] }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

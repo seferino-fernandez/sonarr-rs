@@ -1,0 +1,71 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table exclusions get 1
+exit 0
+--- stdout
++----+---------+--------------+
+| ID | TVDB ID | Title        |
++=============================+
+| 11 | 81189   | Breaking Bad |
++----+---------+--------------+
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table exclusions get 1
+exit 0
+--- stdout
++----+---------+-------+
+| ID | TVDB ID | Title |
++======================+
+|    |         |       |
++----+---------+-------+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv exclusions get 1
+exit 0
+--- stdout
+ID,TVDB ID,Title
+11,81189,Breaking Bad
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv exclusions get 1
+exit 0
+--- stdout
+ID,TVDB ID,Title
+,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json exclusions get 1
+exit 0
+--- stdout
+{
+  "id": 11,
+  "tvdbId": 81189,
+  "title": "Breaking Bad"
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json exclusions get 1
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

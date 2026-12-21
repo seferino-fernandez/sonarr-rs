@@ -1,0 +1,22 @@
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-dbg-in-tests = true
+doc-valid-idents = ["..", "IMDb", "KiB", "MiB", "OpenAPI", "Sonarr", "TMDB", "TVDB"]
+too-many-lines-threshold = 80
+cognitive-complexity-threshold = 15
+too-many-arguments-threshold = 5
+excessive-nesting-threshold = 5
+max-fn-params-bools = 2
+max-struct-bools = 3
+
+# Every tool result is built from core's `Redacted`, which masks
+# secrets once; the text block is serialized from the masked value.
+disallowed-types = [
+  { path = "rmcp::handler::server::wrapper::Json", reason = "build output through `sonarr_core::redact::Redacted`" },
+]
+disallowed-methods = [
+  { path = "rmcp::model::CallToolResult::structured", reason = "build output through `sonarr_core::redact::Redacted`" },
+  { path = "rmcp::model::CallToolResult::structured_error", reason = "build output through `sonarr_core::redact::Redacted`" },
+]

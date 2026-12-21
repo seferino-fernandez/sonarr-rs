@@ -1,0 +1,68 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table import-lists create -
+exit 0
+--- stdout
+Trakt Watchlist   id 3   TraktUserImport
+  Auto Add         Yes
+  Monitor          All
+  Root Folder      /tv
+  Quality Profile  1
+Fields
+  authUser  ********
+  API Key   ********
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv import-lists create -
+exit 0
+--- stdout
+ID,Name,Implementation,Auto Add,Monitor,Quality Profile,authUser,apiKey
+3,Trakt Watchlist,TraktUserImport,true,all,1,********,********
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json import-lists create -
+exit 0
+--- stdout
+{
+  "id": 3,
+  "name": "Trakt Watchlist",
+  "fields": [
+    {
+      "name": "authUser",
+      "value": "********",
+      "privacy": "userName"
+    },
+    {
+      "name": "apiKey",
+      "label": "API Key",
+      "value": "********",
+      "privacy": "apiKey"
+    }
+  ],
+  "implementation": "TraktUserImport",
+  "configContract": "TraktUserSettings",
+  "tags": [],
+  "enableAutomaticAdd": true,
+  "shouldMonitor": "all",
+  "rootFolderPath": "/tv",
+  "qualityProfileId": 1,
+  "listType": "trakt"
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

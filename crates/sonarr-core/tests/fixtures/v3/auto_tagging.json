@@ -1,0 +1,15 @@
+{
+  "id": 4,
+  "name": "anime",
+  "removeTagsAutomatically": true,
+  "tags": [3],
+  "specifications": [
+    {
+      "name": "Anime",
+      "implementation": "SeriesTypeSpecification",
+      "negate": false,
+      "required": true,
+      "fields": [{ "name": "value", "value": 2 }]
+    }
+  ]
+}

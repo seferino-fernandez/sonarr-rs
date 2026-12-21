@@ -1,0 +1,126 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table indexers get 1
+exit 0
+--- stdout
+Newznab   id 1   Newznab   Usenet   RSS Enabled
+  Priority  25
+Fields
+  URL         https://indexer.example
+  API Path    /api
+  API Key     ********
+  Categories  5030, 5040
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table indexers get 1
+exit 0
+--- stdout
+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv indexers get 1
+exit 0
+--- stdout
+ID,Name,Implementation,Protocol,Priority,Enabled (RSS),baseUrl,apiPath,apiKey,categories
+1,Newznab,Newznab,Usenet,25,true,https://indexer.example,/api,********,"5030, 5040"
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv indexers get 1
+exit 0
+--- stdout
+ID,Name,Implementation,Protocol,Priority,Enabled (RSS)
+,,,,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json indexers get 1
+exit 0
+--- stdout
+{
+  "id": 1,
+  "name": "Newznab",
+  "fields": [
+    {
+      "order": 0,
+      "name": "baseUrl",
+      "label": "URL",
+      "value": "https://indexer.example",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 1,
+      "name": "apiPath",
+      "label": "API Path",
+      "value": "/api",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    },
+    {
+      "order": 2,
+      "name": "apiKey",
+      "label": "API Key",
+      "value": "********",
+      "type": "textbox",
+      "advanced": false,
+      "privacy": "apiKey",
+      "isFloat": false
+    },
+    {
+      "order": 3,
+      "name": "categories",
+      "label": "Categories",
+      "value": [
+        5030,
+        5040
+      ],
+      "type": "select",
+      "advanced": false,
+      "privacy": "normal",
+      "isFloat": false
+    }
+  ],
+  "implementationName": "Newznab",
+  "implementation": "Newznab",
+  "configContract": "NewznabSettings",
+  "infoLink": "https://wiki.servarr.com/sonarr/supported#newznab",
+  "tags": [],
+  "enableRss": true,
+  "enableAutomaticSearch": true,
+  "enableInteractiveSearch": true,
+  "supportsRss": true,
+  "supportsSearch": true,
+  "protocol": "usenet",
+  "priority": 25,
+  "seasonSearchMaximumSingleEpisodeAge": 0
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json indexers get 1
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

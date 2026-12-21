@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "quality": {
+      "id": 1,
+      "name": "SDTV",
+      "source": "television",
+      "resolution": 480
+    },
+    "title": "SDTV",
+    "weight": 1,
+    "minSize": 0.0,
+    "maxSize": 100.0,
+    "preferredSize": 95.0
+  },
+  {
+    "id": 2,
+    "quality": {
+      "id": 4,
+      "name": "HDTV-720p",
+      "source": "television",
+      "resolution": 720
+    },
+    "title": "HDTV-720p",
+    "weight": 6,
+    "minSize": 3.0,
+    "maxSize": null,
+    "preferredSize": 120.0
+  }
+]

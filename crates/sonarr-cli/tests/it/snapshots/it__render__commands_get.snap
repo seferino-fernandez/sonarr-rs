@@ -1,0 +1,73 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table commands get 1
+exit 0
+--- stdout
+Rss Sync   Completed   Scheduled
+  ID        11
+  Priority  Low
+  Result    Indeterminate
+Timing
+  Queued  2026-10-18 12:00
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table commands get 1
+exit 0
+--- stdout
+
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv commands get 1
+exit 0
+--- stdout
+ID,Name,Status,Queued,Ended
+11,RSS Sync,Completed,2026-10-18T12:00:00Z,
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv commands get 1
+exit 0
+--- stdout
+ID,Name,Status,Queued,Ended
+,,,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json commands get 1
+exit 0
+--- stdout
+{
+  "id": 11,
+  "name": "RssSync",
+  "commandName": "RSS Sync",
+  "priority": "low",
+  "status": "completed",
+  "result": "indeterminate",
+  "queued": "2026-10-18T12:00:00Z",
+  "trigger": "scheduled"
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json commands get 1
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

@@ -1,0 +1,62 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table auto-tagging create -
+exit 0
+--- stdout
++----+-------+---------------------------+------+-------+
+| ID | Name  | Remove Tags Automatically | Tags | Specs |
++=======================================================+
+| 4  | anime | Yes                       | 3    | 1     |
++----+-------+---------------------------+------+-------+
+␄
+--- stderr
+␄
+
+=== table, empty: as populated
+
+=== csv, populated
+$ sonarr --yes --output csv auto-tagging create -
+exit 0
+--- stdout
+ID,Name,Remove Tags Automatically,Tags,Specs
+4,anime,true,3,1
+␄
+--- stderr
+␄
+
+=== csv, empty: as populated
+
+=== json, populated
+$ sonarr --yes --output json auto-tagging create -
+exit 0
+--- stdout
+{
+  "id": 4,
+  "name": "anime",
+  "removeTagsAutomatically": true,
+  "tags": [
+    3
+  ],
+  "specifications": [
+    {
+      "name": "Anime",
+      "implementation": "SeriesTypeSpecification",
+      "negate": false,
+      "required": true,
+      "fields": [
+        {
+          "name": "value",
+          "value": 2
+        }
+      ]
+    }
+  ]
+}
+␄
+--- stderr
+␄
+
+=== json, empty: as populated

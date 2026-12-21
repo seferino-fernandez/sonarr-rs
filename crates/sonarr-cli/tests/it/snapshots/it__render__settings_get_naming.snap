@@ -1,0 +1,80 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table settings get naming
+exit 0
+--- stdout
+Naming   id 1
+  Anime Episode Format        {Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}
+  Colon Replacement Format    4
+  Daily Episode Format        {Series Title} - {Air-Date} - {Episode Title} {Quality Full}
+  Multi Episode Style         5
+  Rename Episodes             Yes
+  Replace Illegal Characters  Yes
+  Season Folder Format        Season {season:00}
+  Series Folder Format        {Series Title}
+  Specials Folder Format      Specials
+  Standard Episode Format     {Series Title} - S{season:00}E{episode:00}
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table settings get naming
+exit 0
+--- stdout
+Naming
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv settings get naming
+exit 0
+--- stdout
+Anime Episode Format,Colon Replacement Format,Custom Colon Replacement Format,Daily Episode Format,ID,Multi Episode Style,Rename Episodes,Replace Illegal Characters,Season Folder Format,Series Folder Format,Specials Folder Format,Standard Episode Format
+{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full},4,,{Series Title} - {Air-Date} - {Episode Title} {Quality Full},1,5,true,true,Season {season:00},{Series Title},Specials,{Series Title} - S{season:00}E{episode:00}
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv settings get naming
+exit 0
+--- stdout
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json settings get naming
+exit 0
+--- stdout
+{
+  "id": 1,
+  "renameEpisodes": true,
+  "replaceIllegalCharacters": true,
+  "colonReplacementFormat": 4,
+  "customColonReplacementFormat": "",
+  "multiEpisodeStyle": 5,
+  "standardEpisodeFormat": "{Series Title} - S{season:00}E{episode:00}",
+  "dailyEpisodeFormat": "{Series Title} - {Air-Date} - {Episode Title} {Quality Full}",
+  "animeEpisodeFormat": "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}",
+  "seriesFolderFormat": "{Series Title}",
+  "seasonFolderFormat": "Season {season:00}",
+  "specialsFolderFormat": "Specials"
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json settings get naming
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄

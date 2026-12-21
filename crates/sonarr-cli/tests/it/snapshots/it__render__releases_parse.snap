@@ -1,0 +1,178 @@
+---
+source: crates/sonarr-cli/tests/it/render.rs
+expression: render(row)
+---
+=== table, populated
+$ sonarr --yes --output table releases parse Show.S01E01.720p.HDTV-GROUP
+exit 0
+--- stdout
+The.Expanse.S03E05.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb
+  Series               The Expanse
+  Series ID            12
+  Season               3
+  Episodes             5
+  Quality              WEBDL-1080p
+  Languages            English
+  Release Group        NTb
+  Custom Format Score  1700
+␄
+--- stderr
+␄
+
+=== table, empty
+$ sonarr --yes --output table releases parse Show.S01E01.720p.HDTV-GROUP
+exit 0
+--- stdout
+
+  Series               
+  Series ID            
+  Season               
+  Episodes             
+  Quality              
+  Languages            
+  Release Group        
+  Custom Format Score  
+␄
+--- stderr
+␄
+
+=== csv, populated
+$ sonarr --yes --output csv releases parse Show.S01E01.720p.HDTV-GROUP
+exit 0
+--- stdout
+Title,Series,Series ID,Season,Episodes,Quality,Languages,Release Group,Custom Format Score
+The.Expanse.S03E05.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb,The Expanse,12,3,5,WEBDL-1080p,English,NTb,1700
+␄
+--- stderr
+␄
+
+=== csv, empty
+$ sonarr --yes --output csv releases parse Show.S01E01.720p.HDTV-GROUP
+exit 0
+--- stdout
+Title,Series,Series ID,Season,Episodes,Quality,Languages,Release Group,Custom Format Score
+,,,,,,,,
+␄
+--- stderr
+␄
+
+=== json, populated
+$ sonarr --yes --output json releases parse Show.S01E01.720p.HDTV-GROUP
+exit 0
+--- stdout
+{
+  "title": "The.Expanse.S03E05.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb",
+  "parsedEpisodeInfo": {
+    "releaseTitle": "The.Expanse.S03E05.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb",
+    "seriesTitle": "The Expanse",
+    "seriesTitleInfo": {
+      "title": "The Expanse",
+      "titleWithoutYear": "The Expanse",
+      "year": 0,
+      "allTitles": [
+        "The Expanse"
+      ]
+    },
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "seasonNumber": 3,
+    "episodeNumbers": [
+      5
+    ],
+    "absoluteEpisodeNumbers": [],
+    "specialAbsoluteEpisodeNumbers": [],
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "fullSeason": false,
+    "isPartialSeason": false,
+    "isMultiSeason": false,
+    "isSeasonExtra": false,
+    "isSplitEpisode": false,
+    "isMiniSeries": false,
+    "special": false,
+    "releaseGroup": "NTb",
+    "releaseHash": "",
+    "seasonPart": 0,
+    "releaseTokens": ".1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb",
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "isPossibleSceneSeasonSpecial": false,
+    "releaseType": "singleEpisode"
+  },
+  "series": {
+    "id": 12,
+    "title": "The Expanse",
+    "sortTitle": "expanse",
+    "status": "ended",
+    "ended": true,
+    "network": "Prime Video",
+    "year": 2015,
+    "path": "/tv/The Expanse",
+    "qualityProfileId": 4,
+    "seasonFolder": true,
+    "monitored": true,
+    "tvdbId": 280619,
+    "seriesType": "standard",
+    "imdbId": "tt3230854",
+    "titleSlug": "the-expanse"
+  },
+  "episodes": [
+    {
+      "id": 845,
+      "seriesId": 12,
+      "tvdbId": 6619553,
+      "seasonNumber": 3,
+      "episodeNumber": 5,
+      "title": "Triple Point",
+      "airDate": "2018-05-09",
+      "airDateUtc": "2018-05-10T01:00:00Z",
+      "hasFile": false,
+      "monitored": true,
+      "absoluteEpisodeNumber": 31,
+      "unverifiedSceneNumbering": false
+    }
+  ],
+  "languages": [
+    {
+      "id": 1,
+      "name": "English"
+    }
+  ],
+  "customFormats": [
+    {
+      "id": 2,
+      "name": "WEB Tier 01",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": []
+    }
+  ],
+  "customFormatScore": 1700
+}
+␄
+--- stderr
+␄
+
+=== json, empty
+$ sonarr --yes --output json releases parse Show.S01E01.720p.HDTV-GROUP
+exit 0
+--- stdout
+{}
+␄
+--- stderr
+␄
