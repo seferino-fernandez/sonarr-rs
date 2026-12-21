@@ -234,7 +234,7 @@ pub(crate) async fn run(
     })
 }
 
-/// `queue list` csv/json columns — the byte-for-byte scripting contract. Never
+/// `queue list` csv/json columns: the byte-for-byte scripting contract. Never
 /// gains the table-only `Progress` column.
 const CSV_HEADERS: [&str; 8] = [
     "ID",
@@ -247,7 +247,7 @@ const CSV_HEADERS: [&str; 8] = [
     "Indexer",
 ];
 
-/// `queue list` table columns — `CSV_HEADERS` plus a `Progress` column inserted
+/// `queue list` table columns: `CSV_HEADERS` plus a `Progress` column inserted
 /// after `Sizeleft` (table mode only; see [`QueueView`]).
 const TABLE_HEADERS: [&str; 9] = [
     "ID",

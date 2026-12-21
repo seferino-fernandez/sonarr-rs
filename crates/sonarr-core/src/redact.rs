@@ -1,17 +1,16 @@
 //! Redacts credentials from data before it is presented.
 //!
-//! [`Redacted`](crate::redact::Redacted) is the only way to build
-//! presentable output: it serializes a value once and masks every credential
+//! [`Redacted`] is the way to present a serializable value: it serializes a value once and masks every credential
 //! in it by one ruleset. Values under
 //! sensitive keys in any spelling (`apiKey`, `api_key`, `api%5Fkey`,
-//! `X-Api-Key`, `password`, `token`, `secret`, `Authorization`, `Cookie`, …),
-//! provider `fields[]` values whose privacy is not `normal` or whose name is
+//! `X-Api-Key`, `password`, `token`, `secret`, `Authorization`, `Cookie` and
+//! others), provider `fields[]` values whose privacy is not `normal` or whose name is
 //! a sensitive key, URL user information, sensitive query values, key-like
 //! path segments (`/api/<key>/`, `/rss/<passkey>`, `/passkey/<key>/`),
 //! credential headers in free text, and the literal configured API key all
-//! become [`REDACTION_MASK`](crate::redact::REDACTION_MASK).
-//! [`redact_text`](crate::redact::redact_text) applies the free-text rules to
-//! one string and [`Secrets::redact_text`](crate::redact::Secrets::redact_text)
+//! become [`REDACTION_MASK`].
+//! [`redact_text`] applies the free-text rules to
+//! one string and [`Secrets::redact_text`]
 //! adds the literal secrets.
 //!
 //! Core's own typed methods return resources unredacted, so callers can

@@ -51,9 +51,10 @@ impl HistoryQuery {
     }
 }
 
-/// The event type and embeds of an unpaged history, for
-/// [`History::for_series`] and, with the `v5` feature, `for_season` and
-/// `for_episode`. An unset field is not sent, so Sonarr's default applies:
+/// The event type and embeds of an unpaged history.
+///
+/// [`History::for_series`] takes one, as do `for_season` and `for_episode`
+/// with the `v5` feature. An unset field is not sent, so Sonarr's default applies:
 /// every event type, nothing embedded.
 #[derive(Clone, Debug, Default)]
 pub struct HistoryFilter {
@@ -102,10 +103,10 @@ impl History<'_> {
     /// # Errors
     ///
     /// See [errors](crate#errors). Returns [`Error::InvalidInput`]
-    /// without sending a request when
-    /// `query.event_types` holds an
-    /// [`Other`](models::EpisodeHistoryEventType::Other) value,
-    /// which has no code.
+    /// without sending a request when `paging` sets a page or page size of 0,
+    /// or when `query.event_types` holds an
+    /// [`Other`](models::EpisodeHistoryEventType::Other) value, which has no
+    /// code.
     pub async fn list(
         &self,
         paging: Paging,
@@ -157,7 +158,8 @@ impl History<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///

@@ -19,7 +19,7 @@ use crate::output::{self, Outcome, OutputFormat, flat, opt};
 use crate::utils::input::read_json;
 use crate::utils::paging::{PageArgs, PageMeta};
 
-/// `exclusion` subcommands.
+/// `exclusions` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum ExclusionCommand {
     /// List import-list exclusions (paged).
@@ -55,7 +55,7 @@ pub(crate) enum ExclusionCommand {
     },
 }
 
-/// An `exclusion` subcommand with its JSON input already read and parsed.
+/// An `exclusions` subcommand with its JSON input already read and parsed.
 pub(crate) enum Request<'a> {
     /// `exclusions create`.
     Create(ImportListExclusionResource),
@@ -65,7 +65,7 @@ pub(crate) enum Request<'a> {
     Other(&'a ExclusionCommand),
 }
 
-/// Reads and parses an `exclusion` subcommand's JSON input. Runs before
+/// Reads and parses an `exclusions` subcommand's JSON input. Runs before
 /// configuration is read, so malformed `SOURCE` JSON fails without touching
 /// config or Sonarr.
 pub(crate) fn prepare<'a>(
@@ -86,7 +86,7 @@ pub(crate) fn prepare<'a>(
     })
 }
 
-/// Sends a prepared `exclusion` request.
+/// Sends a prepared `exclusions` request.
 pub(crate) async fn run<'a>(
     request: Request<'a>,
     client: &SonarrClient,
@@ -108,7 +108,7 @@ pub(crate) async fn run<'a>(
     }
 }
 
-/// Runs an `exclusion` subcommand that reads no JSON input.
+/// Runs an `exclusions` subcommand that reads no JSON input.
 async fn run_command<'a>(
     command: &'a ExclusionCommand,
     client: &SonarrClient,

@@ -2,7 +2,7 @@
 
 MCP server exposing the Sonarr API as tools for LLM clients.
 
-Built on [rmcp](https://github.com/modelcontextprotocol/rust-sdk) 3.x and [sonarr-core](../sonarr-core/).
+Built on [rmcp](https://github.com/modelcontextprotocol/rust-sdk) 3.x and [sonarr-core](https://docs.rs/sonarr-core).
 
 Implements the MCP [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
 specification, and negotiates down to every earlier version `rmcp` supports.
@@ -16,11 +16,11 @@ cargo install sonarr-mcp
 ```
 
 From a checkout, `just install-mcp` builds and installs it. The workspace
-README covers [registering the server](../../README.md#mcp-server) with a
-client, [shell completions](../../README.md#shell-completions),
-[man pages](../../README.md#man-pages),
-[configuration](../../README.md#configuration) and
-[logging](../../README.md#logging).
+README covers [registering the server](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#mcp-server) with a
+client, [shell completions](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#shell-completions),
+[man pages](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#man-pages),
+[configuration](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#configuration) and
+[logging](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#logging).
 
 ## Transport
 
@@ -92,7 +92,7 @@ Building with the off-by-default `v5` cargo feature
 (`cargo install sonarr-mcp --features v5`) adds
 `sonarr_get_statistics`, `sonarr_list_season_history`,
 `sonarr_list_episode_history`, `sonarr_list_release_decisions` and
-`sonarr_update_season` for Sonarr v5 (`/api/v5`, in beta upstream). Each checks
+`sonarr_update_season` for Sonarr v5 (`/api/v5`). Each checks
 the server's version first and, on a server older than v5, returns a
 `requires Sonarr v5` tool error without sending the request.
 
@@ -123,7 +123,7 @@ updating one configures host-side execution.
 ## Configuration
 
 `sonarr-mcp` reads the same configuration as the CLI, described under
-[Configuration](../../README.md#configuration) in the workspace README, plus
+[Configuration](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#configuration) in the workspace README, plus
 an `[mcp]` table:
 
 | TOML key                  | Environment variable             | Default | Meaning |

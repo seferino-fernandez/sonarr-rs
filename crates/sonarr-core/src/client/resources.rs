@@ -161,7 +161,7 @@ resource!(
 /// List, get, create, update and delete for resource `R`, borrowed from an
 /// accessor such as [`SonarrClient::tags`].
 ///
-/// Every route is `/api/v3/{path}…`, where `{path}` is the resource's
+/// Every route starts with `/api/v3/{path}`, where `{path}` is the resource's
 /// segment, such as `tag`.
 pub struct Resources<'a, R> {
     pub(super) client: &'a SonarrClient,
@@ -232,6 +232,33 @@ impl<R: Resource> Resources<'_, R> {
     /// `POST /api/v3/{path}`: creates `resource`, returning it with its
     /// server-assigned id. The body should carry no id.
     ///
+    /// # Examples
+    ///
+    /// ```
+    /// use serde_json::json;
+    /// use sonarr_core::models::{TagId, TagResource};
+    /// use sonarr_core::testing::{InMemory, RecordedBody};
+    /// use sonarr_core::{Method, SonarrClient};
+    ///
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() -> Result<(), sonarr_core::Error> {
+    /// let memory = InMemory::new();
+    /// memory.respond(Method::POST, "/api/v3/tag", 201, json!({"id": 3, "label": "anime"}));
+    /// let client = SonarrClient::builder().in_memory(memory.clone()).build()?;
+    ///
+    /// let tag = TagResource {
+    ///     label: Some("anime".to_owned()),
+    ///     ..TagResource::default()
+    /// };
+    /// let created = client.tags().create(tag).await?;
+    /// assert_eq!(created.id, Some(TagId::try_from(3)?));
+    ///
+    /// let [request] = memory.requests().try_into().expect("one request");
+    /// assert_eq!(request.body, RecordedBody::Json(json!({"label": "anime"})));
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
     /// # Errors
     ///
     /// See [errors](crate#errors).
@@ -282,6 +309,30 @@ impl<R: Resource> Resources<'_, R> {
 impl<R: UpdatableResource> Resources<'_, R> {
     /// `PUT /api/v3/{path}/{id}`: replaces the resource whose id `resource`
     /// carries, returning the server's updated resource.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use serde_json::json;
+    /// use sonarr_core::models::{TagId, TagResource};
+    /// use sonarr_core::testing::InMemory;
+    /// use sonarr_core::{Method, SonarrClient};
+    ///
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() -> Result<(), sonarr_core::Error> {
+    /// let memory = InMemory::new();
+    /// memory.respond(Method::GET, "/api/v3/tag/{id}", 200, json!({"id": 3, "label": "anime"}));
+    /// memory.respond(Method::PUT, "/api/v3/tag/{id}", 202, json!({"id": 3, "label": "animation"}));
+    /// let client = SonarrClient::builder().in_memory(memory.clone()).build()?;
+    ///
+    /// let mut tag = client.tags().get(TagId::try_from(3)?).await?;
+    /// tag.label = Some("animation".to_owned());
+    /// let updated = client.tags().update(tag).await?;
+    /// assert_eq!(updated.label.as_deref(), Some("animation"));
+    /// assert_eq!(memory.requests()[1].path, "/api/v3/tag/3");
+    /// # Ok(())
+    /// # }
+    /// ```
     ///
     /// # Errors
     ///

@@ -303,6 +303,25 @@ impl CommandRequest {
     /// The command `name` with `fields`; with `None` the body is exactly
     /// `{"name": "<name>"}`.
     ///
+    /// # Examples
+    ///
+    /// ```
+    /// use serde_json::json;
+    /// use sonarr_core::requests::CommandRequest;
+    ///
+    /// let fields = json!({"seriesId": 7});
+    /// let request = CommandRequest::new("RefreshSeries", fields.as_object().cloned())?;
+    /// assert_eq!(request.name(), "RefreshSeries");
+    /// assert_eq!(
+    ///     serde_json::to_value(&request)?,
+    ///     json!({"name": "RefreshSeries", "seriesId": 7})
+    /// );
+    ///
+    /// let conflicting = json!({"name": "RescanSeries"});
+    /// assert!(CommandRequest::new("RefreshSeries", conflicting.as_object().cloned()).is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
     /// # Errors
     ///
     /// Returns [`Error::InvalidInput`] when `fields` carries a `name` that

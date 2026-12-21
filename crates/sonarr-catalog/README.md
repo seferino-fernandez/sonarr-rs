@@ -38,8 +38,8 @@ sonarr-catalog = "0.1.0"
   operation's parameters, and its typed result, compact unless the caller
   asks for `verbose` records. `Visitor::tool` receives every operation with
   an MCP tool.
-- `v5`: operations that need Sonarr v5. Off by default while upstream v5 is
-  in beta.
+- `v5`: operations that need Sonarr v5. Off by default: `/api/v5` exists
+  only on Sonarr v5 servers.
 
 Without `cli` and `mcp` the crate carries no adapter metadata and depends
 on neither `clap` nor `schemars`.

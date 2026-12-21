@@ -12,7 +12,7 @@ use crate::output::detail::{DetailView, push_field};
 use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flag, flat, format, opt};
 
-/// `rootfolder` subcommands.
+/// `root-folders` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum RootFolderCommand {
     /// List configured root folders.
@@ -34,7 +34,7 @@ pub(crate) enum RootFolderCommand {
     },
 }
 
-/// Runs a `rootfolder` subcommand.
+/// Runs a `root-folders` subcommand.
 pub(crate) async fn run(
     command: &RootFolderCommand,
     client: &SonarrClient,
@@ -87,7 +87,7 @@ fn folder_object(folder: &RootFolderResource) -> impl output::Render {
 
 /// Builds display rows via `Render::rows`: IEC free-space bytes in table
 /// mode, raw decimal bytes in CSV (preserves the scripting contract).
-/// Renders the `rootfolder get` detail card.
+/// Renders the `root-folders get` detail card.
 fn render_rootfolder_detail(f: &RootFolderResource, color: bool) -> String {
     let title = {
         let path = flat(f.path.as_ref());

@@ -4,8 +4,9 @@ use crate::models;
 use serde::{Deserialize, Serialize};
 
 /// Sonarr's decision on a release, part of a v5
-/// [`ReleaseResource`](crate::models::v5::ReleaseResource). Sonarr derives
-/// the three flags from `rejections`: approved when there are none,
+/// [`ReleaseResource`](crate::models::v5::ReleaseResource).
+///
+/// Sonarr derives the three flags from `rejections`: approved when there are none,
 /// temporarily rejected when every one is temporary, and rejected when at
 /// least one is permanent.
 #[serde_with::skip_serializing_none]
@@ -20,7 +21,7 @@ pub struct ReleaseDecisionResource {
     pub rejected: Option<bool>,
     /// Why the release was rejected, in Sonarr's order.
     pub rejections: Option<Vec<models::v5::DownloadRejectionResource>>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

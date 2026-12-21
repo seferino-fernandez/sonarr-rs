@@ -156,7 +156,8 @@ impl From<io::Error> for CliError {
     }
 }
 
-/// Serializing a value the CLI built fails only when its writer fails.
+/// An I/O failure while serializing stays that I/O error; any other
+/// serialization failure becomes an [`io::ErrorKind::InvalidData`] error.
 impl From<serde_json::Error> for CliError {
     fn from(error: serde_json::Error) -> Self {
         if error.is_io() {

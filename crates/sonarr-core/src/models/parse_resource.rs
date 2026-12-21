@@ -25,7 +25,7 @@ pub struct ParseResource {
     pub custom_formats: Option<Vec<models::CustomFormatResource>>,
     /// The total custom format score for the release title.
     pub custom_format_score: Option<i32>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

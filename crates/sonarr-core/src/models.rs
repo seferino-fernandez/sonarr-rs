@@ -3,8 +3,8 @@
 //! Resource types represent Sonarr objects, paging wrappers represent list
 //! responses, and enums preserve the wire values accepted by the service.
 //! Types are re-exported from this module for concise imports such as
-//! [`SeriesResource`](crate::models::SeriesResource) and
-//! [`EpisodeResource`](crate::models::EpisodeResource).
+//! [`SeriesResource`] and
+//! [`EpisodeResource`].
 
 mod redacted_debug;
 mod wire_enum;

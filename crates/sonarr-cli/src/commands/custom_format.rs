@@ -21,7 +21,7 @@ use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flag, flat, opt};
 use crate::utils::input::read_json;
 
-/// `custom-format` subcommands.
+/// `custom-formats` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum CustomFormatCommand {
     /// List all custom formats.
@@ -65,7 +65,7 @@ pub(crate) enum CustomFormatCommand {
     },
 }
 
-/// A `custom-format` subcommand with its JSON input already read and parsed.
+/// A `custom-formats` subcommand with its JSON input already read and parsed.
 pub(crate) enum Request<'a> {
     /// `custom-formats create`.
     Create(CustomFormatResource),
@@ -75,7 +75,7 @@ pub(crate) enum Request<'a> {
     Other(&'a CustomFormatCommand),
 }
 
-/// Reads and parses a `custom-format` subcommand's JSON input. Runs before
+/// Reads and parses a `custom-formats` subcommand's JSON input. Runs before
 /// configuration is read, so malformed `SOURCE` JSON fails without touching
 /// config or Sonarr.
 pub(crate) fn prepare<'a>(
@@ -98,7 +98,7 @@ pub(crate) fn prepare<'a>(
     })
 }
 
-/// Sends a prepared `custom-format` request.
+/// Sends a prepared `custom-formats` request.
 pub(crate) async fn run<'a>(
     request: Request<'a>,
     client: &SonarrClient,
@@ -120,7 +120,7 @@ pub(crate) async fn run<'a>(
     }
 }
 
-/// Runs a `custom-format` subcommand that reads no JSON input.
+/// Runs a `custom-formats` subcommand that reads no JSON input.
 async fn run_command<'a>(
     command: &'a CustomFormatCommand,
     client: &SonarrClient,
@@ -217,7 +217,7 @@ fn render_get(
     )
 }
 
-/// Renders the `custom-format get` detail card.
+/// Renders the `custom-formats get` detail card.
 fn render_custom_format_detail(cf: &CustomFormatResource, color: bool) -> String {
     let title = {
         let name = flat(cf.name.as_ref());

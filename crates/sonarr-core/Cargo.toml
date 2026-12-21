@@ -19,7 +19,7 @@ clap = ["dep:clap"]
 config = ["dep:dirs", "dep:toml"]
 schema = ["dep:schemars"]
 test-util = []
-# Sonarr v5 (`/api/v5`) access. Off by default while upstream v5 is in beta.
+# Sonarr v5 (`/api/v5`) access. Off by default: `/api/v5` exists only on Sonarr v5 servers.
 v5 = []
 
 [dependencies]

@@ -34,7 +34,7 @@ pub struct BlocklistResource {
     pub message: Option<String>,
     /// The series the blocklisted release was for.
     pub series: Option<models::SeriesResource>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

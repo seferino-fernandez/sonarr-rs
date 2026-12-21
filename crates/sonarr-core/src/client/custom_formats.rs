@@ -5,7 +5,7 @@ use crate::request_spec::spec;
 use crate::{Error, Result, models};
 
 impl SonarrClient {
-    /// Custom formats: release matchers quality profiles score.
+    /// Custom formats: the release matchers that quality profiles score.
     #[must_use]
     pub const fn custom_formats(&self) -> Resources<'_, models::CustomFormatResource> {
         Resources::new(self)

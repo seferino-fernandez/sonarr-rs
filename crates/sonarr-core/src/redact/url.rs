@@ -24,7 +24,7 @@ pub(super) fn user_info(text: &[u8], start: usize) -> Option<Range<usize>> {
 
 /// The path segment after the segment `word`, which ends at `word_end`, when
 /// that segment is a secret: any segment after a sensitive key such as
-/// `/passkey/…/`, or a key-like segment after `/api/` or `/rss/`.
+/// `/passkey/<key>/`, or a key-like segment after `/api/` or `/rss/`.
 ///
 /// `word` must be a whole path segment: preceded by `/` and followed by `/`.
 pub(super) fn path_secret(text: &[u8], word_start: usize, word_end: usize) -> Option<Range<usize>> {

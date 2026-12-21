@@ -1,4 +1,4 @@
-//! Table, CSV and paging-footer helpers for list views.
+//! Table and paging-footer helpers for list views.
 
 use comfy_table::{ContentArrangement, Row, Table};
 

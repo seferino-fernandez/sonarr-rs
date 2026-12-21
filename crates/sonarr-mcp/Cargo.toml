@@ -25,7 +25,7 @@ pkg-fmt = "zip"
 pkg-fmt = "zip"
 
 [features]
-# Sonarr v5 (`/api/v5`) tools. Off by default while upstream v5 is in beta.
+# Sonarr v5 (`/api/v5`) tools. Off by default: `/api/v5` exists only on Sonarr v5 servers.
 v5 = ["sonarr-catalog/v5", "sonarr-core/v5"]
 
 [lib]

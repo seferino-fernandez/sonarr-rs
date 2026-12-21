@@ -1,7 +1,7 @@
 //! The one rule that decides whether a key name holds a credential.
 
 /// Key names, lower-cased with `-` and `_` removed, after which the rest of
-/// the line is a credential, as in `Authorization: Bearer …`.
+/// the line is a credential, as in `Authorization: Bearer <token>`.
 const CREDENTIAL_HEADERS: [&[u8]; 4] = [
     b"authorization",
     b"proxyauthorization",
@@ -30,7 +30,7 @@ const KEPT: usize = 24;
 pub(super) enum KeyKind {
     /// To the end of the line.
     Header,
-    /// To the first delimiter, as in `apikey=…&page=1`.
+    /// To the first delimiter, as in `apikey=<key>&page=1`.
     Value,
 }
 

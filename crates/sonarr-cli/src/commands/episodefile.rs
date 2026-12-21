@@ -14,7 +14,7 @@ use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flat, opt};
 use crate::utils::input::read_json;
 
-/// `episodefile` subcommands.
+/// `episode-files` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum EpisodeFileCommand {
     /// List episode files by series or episode file ids.
@@ -75,7 +75,7 @@ pub(crate) enum EpisodeFileCommand {
     },
 }
 
-/// An `episodefile` subcommand with its JSON input already read and parsed.
+/// An `episode-files` subcommand with its JSON input already read and parsed.
 pub(crate) enum Request<'a> {
     /// `episode-files update`.
     Update(Box<EpisodeFileResource>),
@@ -85,7 +85,7 @@ pub(crate) enum Request<'a> {
     Other(&'a EpisodeFileCommand),
 }
 
-/// Reads and parses an `episodefile` subcommand's JSON input, from `stdin`
+/// Reads and parses an `episode-files` subcommand's JSON input, from `stdin`
 /// when its source is `-`. Runs before configuration is read, so malformed
 /// `SOURCE` JSON fails without touching config or Sonarr.
 pub(crate) fn prepare<'a>(
@@ -106,7 +106,7 @@ pub(crate) fn prepare<'a>(
     })
 }
 
-/// Sends a prepared `episodefile` request and returns its result.
+/// Sends a prepared `episode-files` request and returns its result.
 pub(crate) async fn run<'a>(
     request: Request<'a>,
     client: &SonarrClient,
@@ -128,7 +128,7 @@ pub(crate) async fn run<'a>(
     }
 }
 
-/// Runs an `episodefile` subcommand that reads no JSON input.
+/// Runs an `episode-files` subcommand that reads no JSON input.
 async fn run_command<'a>(
     command: &'a EpisodeFileCommand,
     client: &SonarrClient,

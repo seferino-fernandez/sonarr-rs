@@ -63,6 +63,10 @@ The `sonarr-cli` crate installs the `sonarr` binary. To use the library, add
 `sonarr-core = "0.1.0"` to `[dependencies]`. From a checkout, `just install`
 builds and installs both binaries.
 
+Sonarr v5 support is behind the off-by-default `v5` cargo feature, such as
+`cargo install sonarr-cli --features v5`, because `/api/v5` exists only on
+Sonarr v5 servers, which upstream still ships as a beta.
+
 ## Quick start
 
 Point the CLI at your Sonarr and check that it answers:

@@ -14,7 +14,7 @@ use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flat, format, opt};
 use crate::utils::queued::queue;
 
-/// `command` subcommands.
+/// `commands` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum CommandCommand {
     /// List active and recently-completed commands.
@@ -113,7 +113,7 @@ fn parse_body(value: &str) -> Result<serde_json::Map<String, serde_json::Value>,
     }
 }
 
-/// Runs a `command` subcommand.
+/// Runs a `commands` subcommand.
 pub(crate) async fn run(
     command: &CommandCommand,
     client: &SonarrClient,
@@ -180,8 +180,8 @@ fn render(
 }
 
 /// Narrows `commands` by the optional `status` / `trigger` / `name` filters
-/// (AND semantics). All-`None` returns the input unchanged — the `command list`
-/// no-flags contract. `name` matches case-insensitively as a substring of the
+/// (AND semantics). All-`None` returns the input unchanged, which is the
+/// `commands list` no-flags contract. `name` matches case-insensitively as a substring of the
 /// Name column (`command_name`).
 fn apply_filters(
     commands: Vec<CommandResource>,
@@ -207,7 +207,7 @@ fn apply_filters(
         .collect()
 }
 
-/// Renders the `command get` detail card.
+/// Renders the `commands get` detail card.
 fn render_command_detail(c: &CommandResource, color: bool) -> String {
     let raw_name = {
         let name = flat(c.name.as_ref());

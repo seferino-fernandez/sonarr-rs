@@ -502,7 +502,7 @@ fn render_one(
     )
 }
 
-/// Joins the present external ids into one line (`tvdb 282_254 · imdb tt… · id 40`).
+/// Joins the present external ids into one line (`tvdb 282_254 · imdb tt0903747 · id 40`).
 fn series_ids(s: &SeriesResource) -> String {
     let mut parts: Vec<String> = Vec::new();
     if let Some(t) = s.tvdb_id {

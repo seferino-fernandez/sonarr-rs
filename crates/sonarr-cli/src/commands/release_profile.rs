@@ -13,7 +13,7 @@ use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flag, flat, opt};
 use crate::utils::input::read_json;
 
-/// `release-profile` subcommands.
+/// `release-profiles` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum ReleaseProfileCommand {
     /// List all release profiles.
@@ -40,7 +40,7 @@ pub(crate) enum ReleaseProfileCommand {
     },
 }
 
-/// A `release-profile` subcommand with its JSON input already read and parsed.
+/// A `release-profiles` subcommand with its JSON input already read and parsed.
 pub(crate) enum Request<'a> {
     /// `release-profiles create`.
     Create(ReleaseProfileResource),
@@ -50,7 +50,7 @@ pub(crate) enum Request<'a> {
     Other(&'a ReleaseProfileCommand),
 }
 
-/// Reads and parses a `release-profile` subcommand's JSON input. Runs before
+/// Reads and parses a `release-profiles` subcommand's JSON input. Runs before
 /// configuration is read, so malformed `SOURCE` JSON fails without touching
 /// config or Sonarr.
 pub(crate) fn prepare<'a>(
@@ -70,7 +70,7 @@ pub(crate) fn prepare<'a>(
     })
 }
 
-/// Sends a prepared `release-profile` request.
+/// Sends a prepared `release-profiles` request.
 pub(crate) async fn run(
     request: Request<'_>,
     client: &SonarrClient,
@@ -92,7 +92,7 @@ pub(crate) async fn run(
     }
 }
 
-/// Runs a `release-profile` subcommand that reads no JSON input.
+/// Runs a `release-profiles` subcommand that reads no JSON input.
 async fn run_command(
     command: &ReleaseProfileCommand,
     client: &SonarrClient,

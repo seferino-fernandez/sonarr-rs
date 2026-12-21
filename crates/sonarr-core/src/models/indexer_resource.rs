@@ -50,7 +50,7 @@ pub struct IndexerResource {
     /// The download client releases from this indexer are sent to.
     #[serde(default, deserialize_with = "models::deserialize_optional_id")]
     pub download_client_id: Option<models::DownloadClientId>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

@@ -2,8 +2,9 @@
 //! version and the API versions it serves.
 //!
 //! [`System::server_info`](crate::client::System::server_info) detects
-//! this once per client. sonarr-rs speaks `/api/v3` regardless; the result
-//! only feeds status output, such as [`ServerInfo::v3_deprecation_notice`].
+//! this once per client. The result feeds status output, such as
+//! [`ServerInfo::v3_deprecation_notice`], and, with the `v5` feature, the
+//! check that a v5-only method makes before it sends anything.
 
 /// The connected server's application version and API versions.
 ///

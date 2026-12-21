@@ -65,7 +65,8 @@ impl Series<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn get(&self, id: models::SeriesId) -> Result<models::SeriesResource> {
         self.get_with(id, None).await
     }
@@ -75,7 +76,8 @@ impl Series<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn get_with(
         &self,
         id: models::SeriesId,
@@ -102,6 +104,39 @@ impl Series<'_> {
 
     /// `POST /api/v3/series`: add a series to the library.
     ///
+    /// # Examples
+    ///
+    /// ```
+    /// use serde_json::json;
+    /// use sonarr_core::models::{QualityProfileId, SeriesId};
+    /// use sonarr_core::requests::SeriesAdd;
+    /// use sonarr_core::testing::{InMemory, RecordedBody};
+    /// use sonarr_core::{Method, SonarrClient};
+    ///
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() -> Result<(), sonarr_core::Error> {
+    /// let memory = InMemory::new();
+    /// let found = json!({"title": "Severance", "tvdbId": 371980});
+    /// memory.respond(Method::GET, "/api/v3/series/lookup", 200, json!([found]));
+    /// memory.respond(Method::POST, "/api/v3/series", 201, json!({"id": 7, "title": "Severance"}));
+    /// let client = SonarrClient::builder().in_memory(memory.clone()).build()?;
+    ///
+    /// let lookup = client.series().lookup("severance").await?;
+    /// let first = lookup.into_iter().next().expect("one lookup result");
+    /// let quality = QualityProfileId::try_from(1)?;
+    /// let add = SeriesAdd::from_lookup(first, quality, "/tv".to_owned(), None, true);
+    /// let series = client.series().add(add).await?;
+    /// assert_eq!(series.id, Some(SeriesId::try_from(7)?));
+    ///
+    /// let RecordedBody::Json(body) = &memory.requests()[1].body else {
+    ///     panic!("the add sends a JSON body");
+    /// };
+    /// assert_eq!(body["qualityProfileId"], 1);
+    /// assert_eq!(body["rootFolderPath"], "/tv");
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
     /// # Errors
     ///
     /// See [errors](crate#errors).
@@ -122,7 +157,8 @@ impl Series<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///
@@ -149,7 +185,8 @@ impl Series<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///
@@ -172,7 +209,8 @@ impl Series<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///
@@ -291,11 +329,12 @@ impl Series<'_> {
     /// # Errors
     ///
     /// See [errors](crate#errors). Returns [`Error::InvalidInput`] without
-    /// sending anything when `series_id` is not positive or `season` has no
-    /// `seasonNumber`; [`Error::Unsupported`] without sending the request
-    /// when the server is older than Sonarr v5; [`Error::NotFound`](crate::Error::NotFound) when
-    /// Sonarr answers 404; and the error [`server_info`](super::System::server_info)
-    /// returns when version detection fails.
+    /// sending anything when `season` has no `seasonNumber`;
+    /// [`Error::Unsupported`] without sending the request when the server is
+    /// older than Sonarr v5; [`Error::NotFound`](crate::Error::NotFound) when
+    /// Sonarr answers 404; and the error
+    /// [`server_info`](super::System::server_info) returns when version
+    /// detection fails.
     ///
     /// # Cancel safety
     ///

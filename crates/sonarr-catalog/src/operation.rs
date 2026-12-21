@@ -45,7 +45,8 @@ pub trait Operation: Sized + 'static {
     ///
     /// # Errors
     ///
-    /// Returns the client's error.
+    /// Returns a [`sonarr_core::Error`] when a client call fails or the
+    /// operation refuses its parameters before sending anything.
     fn call(
         client: &SonarrClient,
         params: Self::Params,

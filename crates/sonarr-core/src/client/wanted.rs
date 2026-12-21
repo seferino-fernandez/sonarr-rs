@@ -81,7 +81,9 @@ impl Wanted<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) without sending a
+    /// request when `paging` sets a page or page size of 0.
     pub async fn missing(
         &self,
         paging: Paging,
@@ -98,7 +100,9 @@ impl Wanted<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) without sending a
+    /// request when `paging` sets a page or page size of 0.
     pub async fn cutoff_unmet(
         &self,
         paging: Paging,

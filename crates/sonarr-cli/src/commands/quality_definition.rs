@@ -12,7 +12,7 @@ use sonarr_core::models::QualityDefinitionResource;
 use crate::output::{self, Outcome, OutputFormat, flat, format, opt};
 use crate::utils::input::read_json;
 
-/// `quality-definition` subcommands.
+/// `quality-definitions` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum QualityDefinitionCommand {
     /// List all quality definitions.
@@ -36,7 +36,7 @@ pub(crate) enum QualityDefinitionCommand {
     Limits,
 }
 
-/// A `quality-definition` subcommand with its JSON input already read and parsed.
+/// A `quality-definitions` subcommand with its JSON input already read and parsed.
 pub(crate) enum Request<'a> {
     /// `quality-definitions update`.
     Update(QualityDefinitionResource),
@@ -46,7 +46,7 @@ pub(crate) enum Request<'a> {
     Other(&'a QualityDefinitionCommand),
 }
 
-/// Reads and parses a `quality-definition` subcommand's JSON input, from
+/// Reads and parses a `quality-definitions` subcommand's JSON input, from
 /// `stdin` for a `-` source. Runs before configuration is read, so malformed
 /// `SOURCE` JSON fails without touching config or Sonarr.
 pub(crate) fn prepare<'a>(
@@ -66,7 +66,7 @@ pub(crate) fn prepare<'a>(
     })
 }
 
-/// Sends a prepared `quality-definition` request and returns its result.
+/// Sends a prepared `quality-definitions` request and returns its result.
 pub(crate) async fn run(
     request: Request<'_>,
     client: &SonarrClient,
@@ -86,7 +86,7 @@ pub(crate) async fn run(
     })
 }
 
-/// Runs a `quality-definition` subcommand that reads no JSON input.
+/// Runs a `quality-definitions` subcommand that reads no JSON input.
 async fn run_command(
     command: &QualityDefinitionCommand,
     client: &SonarrClient,

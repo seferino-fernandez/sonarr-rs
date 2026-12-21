@@ -10,7 +10,7 @@ pub struct CliFace {
     /// Top-level command the operation sits under.
     pub group: &'static str,
     /// Subcommand path below the group, words separated by spaces, such as
-    /// `manual list`. Never empty: a group only groups.
+    /// `get naming`. Never empty: a group only groups.
     pub name: &'static str,
     /// A top-level command that runs the same operation, such as `status`.
     pub shortcut: Option<&'static str>,

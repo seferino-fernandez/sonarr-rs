@@ -1,6 +1,6 @@
 //! Defines failures returned by `sonarr-core` operations.
 //!
-//! All fallible operations return [`Error`] through the crate-level
+//! All fallible operations return [`Error`](enum@Error) through the crate-level
 //! [`crate::Result`] alias.
 
 use std::borrow::Cow;

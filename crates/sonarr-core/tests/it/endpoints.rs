@@ -623,7 +623,7 @@ async fn blocklist_clear_pages_through_all_entries() {
 #[tokio::test]
 async fn blocklist_clear_pages_when_total_records_missing() {
     // Page 1 is a full PAGE_SIZE (250) batch with NO totalRecords in the
-    // envelope. The robust loop must NOT stop here (a missing total cannot end
+    // envelope. The loop must NOT stop here (a missing total cannot end
     // it early); it continues to page 2, gets a short page, then bulk-deletes
     // all 251 ids. Stopping at `ids.len() >= total` with total defaulting to
     // 0 would end after page 1.
@@ -818,9 +818,8 @@ async fn command_post_429_maps_to_rate_limited() {
 
 #[tokio::test]
 async fn command_post_non_success_maps_to_api_error() {
-    // The hand-rolled `command_post` helper must map a non-429 non-2xx response
-    // to `Error::Api` carrying the body (e.g. a 400 for an unknown command name),
-    // using the shared request seam's status mapping.
+    // A command POST answered with a non-429 error status maps to `Error::Api`
+    // carrying the body, such as a 400 for an unknown command name.
     let memory = memory();
     memory.respond(
         Method::POST,
@@ -947,7 +946,7 @@ async fn indexer_get_parses_fields() {
         .get(id(1))
         .await
         .unwrap();
-    // Core stays faithful — the raw secret is present; redaction happens at display.
+    // Core stays faithful: the raw secret is present, and redaction happens at display.
     let fields = indexer.fields.unwrap();
     assert_eq!(fields[0].value, Some(json!("synthetic-secret-3f9a")));
     assert_eq!(only_request(&memory).path, "/api/v3/indexer/1");
@@ -1028,7 +1027,7 @@ async fn indexer_schema_parses_templates() {
 #[tokio::test]
 async fn indexer_test_valid_returns_ok() {
     let memory = memory();
-    // indexer_test fetches the resource first, then POSTs it to /test.
+    // Testing an indexer fetches the resource first, then POSTs it to `/test`.
     memory.respond(
         Method::GET,
         "/api/v3/{kind}/{id}",

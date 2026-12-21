@@ -40,6 +40,26 @@ impl AppTools {
     ///
     /// Builds every tool and closes each input schema once, so requests
     /// never rebuild tools or copy schemas.
+    ///
+    /// # Examples
+    ///
+    /// Serving the tools over standard input and output:
+    ///
+    /// ```no_run
+    /// use rmcp::ServiceExt;
+    /// use sonarr_core::SonarrClient;
+    /// use sonarr_mcp::{AppTools, McpConfig};
+    ///
+    /// # async fn serve() -> Result<(), Box<dyn std::error::Error>> {
+    /// let client = SonarrClient::builder()
+    ///     .base_url("http://localhost:8989")
+    ///     .api_key("0123456789abcdef0123456789abcdef".into())
+    ///     .build()?;
+    /// let tools = AppTools::new(client, McpConfig::default());
+    /// tools.serve(rmcp::transport::io::stdio()).await?.waiting().await?;
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn new(client: SonarrClient, settings: McpConfig) -> Self {
         let entries = entries();
         let by_name = entries

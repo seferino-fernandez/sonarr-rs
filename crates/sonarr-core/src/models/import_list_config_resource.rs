@@ -14,7 +14,7 @@ pub struct ImportListConfigResource {
     pub list_sync_level: Option<models::ListSyncLevelType>,
     /// The tag applied to series added or kept by list sync.
     pub list_sync_tag: Option<i32>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

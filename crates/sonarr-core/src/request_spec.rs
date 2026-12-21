@@ -13,7 +13,7 @@ use tokio::io::AsyncRead;
 use crate::transport::ApiBase;
 use crate::{Error, Result};
 
-/// A [`RequestSpec`] for `METHOD BASE segment…`, whose route label is
+/// A [`RequestSpec`] for `METHOD BASE segment...`, whose route label is
 /// spelled from the same tokens, so the label cannot disagree with what is
 /// sent.
 ///

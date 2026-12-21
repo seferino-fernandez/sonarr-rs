@@ -24,7 +24,7 @@ pub struct SeasonStatisticsResource {
     pub release_groups: Option<Vec<String>>,
     /// The percentage of the season's episodes that have a file.
     pub percent_of_episodes: Option<f64>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

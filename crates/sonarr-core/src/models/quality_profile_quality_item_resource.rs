@@ -25,7 +25,7 @@ pub struct QualityProfileQualityItemResource {
     pub max_size: Option<f64>,
     /// The preferred release size for this quality.
     pub preferred_size: Option<f64>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

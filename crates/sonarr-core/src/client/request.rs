@@ -16,7 +16,7 @@ impl SonarrClient {
     /// endpoint without a typed method.
     ///
     /// The segments start at the base URL, so the API version is one of
-    /// them: `["api", "v3", "system", "task"]` or `["api", "v5", …]`. Each
+    /// them: `["api", "v3", "system", "task"]` or `["api", "v5", ...]`. Each
     /// segment is percent-encoded, so pass it unencoded. The request carries
     /// the client's authentication and its errors are mapped as described
     /// under [errors](crate#errors).

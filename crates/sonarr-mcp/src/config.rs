@@ -48,6 +48,18 @@ impl ConfirmDestructive {
 }
 
 /// MCP-server-specific settings.
+///
+/// # Examples
+///
+/// ```
+/// use sonarr_mcp::{ConfirmDestructive, McpConfig};
+///
+/// let mut settings = McpConfig::default();
+/// assert_eq!(settings.max_response_bytes, 65_536);
+/// assert_eq!(settings.confirm_destructive, ConfirmDestructive::Auto);
+///
+/// settings.read_only = true;
+/// ```
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 #[non_exhaustive]
@@ -132,7 +144,7 @@ fn decode_mcp(table: &toml::Table) -> Result<McpConfig, ConfigError> {
 fn apply_mcp_env(mcp: &mut McpConfig, env: &impl Env) -> Result<(), ConfigError> {
     if let Some(val) = env_non_empty_u64(env, ENV_MCP_MAX_RESPONSE_BYTES)? {
         // Saturate rather than truncate on 32-bit targets: an absurdly large cap
-        // simply becomes "effectively unbounded".
+        // becomes effectively unbounded.
         mcp.max_response_bytes = usize::try_from(val).unwrap_or(usize::MAX);
     }
     if let Some(raw) = env_non_empty(env, ENV_MCP_CONFIRM_DESTRUCTIVE) {

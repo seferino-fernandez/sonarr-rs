@@ -11,7 +11,7 @@ use sonarr_core::models::v5;
 use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flag, flat, format, opt};
 
-/// `release` subcommands.
+/// `releases` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum ReleaseCommand {
     /// Search indexers for releases of a series (optionally an episode/season).
@@ -60,7 +60,7 @@ pub(crate) enum ReleaseCommand {
     },
 }
 
-/// Runs a `release` subcommand.
+/// Runs a `releases` subcommand.
 pub(crate) async fn run<'a>(
     command: &'a ReleaseCommand,
     client: &SonarrClient,

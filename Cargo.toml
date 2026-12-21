@@ -58,6 +58,8 @@ must_use_candidate = "allow"
 pedantic = { level = "warn", priority = -1 }
 # Domain names such as config/configs and request/response remain readable together.
 similar_names = "allow"
+# The first doc paragraph is the summary rustdoc shows in item listings.
+too_long_first_doc_paragraph = "warn"
 
 clone_on_ref_ptr = "warn"
 cognitive_complexity = "warn"
