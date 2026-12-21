@@ -12,7 +12,7 @@ use crate::output::detail::{DetailView, push_field};
 use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flat, opt};
 
-/// `remote-path-mapping` subcommands.
+/// `remote-path-mappings` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum RemotePathMappingCommand {
     /// List remote path mappings.
@@ -55,7 +55,7 @@ pub(crate) enum RemotePathMappingCommand {
     },
 }
 
-/// Runs a `remote-path-mapping` subcommand.
+/// Runs a `remote-path-mappings` subcommand.
 pub(crate) async fn run(
     command: &RemotePathMappingCommand,
     client: &SonarrClient,
@@ -158,7 +158,7 @@ fn render_get(
     )
 }
 
-/// Renders the `remote-path-mapping get` detail card.
+/// Renders the `remote-path-mappings get` detail card.
 fn render_remote_path_mapping_detail(m: &RemotePathMappingResource, color: bool) -> String {
     let title = {
         let host = flat(m.host.as_ref());

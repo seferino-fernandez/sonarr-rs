@@ -32,7 +32,7 @@ pub struct QualityProfileResource {
     pub min_upgrade_format_score: Option<i32>,
     /// The custom formats scored by this profile, and their scores.
     pub format_items: Option<Vec<models::ProfileFormatItemResource>>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

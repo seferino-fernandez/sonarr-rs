@@ -1,5 +1,5 @@
 //! Offline integration tests for the `v5` feature's capabilities on
-//! [`SonarrClient`](sonarr_core::SonarrClient) — `statistics().get`,
+//! [`SonarrClient`](sonarr_core::SonarrClient): `statistics().get`,
 //! `history().for_season`, `history().for_episode`,
 //! `series().update_season` and `releases().decisions`. Each checks the
 //! server's version through `GET /api` before sending anything under
@@ -143,8 +143,6 @@ fn assert_unsupported_v4(error: &Error) {
     );
 }
 
-// ----- statistics ----------------------------------------------------------
-
 #[tokio::test]
 async fn statistics_sends_every_filter_under_v5_and_parses_the_resource() {
     let memory = v5_server();
@@ -240,8 +238,6 @@ async fn statistics_on_a_v4_server_is_unsupported_and_sends_nothing_to_v5() {
     assert_unsupported_v4(&error);
     assert_eq!(paths(&memory), ["/api"]);
 }
-
-// ----- history_season -------------------------------------------------------
 
 #[tokio::test]
 async fn history_season_sends_every_filter_under_v5_and_parses_the_records() {
@@ -348,8 +344,6 @@ async fn history_season_on_a_v4_server_is_unsupported_and_sends_nothing_to_v5() 
     assert_eq!(paths(&memory), ["/api"]);
 }
 
-// ----- history_episode ------------------------------------------------------
-
 #[tokio::test]
 async fn history_episode_sends_every_filter_under_v5_and_parses_the_records() {
     let memory = v5_server();
@@ -437,8 +431,6 @@ async fn history_episode_on_a_v4_server_is_unsupported_and_sends_nothing_to_v5()
     assert_unsupported_v4(&error);
     assert_eq!(paths(&memory), ["/api"]);
 }
-
-// ----- season_update --------------------------------------------------------
 
 /// A `SeasonResource` in the vendored v5 schema's shape, with the v5-only
 /// `monitoredEpisodeCount` in its statistics and one key no schema has, to
@@ -594,8 +586,6 @@ async fn season_update_maps_a_404_to_series_not_found() {
         "{error:?}"
     );
 }
-
-// ----- release_decisions ----------------------------------------------------
 
 /// Two v5 `ReleaseResource`s in the vendored v5 schema's shape: an approved
 /// release grabbed before, and a rejected one with two rejections, one of
@@ -828,8 +818,6 @@ async fn release_decisions_on_a_v4_server_is_unsupported_and_sends_nothing_to_v5
     assert_unsupported_v4(&error);
     assert_eq!(paths(&memory), ["/api"]);
 }
-
-// ----- detection -----------------------------------------------------------
 
 #[tokio::test]
 async fn a_401_from_detection_is_returned_instead_of_unsupported() {

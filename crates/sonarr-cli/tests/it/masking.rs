@@ -30,7 +30,7 @@ fn metadata_get(resource: &serde_json::Value, format: &str) -> String {
     run_against(&memory, &["--output", format, "metadata", "get", "1"])
 }
 
-/// Asserts `command get 1` and `command list` mask both a `password` and an
+/// Asserts `<command> get 1` and `<command> list` mask both a `password` and an
 /// `apiKey` privacy field of `resource`, served at `/api/v3/endpoint`, in
 /// every output format.
 fn provider_get_and_list_mask_in_all_formats(

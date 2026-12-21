@@ -92,7 +92,7 @@ pub struct NotificationResource {
     pub supports_on_manual_interaction_required: Option<bool>,
     /// The command used to test this notification.
     pub test_command: Option<String>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

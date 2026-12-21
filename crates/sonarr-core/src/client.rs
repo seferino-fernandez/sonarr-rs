@@ -2,14 +2,14 @@
 //! operations.
 //!
 //! [`SonarrClient`] sends authenticated requests, maps endpoint failures into
-//! [`Error`], and is cheap to clone. Each handle, such as
-//! [`Series`](crate::client::Series) from [`SonarrClient::series`], borrows
+//! [`Error`](crate::Error), and is cheap to clone. Each handle, such as
+//! [`Series`] from [`SonarrClient::series`], borrows
 //! the client and names its methods by verb. Plain create-read-update-delete
 //! resources, such as tags, share the generic
-//! [`Resources`](crate::client::Resources) handle. Provider kinds are in
-//! [`providers`](crate::client::providers) and config sections in
-//! [`settings`](crate::client::settings). [`SonarrClient::request`] builds a
-//! raw [`Request`](crate::client::Request) for an endpoint without a typed
+//! [`Resources`] handle. Provider kinds are in
+//! [`providers`] and config sections in
+//! [`settings`]. [`SonarrClient::request`] builds a
+//! raw [`Request`] for an endpoint without a typed
 //! method.
 
 mod assertions;

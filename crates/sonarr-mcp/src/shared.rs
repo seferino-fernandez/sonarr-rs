@@ -20,9 +20,10 @@ pub(crate) struct Args {
     #[arg(long, value_name = "PATH")]
     pub config: Option<std::path::PathBuf>,
 
-    /// Logging verbosity. Default reports only errors; `-v` warn, `-vv` info,
-    /// `-vvv` debug, `-vvvv` trace; `-q` silences output. When passed, overrides
-    /// the configured `log.level`; `RUST_LOG` still overrides everything.
+    /// Logging verbosity: `-v` warn, `-vv` info, `-vvv` debug, `-vvvv` trace;
+    /// `-q` silences output. When passed, overrides the configured
+    /// `log.level`, which defaults to info; `RUST_LOG` still overrides
+    /// everything.
     #[command(flatten)]
     pub verbosity: Verbosity,
 

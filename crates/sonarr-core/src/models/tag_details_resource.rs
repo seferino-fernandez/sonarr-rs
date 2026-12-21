@@ -31,7 +31,7 @@ pub struct TagDetailsResource {
     pub series_ids: Option<Vec<models::SeriesId>>,
     /// Ids of release profiles that exclude this tag.
     pub excluded_release_profile_ids: Option<Vec<models::ReleaseProfileId>>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

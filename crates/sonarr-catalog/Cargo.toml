@@ -21,7 +21,7 @@ cli = ["dep:clap", "dep:tokio", "sonarr-core/clap"]
 # arguments with their input schemas, and compact results with their output
 # schemas.
 mcp = ["dep:jiff", "dep:schemars", "dep:serde_path_to_error", "sonarr-core/schema"]
-# Sonarr v5 operations. Off by default while upstream v5 is in beta.
+# Sonarr v5 operations. Off by default: `/api/v5` exists only on Sonarr v5 servers.
 v5 = ["sonarr-core/v5"]
 
 [dependencies]

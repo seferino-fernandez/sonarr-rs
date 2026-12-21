@@ -35,7 +35,7 @@ pub struct NamingConfigResource {
     pub season_folder_format: Option<String>,
     /// The naming format applied to specials folders.
     pub specials_folder_format: Option<String>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

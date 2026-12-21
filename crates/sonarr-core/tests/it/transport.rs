@@ -30,8 +30,6 @@ async fn custom_format_schema_answering(response: ResponseTemplate) -> Result<()
         .map(drop)
 }
 
-// ----- Retry-After ---------------------------------------------------------
-
 #[tokio::test]
 async fn a_429_reports_the_retry_after_header() {
     let err = custom_format_schema_answering(
@@ -313,8 +311,6 @@ async fn release_search_429_reports_the_retry_after_header_as_rate_limited() {
     );
 }
 
-// ----- Success rule --------------------------------------------------------
-
 #[tokio::test]
 async fn a_304_is_a_redirect_without_a_location() {
     let err = custom_format_schema_answering(ResponseTemplate::new(304))
@@ -447,8 +443,6 @@ async fn an_undecodable_success_body_is_a_deserialization_error() {
     assert!(matches!(err, Error::Deserialization { .. }), "{err:?}");
 }
 
-// ----- Headers -------------------------------------------------------------
-
 /// Asserts `request` carries `X-Api-Key` and `User-Agent` exactly once each,
 /// with the configured key and the crate's user agent.
 fn assert_auth_headers_once(request: &Request) {
@@ -566,8 +560,6 @@ async fn a_caller_supplied_http_client_never_follows_a_redirect_with_the_key() {
     assert_auth_headers_once(&requests[0]);
 }
 
-// ----- Server detection ----------------------------------------------------
-
 /// A slow answer keeps the first detection in flight while the second call
 /// arrives, which only a real server can delay.
 #[tokio::test]
@@ -591,8 +583,6 @@ async fn server_info_coalesces_concurrent_first_calls_into_one_request() {
     let (first, second) = tokio::join!(system.server_info(), clone_system.server_info());
     assert_eq!(first.unwrap(), second.unwrap());
 }
-
-// ----- send_bytes ----------------------------------------------------------
 
 #[tokio::test]
 async fn send_bytes_returns_the_exact_binary_body() {
@@ -698,8 +688,6 @@ async fn send_bytes_percent_encodes_path_segments() {
     assert_eq!(request.url.path(), "/api/v3/mediacover/12/a%20b+c.jpg");
     assert_eq!(request.url.query(), None);
 }
-
-// ----- request -------------------------------------------------------------
 
 #[tokio::test]
 async fn request_sends_the_path_under_the_v3_base() {
@@ -851,8 +839,6 @@ async fn paths_keep_the_base_url_path() {
         .unwrap();
 }
 
-// ----- Construction --------------------------------------------------------
-
 #[test]
 fn debug_output_never_contains_the_api_key() {
     let key = "k".repeat(32);
@@ -911,8 +897,6 @@ async fn log_file_encodes_filename_as_a_path_segment() {
     assert_eq!(text, b"raw log text\n");
 }
 
-// ----- Path segments ------------------------------------------------------
-
 #[tokio::test]
 async fn dot_and_empty_path_segments_are_refused_before_any_request() {
     let server = MockServer::start().await;
@@ -949,8 +933,6 @@ async fn dot_and_empty_path_segments_are_refused_before_any_request() {
         "{err:?}"
     );
 }
-
-// ----- Proxies -------------------------------------------------------------
 
 /// The variable that hands the mock server's URL to the child process.
 const PROXY_CHILD_MOCK_VAR: &str = "SONARR_TEST_PROXY_CHILD_MOCK";
@@ -996,8 +978,6 @@ async fn loopback_proxy_child() {
         .await
         .unwrap();
 }
-
-// ----- Tracing -------------------------------------------------------------
 
 #[expect(
     clippy::unwrap_used,
@@ -1108,8 +1088,6 @@ async fn span_child() {
     }
 }
 
-// ----- Downloads -----------------------------------------------------------
-
 #[tokio::test]
 async fn a_large_download_arrives_byte_for_byte() {
     let server = MockServer::start().await;
@@ -1200,8 +1178,6 @@ async fn the_request_timeout_governs_a_json_request() {
     assert!(waited >= std::time::Duration::from_secs(30), "{waited:?}");
     assert!(waited < std::time::Duration::from_secs(300), "{waited:?}");
 }
-
-// ----- Status, decoding and error bodies --------------------------------
 
 #[tokio::test]
 async fn a_decode_failure_names_the_route_and_its_position_but_no_response_text() {

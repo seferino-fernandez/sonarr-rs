@@ -155,18 +155,46 @@ impl Config {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::Config`] when the selected config file cannot be
-    /// read, has invalid TOML or contains an unknown key at the top level or
-    /// in `[log]` or `[http]`, when the winning API key source cannot be
-    /// read or is blank, when the config file supplies the key and sets both
-    /// `api_key` and `api_key_file`, when the base URL is not usable, or when
-    /// a timeout is not a positive whole number of seconds. Returns
-    /// [`Error::MissingApiKey`] when no layer supplies an API key.
+    /// Returns [`Error::Config`] with one of these [`ConfigError`] variants:
+    ///
+    /// - [`ReadFile`](ConfigError::ReadFile) when the selected config file,
+    ///   or the API key file that wins, cannot be read.
+    /// - [`Toml`](ConfigError::Toml) when the config file is not valid TOML.
+    /// - [`UnknownKey`](ConfigError::UnknownKey) when it contains an unknown
+    ///   key at the top level or in `[log]` or `[http]`.
+    /// - [`ConflictingKeys`](ConfigError::ConflictingKeys) when the config
+    ///   file supplies the key and sets both `api_key` and `api_key_file`.
+    /// - [`BlankApiKey`](ConfigError::BlankApiKey) when the winning API key
+    ///   source is empty or whitespace-only.
+    /// - [`InvalidBaseUrl`](ConfigError::InvalidBaseUrl) when the base URL is
+    ///   not usable.
+    /// - [`InvalidEnv`](ConfigError::InvalidEnv) or
+    ///   [`InvalidValue`](ConfigError::InvalidValue) when a timeout, from the
+    ///   environment or the config file, is not a positive whole number of
+    ///   seconds.
+    ///
+    /// Returns [`Error::MissingApiKey`] when no layer supplies an API key.
     pub fn load(overrides: ConfigOverrides) -> Result<Self> {
         Self::load_with_env(overrides, &SystemEnv)
     }
 
     /// [`load`](Self::load) with an injectable [`Env`] for testing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use sonarr_core::env::MapEnv;
+    /// use sonarr_core::error::ConfigError;
+    /// use sonarr_core::{Config, ConfigOverrides, Error};
+    ///
+    /// let env = MapEnv::new().with("SONARR_API_KEY", "   ");
+    /// let overrides = ConfigOverrides {
+    ///     config_path: Some("/__sonarr_core_docs__/missing.toml".into()),
+    ///     ..ConfigOverrides::default()
+    /// };
+    /// let error = Config::load_with_env(overrides, &env).unwrap_err();
+    /// assert!(matches!(error, Error::Config(ConfigError::BlankApiKey { .. })));
+    /// ```
     ///
     /// # Errors
     ///

@@ -24,6 +24,14 @@ use crate::streams::{Input, Output, Stdio};
 use crate::utils::{client, confirm};
 
 /// The `sonarr` command tree, for shell completion and documentation tools.
+///
+/// # Examples
+///
+/// ```
+/// let command = sonarr_cli::command();
+/// assert_eq!(command.get_name(), "sonarr");
+/// assert!(command.find_subcommand("series").is_some());
+/// ```
 pub fn command() -> clap::Command {
     crate::tree::command()
 }
@@ -48,6 +56,26 @@ pub fn command() -> clap::Command {
 /// Panics when a command that calls Sonarr runs inside an existing Tokio
 /// runtime: it starts its own current-thread runtime. `completions` and `man`
 /// start none.
+///
+/// # Examples
+///
+/// Writing a completion script needs no configuration or server:
+///
+/// ```
+/// use std::process::ExitCode;
+///
+/// let (mut out, mut err) = (Vec::new(), Vec::new());
+/// let status = sonarr_cli::run(
+///     ["sonarr", "completions", "bash"],
+///     &mut out,
+///     &mut err,
+///     &mut &b""[..],
+/// );
+///
+/// assert_eq!(status, ExitCode::SUCCESS);
+/// assert!(String::from_utf8(out)?.contains("sonarr"));
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 pub fn run<I, T>(
     argv: I,
     out: &mut impl Output,

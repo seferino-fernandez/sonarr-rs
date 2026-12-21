@@ -114,7 +114,8 @@ impl Commands<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn get(&self, id: models::CommandId) -> Result<models::CommandResource> {
         self.client
             .call(spec!(GET V3 "command" {id}))
@@ -129,13 +130,41 @@ impl Commands<'_> {
     /// call. Statuses other than the finished ones, including ones this
     /// crate does not know, keep the wait going.
     ///
+    /// # Examples
+    ///
+    /// ```
+    /// use std::time::Duration;
+    ///
+    /// use serde_json::json;
+    /// use sonarr_core::client::CommandWaitOptions;
+    /// use sonarr_core::models::CommandId;
+    /// use sonarr_core::testing::InMemory;
+    /// use sonarr_core::{Method, SonarrClient};
+    ///
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() -> Result<(), sonarr_core::Error> {
+    /// let memory = InMemory::new();
+    /// let route = "/api/v3/command/{id}";
+    /// memory.respond(Method::GET, route, 200, json!({"id": 9, "status": "started"}));
+    /// memory.respond(Method::GET, route, 200, json!({"id": 9, "status": "completed"}));
+    /// let client = SonarrClient::builder().in_memory(memory.clone()).build()?;
+    ///
+    /// let options = CommandWaitOptions::new(Duration::from_secs(5), Duration::from_millis(100))?;
+    /// let command = client.commands().wait(CommandId::try_from(9)?, options).await?;
+    /// assert_eq!(command.id, Some(CommandId::try_from(9)?));
+    /// assert_eq!(memory.requests().len(), 2);
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
     /// # Errors
     ///
     /// Returns [`Error::CommandFailed`] with Sonarr's message, secrets
     /// masked, when the command failed; [`Error::CommandAborted`] when it was
     /// aborted, cancelled or orphaned; and [`Error::CommandTimedOut`] when
     /// it has not finished within `options.timeout()`. A failed poll returns
-    /// its error, as listed under [errors](crate#errors).
+    /// its error, as listed under [errors](crate#errors), including
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///
@@ -153,7 +182,8 @@ impl Commands<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///

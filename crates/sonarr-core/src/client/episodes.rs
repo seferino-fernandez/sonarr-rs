@@ -78,7 +78,8 @@ impl Episodes<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn get(&self, id: models::EpisodeId) -> Result<models::EpisodeResource> {
         self.client
             .call(spec!(GET V3 "episode" {id}))

@@ -12,7 +12,7 @@ use sonarr_core::models::EpisodeResource;
 use crate::output::{self, Outcome, OutputFormat, flag, flat, opt};
 use crate::utils::filters::switch;
 
-/// `episode` subcommands.
+/// `episodes` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum EpisodeCommand {
     /// List episodes by series, episode ids or episode file.
@@ -59,7 +59,7 @@ pub(crate) enum EpisodeCommand {
     },
 }
 
-/// Runs an `episode` subcommand.
+/// Runs an `episodes` subcommand.
 pub(crate) async fn run(
     command: &EpisodeCommand,
     client: &SonarrClient,
@@ -180,7 +180,7 @@ mod tests {
             command: EpisodeCommand::List { series_id, .. },
         } = cli.command
         else {
-            panic!("expected `episode list`");
+            panic!("expected `episodes list`");
         };
         assert_eq!(series_id, Some(crate::utils::test_ids::id(5)));
     }

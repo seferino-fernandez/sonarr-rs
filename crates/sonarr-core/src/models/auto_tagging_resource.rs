@@ -20,7 +20,7 @@ pub struct AutoTaggingResource {
     pub tags: Option<Vec<models::TagId>>,
     /// The conditions a series must meet for this rule's tags to apply.
     pub specifications: Option<Vec<models::AutoTaggingSpecificationSchema>>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

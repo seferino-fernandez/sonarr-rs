@@ -63,7 +63,8 @@ impl<K: ProviderKind> Providers<'_, K> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn get(&self, id: K::Id) -> Result<K::Resource> {
         self.client
             .call(spec!(GET V3 {kind = K::PATH} {id}))
@@ -86,7 +87,8 @@ impl<K: ProviderKind> Providers<'_, K> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn delete(&self, id: K::Id) -> Result<()> {
         self.client
             .send(spec!(DELETE V3 {kind = K::PATH} {id}))
@@ -165,7 +167,8 @@ impl<K: ProviderKind> Providers<'_, K> {
     /// but no values. Returns [`Error::InvalidInput`] without sending the
     /// update when the mask is sent for a stored field that output presents
     /// masked but Sonarr does not restore, such as a `userName` field; that
-    /// message names those fields.
+    /// message names those fields. Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     /// Sonarr's HTTP 400 validation-failure array is returned as the raw body.
     pub async fn update(
         &self,
@@ -200,6 +203,7 @@ impl<K: ProviderKind> Providers<'_, K> {
     /// [`Error::Api`] for another non-success response. Returns [`Error::Http`]
     /// when the request cannot be sent or its response body cannot be read, and
     /// [`Error::Deserialization`] when a successful response body cannot be decoded.
+    /// Returns [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn test(
         &self,
         id: K::Id,

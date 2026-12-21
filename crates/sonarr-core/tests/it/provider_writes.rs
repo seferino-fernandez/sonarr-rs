@@ -483,7 +483,7 @@ macro_rules! provider_write_tests {
 
             #[tokio::test]
             async fn case_variant_fields_key_is_refused_before_any_request() {
-                // P1: the whole fields array under `Fields`, hiding the mask.
+                // The whole fields array under `Fields`, hiding the mask.
                 let mut body = stored_json();
                 let object = body.as_object_mut().unwrap();
                 object.remove("fields");
@@ -499,7 +499,7 @@ macro_rules! provider_write_tests {
 
             #[tokio::test]
             async fn case_variant_field_value_key_is_refused_before_any_request() {
-                // P2: `Value` beside the stored `value` next to a masked secret.
+                // `Value` beside the stored `value` next to a masked secret.
                 let mut body = stored_json();
                 *body.pointer_mut("/fields/1").unwrap() = serde_json::json!({
                     "name": "baseUrl",
@@ -511,7 +511,7 @@ macro_rules! provider_write_tests {
 
             #[tokio::test]
             async fn case_variant_field_name_keys_are_refused_before_any_request() {
-                // P3: field names under `Name`, so no field matches by name.
+                // Field names under `Name`, so no field matches by name.
                 let mut body = stored_json();
                 *body.pointer_mut("/fields").unwrap() = serde_json::json!([
                     {"Name": $secret_name, "value": "********"},
@@ -526,7 +526,7 @@ macro_rules! provider_write_tests {
 
             #[tokio::test]
             async fn case_variant_implementation_keys_are_refused_before_any_request() {
-                // P4: a new implementation under case variants of its keys.
+                // A new implementation under case variants of its keys.
                 let mut body = stored_json();
                 let object = body.as_object_mut().unwrap();
                 object.insert("Implementation".to_string(), serde_json::json!("Torznab"));

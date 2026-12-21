@@ -2,14 +2,15 @@
 //!
 //! Splitting the "where does an env var come from?" question behind a trait
 //! lets production code read from the process environment while tests pass
-//! an in-memory [`MapEnv`](crate::env::MapEnv). The config module never calls
+//! an in-memory [`MapEnv`]. The config module never calls
 //! `std::env::var` directly; every env read goes through an
-//! [`Env`](crate::env::Env) implementation.
+//! [`Env`] implementation.
 //!
-//! Two small helpers, [`env_non_empty`](crate::env::env_non_empty) and
-//! [`env_non_empty_u64`](crate::env::env_non_empty_u64), treat empty strings as
-//! "unset" and parse `u64` values, matching how every `SONARR_*` variable is
-//! interpreted across the workspace.
+//! Two small helpers, [`env_non_empty`] and
+//! [`env_non_empty_u64`], treat empty strings as
+//! "unset" and parse `u64` values, matching how every `SONARR_*` variable
+//! except `SONARR_API_KEY` is interpreted across the workspace. That one is
+//! read raw, so a set but empty key is an error rather than unset.
 //!
 //! # Example
 //!

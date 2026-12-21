@@ -1,5 +1,5 @@
 //! Pure value formatters for human-readable CLI output. All functions are
-//! total (absent/invalid input → empty string or a safe default) and never
+//! total (absent/invalid input gives an empty string or a safe default) and never
 //! panic, so callers can use them directly in row/field construction.
 
 use bytesize::ByteSize;
@@ -42,7 +42,7 @@ pub(crate) fn bar(fraction: f64, width: usize) -> String {
     s
 }
 
-/// Groups an integer's digits in threes (`233888` → `233,888`).
+/// Groups an integer's digits in threes (`233888` to `233,888`).
 pub(crate) fn thousands(value: i64) -> String {
     let digits = value.unsigned_abs().to_string();
     let mut out = String::new();
@@ -64,8 +64,8 @@ pub(crate) fn thousands(value: i64) -> String {
 }
 
 /// Turns a Rust Debug enum name into a human label: inserts a space at each
-/// lower→upper boundary and upper-cases the first letter
-/// (`televisionRaw` → `Television Raw`, `Continuing` → `Continuing`).
+/// lower-to-upper boundary and upper-cases the first letter
+/// (`televisionRaw` to `Television Raw`, `Continuing` to `Continuing`).
 pub(crate) fn humanize_enum(debug: &str) -> String {
     let mut spaced = String::new();
     let mut prev_lower = false;
@@ -84,7 +84,7 @@ pub(crate) fn humanize_enum(debug: &str) -> String {
 }
 
 /// Renders a timestamp's date only, in UTC
-/// (`2026-01-14T04:29:53Z` → `2026-01-14`); empty when absent.
+/// (`2026-01-14T04:29:53Z` to `2026-01-14`); empty when absent.
 pub(crate) fn date_opt(value: Option<&jiff::Timestamp>) -> String {
     value.map_or_else(String::new, |dt| dt.strftime("%Y-%m-%d").to_string())
 }
@@ -241,11 +241,9 @@ mod tests {
 
     #[test]
     fn bytes_opt_f64_variants() {
-        // Large value humanizes into GiB (3_173_745_950.0 ≈ 2.96 GiB).
+        // Large value humanizes into GiB (3_173_745_950.0 is about 2.96 GiB).
         assert!(bytes_opt_f64(Some(3_173_745_950.0).as_ref()).ends_with("GiB"));
-        // Negative values clamp to 0.
         assert_eq!(bytes_opt_f64(Some(-5.0).as_ref()), "0 B");
-        // None yields an empty string.
         assert_eq!(bytes_opt_f64(None.as_ref()), "");
     }
 
@@ -298,7 +296,7 @@ mod tests {
 
     #[test]
     fn datetime_shapes_and_empties() {
-        // Instant → local "YYYY-MM-DD HH:MM" (16 chars; don't assert the
+        // Instant to local "YYYY-MM-DD HH:MM" (16 chars; don't assert the
         // tz-dependent value, only the shape).
         let s = datetime_opt(Some(ts("2026-01-14T04:29:53Z")).as_ref());
         assert_eq!(s.len(), 16);

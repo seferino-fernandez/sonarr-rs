@@ -403,12 +403,9 @@ mod tests {
     #[test]
     fn card_has_title_id_badge_humanized_labels_and_values() {
         let out = render_config_detail("Naming", &sample_map(), false);
-        // Title line leads with the area name.
         assert!(out.starts_with("Naming"), "title leads the card:\n{out}");
-        // id is a title-line badge, not a field.
         assert!(out.contains("id 1"), "id badge present:\n{out}");
         assert!(!out.contains("Id "), "id is not a field row:\n{out}");
-        // Humanized labels (camelCase -> Title Case).
         assert!(out.contains("Rename Episodes"), "humanized label:\n{out}");
         assert!(
             out.contains("Create Empty Folders"),
@@ -418,10 +415,8 @@ mod tests {
             out.contains("Standard Episode Format"),
             "humanized label:\n{out}"
         );
-        // Values rendered via scalar.
         assert!(out.contains("{Series Title}"), "string value:\n{out}");
-        // Bool false and numeric 0 are non-empty -> still shown.
-        // Bool false renders as the humanized No in the table card.
+        // Bool false and numeric 0 are values, so their rows are still shown.
         assert!(out.contains("No"), "bool false renders as No:\n{out}");
         assert!(
             !out.contains("false"),
@@ -436,7 +431,7 @@ mod tests {
     #[test]
     fn card_skips_empty_values() {
         let out = render_config_detail("Naming", &sample_map(), false);
-        // recycleBin is an empty string -> its label must not appear.
+        // recycleBin is an empty string, so its label must not appear.
         assert!(!out.contains("Recycle Bin"), "empty value skipped:\n{out}");
     }
 

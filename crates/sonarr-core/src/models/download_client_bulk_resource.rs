@@ -22,7 +22,7 @@ pub struct DownloadClientBulkResource {
     pub remove_completed_downloads: Option<bool>,
     /// Remove failed downloads from the client.
     pub remove_failed_downloads: Option<bool>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

@@ -1,4 +1,4 @@
-//! Table, CSV and paging-footer helpers for list views.
+//! Table and paging-footer helpers for list views.
 
 use comfy_table::{ContentArrangement, Row, Table};
 
@@ -37,7 +37,7 @@ pub(crate) fn build_table(headers: &[&str], rows: &[Vec<String>], width: TableWi
 ///
 /// `shown` is the row count on THIS page; `page`, `page_size`, and `total`
 /// come from a `*PagingResource` envelope. Returns e.g.
-/// `"Showing 1–20 of 199 · page 1/10"`. The range is derived from `shown`
+/// `"Showing 1-20 of 199 · page 1/10"`. The range is derived from `shown`
 /// (not page-size arithmetic) so a partial last page is exact. When
 /// `page_size` is 0 the `/pages` suffix is omitted.
 pub(crate) fn paging_footer(page: u32, page_size: u32, total: i32, shown: usize) -> String {
@@ -54,9 +54,9 @@ pub(crate) fn paging_footer(page: u32, page_size: u32, total: i32, shown: usize)
 
     if page_size > 0 {
         let total_pages = u32::try_from(total).unwrap_or(0).div_ceil(page_size);
-        format!("Showing {start}–{end} of {total_i} · page {page_i}/{total_pages}")
+        format!("Showing {start}-{end} of {total_i} · page {page_i}/{total_pages}")
     } else {
-        format!("Showing {start}–{end} of {total_i} · page {page_i}")
+        format!("Showing {start}-{end} of {total_i} · page {page_i}")
     }
 }
 
@@ -68,7 +68,7 @@ mod tests {
     fn footer_first_page() {
         assert_eq!(
             paging_footer(1, 20, 199, 20),
-            "Showing 1–20 of 199 · page 1/10"
+            "Showing 1-20 of 199 · page 1/10"
         );
     }
 
@@ -76,20 +76,20 @@ mod tests {
     fn footer_last_partial_page() {
         assert_eq!(
             paging_footer(10, 20, 199, 19),
-            "Showing 181–199 of 199 · page 10/10"
+            "Showing 181-199 of 199 · page 10/10"
         );
     }
 
     #[test]
     fn footer_single_page() {
-        assert_eq!(paging_footer(1, 20, 7, 7), "Showing 1–7 of 7 · page 1/1");
+        assert_eq!(paging_footer(1, 20, 7, 7), "Showing 1-7 of 7 · page 1/1");
     }
 
     #[test]
     fn footer_page_size_zero_guarded() {
         // page_size 0 must not divide-by-zero and must omit the "/pages" suffix.
         let line = paging_footer(1, 0, 7, 7);
-        assert_eq!(line, "Showing 1–7 of 7 · page 1");
+        assert_eq!(line, "Showing 1-7 of 7 · page 1");
         assert!(!line.contains('/'));
     }
 

@@ -3,10 +3,11 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// A release Sonarr found on an indexer, nested as v5 serves it: what the
-/// indexer reported (`release`), what Sonarr parsed from it (`parsed_info`),
-/// Sonarr's decision on it with typed rejection reasons (`decision`) and its
-/// grab history (`history`).
+/// A release Sonarr found on an indexer, nested as v5 serves it.
+///
+/// It holds what the indexer reported (`release`), what Sonarr parsed from it
+/// (`parsed_info`), Sonarr's decision on it with typed rejection reasons
+/// (`decision`) and its grab history (`history`).
 ///
 /// Shares its name with the v3 [`ReleaseResource`](crate::models::ReleaseResource),
 /// whose flat shape `release_search` returns.
@@ -52,7 +53,7 @@ pub struct ReleaseResource {
     pub custom_format_score: Option<i32>,
     /// The scene name mapping applied to this release, if any.
     pub scene_mapping: Option<models::AlternateTitleResource>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

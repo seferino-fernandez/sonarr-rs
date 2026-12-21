@@ -2,6 +2,11 @@
 
 Async Rust client library for the [Sonarr](https://sonarr.tv) v3 API.
 
+Use it to drive Sonarr from Rust code: typed requests and responses, one
+error type, and credentials kept out of logs and messages. To manage Sonarr
+from a terminal, use [sonarr-cli](https://docs.rs/sonarr-cli) instead; to let
+an AI agent manage it, use [sonarr-mcp](https://docs.rs/sonarr-mcp).
+
 Build a `SonarrClient` with `SonarrClient::builder()` or, from loaded
 settings, `SonarrClient::from_config(&config)`. Its operations are grouped
 into handles borrowed from the client and named by verb:
@@ -38,7 +43,7 @@ Add `sonarr-core` to your `Cargo.toml`:
 sonarr-core = "0.1.0"
 ```
 
-[Configuration](../../README.md#configuration) in the workspace README lists
+[Configuration](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#configuration) in the workspace README lists
 every setting `Config::load` reads.
 
 ## Quick start
@@ -50,11 +55,19 @@ use sonarr_core::{Config, ConfigOverrides, SonarrClient};
 async fn main() -> Result<(), sonarr_core::Error> {
     let config = Config::load(ConfigOverrides::default())?;
     let client = SonarrClient::from_config(&config)?;
+
     let status = client.system().status().await?;
     println!("Sonarr version: {:?}", status.version);
+
+    for series in client.series().list(None, None).await? {
+        println!("{:?}", series.title);
+    }
     Ok(())
 }
 ```
+
+Set the API key via `SONARR_API_KEY`, `SONARR_API_KEY_FILE`, or `api_key` in
+`config.toml`.
 
 ## Optional features
 
@@ -151,8 +164,8 @@ version through `system().server_info` first and returns
 v5. Every other method speaks v3 against every server, including Sonarr v5,
 so v5 support is additive: there is no setting that switches the client to
 v5. A raw request reaches any `/api/v5` path through its segments, with or
-without the feature. The feature stays off by default while upstream Sonarr
-v5 is in beta.
+without the feature. The feature is off by default because `/api/v5` exists
+only on Sonarr v5 servers.
 
 ## Commands
 
@@ -185,12 +198,18 @@ Dropping `commands().wait` stops polling but leaves the command running; use
   provider kinds and `client::settings` the config sections.
 - `prelude` re-exports the client, its builder, `Error`, `Result`, the id
   types and `Paging` for a glob import.
-- `config` loads client settings and documents their precedence.
+- `config` loads client settings and documents their precedence; `env` reads
+  the `SONARR_*` variables through the `Env` trait, so a test can pass a
+  `MapEnv` instead of the process environment. Both need the `config`
+  feature.
 - `requests` validates shared request inputs.
-- `models` contains the API request and response schemas.
+- `models` contains the API request and response schemas; with the `v5`
+  feature, `models::v5` holds the resources whose v5 schema differs from v3.
 - `redact` builds presentable output with credentials masked; `SecretString`
   and `ExposeSecret` are re-exported from `secrecy`.
 - `error` defines the failures returned through `Result`.
+- `testing`, with the `test-util` feature, provides the in-memory transport
+  and error builders for tests.
 
 ## Secrets
 
@@ -204,27 +223,7 @@ resubmitted unchanged.
 return `restartRequired`, and the restored backup takes effect after
 `system().restart`.
 
-## Example
-
-```rust,no_run
-use sonarr_core::{Config, ConfigOverrides, SonarrClient};
-
-# async fn run() -> Result<(), Box<dyn std::error::Error>> {
-let config = Config::load(ConfigOverrides::default())?;
-let client = SonarrClient::from_config(&config)?;
-
-let status = client.system().status().await?;
-println!("{:?}", status.version);
-
-for series in client.series().list(None, None).await? {
-    println!("{:?}", series.title);
-}
-# Ok(())
-# }
-```
-
-Set the API key via `SONARR_API_KEY`, `SONARR_API_KEY_FILE`, or `api_key` in
-`config.toml`.
+## Building a client without a config
 
 The builder needs only a base URL and an API key:
 
@@ -245,6 +244,8 @@ println!("{:?}", series.title);
 # Ok(())
 # }
 ```
+
+## Raw requests
 
 For an endpoint without a typed method, `request` sends any method to the
 path its segments make, starting at the base URL, with the client's
@@ -320,6 +321,12 @@ if let Some(id) = command.id {
 # }
 ```
 
+## Where next
+
+Start at [`SonarrClient`](https://docs.rs/sonarr-core/latest/sonarr_core/struct.SonarrClient.html):
+each handle it returns lists its methods, and each method's `# Errors`
+section adds what is specific to it to [Errors](#errors).
+
 ## License
 
-[MIT](../../LICENSE)
+[MIT](https://github.com/seferino-fernandez/sonarr-rs/blob/main/LICENSE)

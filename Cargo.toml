@@ -31,7 +31,7 @@ insta = { version = "1.49.0", features = ["json"] }
 jiff = { version = "1.1.1", features = ["serde"] }
 predicates = "3.1.4"
 reqwest = { version = "0.13.5", features = ["brotli", "deflate", "gzip", "json", "multipart", "query", "stream"] }
-rmcp = { version = "3.15.0", default-features = false, features = ["elicitation", "request-state", "schemars", "server", "transport-io"] }
+rmcp = { version = "3.16.0", default-features = false, features = ["elicitation", "request-state", "schemars", "server", "transport-io"] }
 schemars = { version = "1.2.3", features = ["uuid1"] }
 secrecy = "0.10.3"
 serde = { version = "1.0.230", features = ["derive"] }
@@ -43,7 +43,7 @@ sonarr-catalog = { path = "crates/sonarr-catalog", version = "0.1.0" }
 sonarr-core = { path = "crates/sonarr-core", version = "0.1.0" }
 tempfile = "3.27.0"
 thiserror = "2.0.21"
-tokio = { version = "1.54.2", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
 tokio-util = { version = "0.7.20", features = ["io"] }
 toml = "1.2.3"
 tracing = "0.1.45"
@@ -58,6 +58,8 @@ must_use_candidate = "allow"
 pedantic = { level = "warn", priority = -1 }
 # Domain names such as config/configs and request/response remain readable together.
 similar_names = "allow"
+# The first doc paragraph is the summary rustdoc shows in item listings.
+too_long_first_doc_paragraph = "warn"
 
 clone_on_ref_ptr = "warn"
 cognitive_complexity = "warn"

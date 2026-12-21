@@ -27,7 +27,7 @@ pub struct CustomFormatSpecificationSchema {
     pub fields: Option<Vec<models::Field>>,
     /// Preset specifications users can choose from for this implementation.
     pub presets: Option<Vec<CustomFormatSpecificationSchema>>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

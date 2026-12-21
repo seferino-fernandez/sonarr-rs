@@ -67,7 +67,7 @@ impl Resources<'_, models::ImportListExclusionResource> {
     ///
     /// See [errors](crate#errors). Returns
     /// [`Error::InvalidInput`](crate::Error::InvalidInput) without sending a
-    /// request when `paging` asks for page 0.
+    /// request when `paging` sets a page or page size of 0.
     pub async fn paged(
         &self,
         paging: Paging,

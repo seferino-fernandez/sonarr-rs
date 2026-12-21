@@ -119,8 +119,6 @@ fn history_record(id: i32, episode_id: i32, event_type: &str) -> serde_json::Val
 
 const UNSUPPORTED: &str = "sonarr: requires Sonarr v5; server version is 4.0.15.2941\n";
 
-// ----- statistics ----------------------------------------------------------
-
 /// Every `statistics get` filter, each given twice where it repeats.
 const EVERY_STATISTICS_FILTER: [&str; 22] = [
     "statistics",
@@ -210,8 +208,6 @@ fn statistics_on_a_v4_server_fails_with_the_unsupported_message() {
     assert_eq!(sent(&memory), ["GET /api"]);
 }
 
-// ----- history season -------------------------------------------------------
-
 #[test]
 fn history_season_sends_every_option_and_renders_the_records() {
     let memory = v5_server();
@@ -267,8 +263,6 @@ fn history_season_on_a_v4_server_fails_with_the_unsupported_message() {
 
     assert_eq!(sent(&memory), ["GET /api"]);
 }
-
-// ----- history episode ------------------------------------------------------
 
 #[test]
 fn history_episode_sends_its_options_and_renders_the_records() {
@@ -335,8 +329,6 @@ fn history_episode_on_a_v4_server_fails_with_the_unsupported_message() {
 
     assert_eq!(sent(&memory), ["GET /api"]);
 }
-
-// ----- series season-update -------------------------------------------------
 
 /// A `SeasonResource` in the vendored v5 schema's shape, plus one key no
 /// schema has, which must reach Sonarr unchanged.
@@ -498,8 +490,6 @@ fn season_update_on_a_v4_server_fails_with_the_unsupported_message() {
 
     assert_eq!(sent(&memory), ["GET /api"]);
 }
-
-// ----- releases decisions ---------------------------------------------------
 
 /// Two v5 `ReleaseResource`s in the vendored v5 schema's shape: an approved
 /// release grabbed before, and a rejected one with two rejections, one of

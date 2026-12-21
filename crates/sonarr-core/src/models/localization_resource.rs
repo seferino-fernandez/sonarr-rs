@@ -12,7 +12,7 @@ pub struct LocalizationResource {
     pub id: Option<i32>,
     /// The translated strings, keyed by their string identifier.
     pub strings: Option<std::collections::BTreeMap<String, String>>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

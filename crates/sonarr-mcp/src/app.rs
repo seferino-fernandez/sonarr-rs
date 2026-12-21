@@ -24,7 +24,8 @@ const DEFAULT_LOG_LEVEL: LevelFilter = LevelFilter::INFO;
 ///
 /// # Errors
 ///
-/// Returns an error when man pages cannot be written or serving stdio fails.
+/// Returns an error when man pages cannot be written, when a global
+/// `tracing` subscriber is already installed, or when serving stdio fails.
 pub async fn run() -> anyhow::Result<ExitCode> {
     // Dynamic completions: `COMPLETE=<shell> sonarr-mcp`. A no-op for normal runs; exits
     // the process when handling a completion request, so it must precede any stdout use.
@@ -69,7 +70,8 @@ pub async fn run() -> anyhow::Result<ExitCode> {
                 tracing_subscriber::EnvFilter::new(filter_directives(level_filter))
             }),
         )
-        .init();
+        .try_init()
+        .map_err(|error| anyhow::anyhow!("cannot install the log subscriber: {error}"))?;
     if let Some(Err(_)) = level {
         tracing::warn!("{}", INVALID_LEVEL_WARNING);
     }

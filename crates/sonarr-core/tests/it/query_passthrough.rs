@@ -154,8 +154,6 @@ fn series(id: i32) -> serde_json::Value {
     serde_json::json!({"id": id, "title": "The Wire", "tvdbId": 79126})
 }
 
-// ----- series -----------------------------------------------------------
-
 #[tokio::test]
 async fn series_list_sends_tvdb_id_and_season_images_when_set() {
     let mut wire = Wire::default();
@@ -286,8 +284,6 @@ async fn series_delete_omits_import_list_exclusion_when_unset() {
         .await
         .unwrap();
 }
-
-// ----- episodes and episode files ---------------------------------------
 
 const EPISODE_KEYS: [&str; 7] = [
     "seriesId",
@@ -436,8 +432,6 @@ async fn episode_file_list_without_a_filter_passes_sonarrs_400_through() {
     );
 }
 
-// ----- calendar ---------------------------------------------------------
-
 #[tokio::test]
 async fn calendar_sends_every_param_when_set() {
     let mut wire = Wire::default();
@@ -512,8 +506,6 @@ async fn calendar_omits_unset_params() {
         .unwrap();
 }
 
-// ----- queue ------------------------------------------------------------
-
 #[tokio::test]
 async fn queue_sends_every_param_when_set() {
     let mut wire = Wire::default();
@@ -577,8 +569,6 @@ async fn queue_omits_unset_params() {
         .await
         .unwrap();
 }
-
-// ----- history ----------------------------------------------------------
 
 #[tokio::test]
 async fn history_sends_every_param_when_set() {
@@ -673,8 +663,6 @@ async fn history_rejects_unrecognized_event_type_before_any_request() {
     assert!(message.contains("futureEvent"), "{message}");
 }
 
-// ----- blocklist --------------------------------------------------------
-
 #[tokio::test]
 async fn blocklist_sends_every_param_when_set() {
     let mut wire = Wire::default();
@@ -717,8 +705,6 @@ async fn blocklist_omits_unset_params() {
         .await
         .unwrap();
 }
-
-// ----- wanted -----------------------------------------------------------
 
 #[tokio::test]
 async fn wanted_missing_sends_every_param_when_set() {
@@ -864,8 +850,6 @@ async fn include_flags_absent_unless_set() {
         .unwrap();
 }
 
-// ----- queue removal ----------------------------------------------------
-
 #[tokio::test]
 async fn queue_remove_sends_change_category_when_set() {
     let mut wire = Wire::default();
@@ -970,8 +954,6 @@ async fn queue_remove_bulk_sends_change_category_only_when_set() {
         .await
         .unwrap();
 }
-
-// ----- naming examples --------------------------------------------------
 
 const NAMING_KEYS: [&str; 13] = [
     "renameEpisodes",

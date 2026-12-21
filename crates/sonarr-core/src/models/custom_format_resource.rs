@@ -17,7 +17,7 @@ pub struct CustomFormatResource {
     pub include_custom_format_when_renaming: Option<bool>,
     /// The conditions a release or file must meet to match this custom format.
     pub specifications: Option<Vec<models::CustomFormatSpecificationSchema>>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

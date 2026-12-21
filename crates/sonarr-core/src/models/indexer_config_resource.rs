@@ -19,7 +19,7 @@ pub struct IndexerConfigResource {
     pub maximum_size: Option<i32>,
     /// How often RSS feeds are synced, in minutes.
     pub rss_sync_interval: Option<i32>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,

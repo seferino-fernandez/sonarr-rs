@@ -1,6 +1,6 @@
 # sonarr-cli
 
-Terminal CLI for the [Sonarr](https://sonarr.tv) API, built on [sonarr-core](../sonarr-core/).
+Terminal CLI for the [Sonarr](https://sonarr.tv) API, built on [sonarr-core](https://docs.rs/sonarr-core).
 
 ## Installation
 
@@ -11,11 +11,11 @@ cargo install sonarr-cli
 ```
 
 From a checkout, `just install-cli` builds and installs it. The workspace
-README covers [exit codes](../../README.md#exit-codes),
-[shell completions](../../README.md#shell-completions),
-[man pages](../../README.md#man-pages),
-[configuration](../../README.md#configuration) and
-[logging](../../README.md#logging).
+README covers [exit codes](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#exit-codes),
+[shell completions](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#shell-completions),
+[man pages](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#man-pages),
+[configuration](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#configuration) and
+[logging](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#logging).
 
 ## Commands
 
@@ -102,8 +102,8 @@ Paged lists take `--page` (from 1) and `--page-size` (default 50, at most 1000).
 
 Building with the off-by-default `v5` cargo feature
 (`cargo install sonarr-cli --features v5`) adds four read-only commands and one
-season update for Sonarr v5 (`/api/v5`, in beta upstream). Each checks the server's version first; on a server
-older than v5 it exits non-zero with `sonarr: requires Sonarr v5; server version is …`
+season update for Sonarr v5 (`/api/v5`). Each checks the server's version first; on a server
+older than v5 it exits non-zero with `sonarr: requires Sonarr v5; server version is <version>`
 and sends nothing.
 
 | Command | Description |
@@ -220,9 +220,9 @@ echo '{"series":[{"id":7,"monitored":true,"seasons":[{"seasonNumber":1,"monitore
 Episodes / files for a series:
 
 ```shell
-sonarr episodes list --series 7
+sonarr episodes list --series-id 7
 sonarr episodes monitor --episode-ids 101,102 false
-sonarr episode-files list --series 7
+sonarr episode-files list --series-id 7
 ```
 
 To edit an episode file, save the JSON object from `get --output json`, edit it
@@ -397,7 +397,7 @@ items submitted:
 | ---------- | ------------------------------------------------------- | --------------------------------- |
 | With ids   | `{"operation": "delete", "seriesIds": [5], "count": 1}` | `Operation`, `Series ID`, `Count` |
 | Count only | `{"operation": "clear", "count": 12}`                   | `Operation`, `Count`              |
-| Release    | `{"operation": "grab", "guid": "…", "indexerId": 4}`    | `Operation`, `GUID`, `Indexer ID` |
+| Release    | `{"operation": "grab", "guid": "...", "indexerId": 4}`    | `Operation`, `GUID`, `Indexer ID` |
 
 The ids key and column follow the command group: `queueItemIds` / `Queue Item ID`,
 `episodeFileIds` / `Episode File ID`, and so on. CSV and table print one row per id,
@@ -414,6 +414,6 @@ array of `{"id", "name", "isValid", "validationFailures"}` for `test-all`, CSV i
 `sonarr` reads `~/.config/sonarr/config.toml`, the `SONARR_*` environment
 variables and the global `--config`, `--base-url` and `--api-key` flags, in the
 precedence described under
-[Configuration](../../README.md#configuration) in the workspace README.
+[Configuration](https://github.com/seferino-fernandez/sonarr-rs/blob/main/README.md#configuration) in the workspace README.
 Prefer `SONARR_API_KEY`, `SONARR_API_KEY_FILE` or the config file to
 `--api-key`, which other users can see in process listings.

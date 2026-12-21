@@ -46,6 +46,18 @@ macro_rules! define_id {
 
         impl $name {
             /// The id as Sonarr writes it.
+            ///
+            /// # Examples
+            ///
+            /// ```
+            #[doc = concat!("use sonarr_core::models::", stringify!($name), ";")]
+            ///
+            #[doc = concat!("let id = ", stringify!($name), "::try_from(7)?;")]
+            /// assert_eq!(id.get(), 7);
+            #[doc = concat!("assert_eq!(\"7\".parse::<", stringify!($name), ">()?, id);")]
+            #[doc = concat!("assert!(", stringify!($name), "::try_from(0).is_err());")]
+            /// # Ok::<(), sonarr_core::Error>(())
+            /// ```
             #[must_use]
             pub const fn get(self) -> i32 {
                 self.0

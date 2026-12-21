@@ -261,7 +261,7 @@ fn render_quality_detail(p: &QualityProfileResource, color: bool) -> String {
             .collect();
         scored.sort_by_key(|b| std::cmp::Reverse(b.1));
         let hidden = formats.len().saturating_sub(scored.len());
-        let heading = format!("Custom formats — {} scored, {hidden} hidden", scored.len());
+        let heading = format!("Custom formats ({} scored, {hidden} hidden)", scored.len());
         let rows: Vec<Vec<String>> = scored
             .iter()
             .map(|(name, score)| vec![name.clone(), format::thousands(i64::from(*score))])

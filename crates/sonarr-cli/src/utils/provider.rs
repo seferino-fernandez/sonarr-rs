@@ -1,6 +1,6 @@
-//! Shared rendering helpers for provider resources (indexers, download clients).
+//! Shared rendering helpers for provider resources of every kind.
 //!
-//! Both provider command modules render the same shapes: a summary row per
+//! Every provider kind renders the same shapes: a summary row per
 //! provider, a `name = value` field listing (with secrets already redacted by
 //! core before this layer sees them), and a case-insensitive schema-template
 //! filter by implementation name.

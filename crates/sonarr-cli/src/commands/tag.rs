@@ -12,7 +12,7 @@ use crate::output::detail::DetailView;
 use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flat, opt};
 
-/// `tag` subcommands.
+/// `tags` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum TagCommand {
     /// List all tags.
@@ -49,7 +49,7 @@ pub(crate) enum TagCommand {
     },
 }
 
-/// Runs a `tag` subcommand.
+/// Runs a `tags` subcommand.
 pub(crate) async fn run(
     command: &TagCommand,
     client: &SonarrClient,
@@ -220,7 +220,7 @@ fn tag_object(tag: &TagResource) -> impl output::Render {
     }
 }
 
-/// Renders the `tag get` detail card (title = label, `id N` badge, no fields).
+/// Renders the `tags get` detail card (title = label, `id N` badge, no fields).
 fn render_tag_detail(t: &TagResource, color: bool) -> String {
     let title = {
         let label = flat(t.label.as_ref());

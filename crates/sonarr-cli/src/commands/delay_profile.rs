@@ -13,7 +13,7 @@ use crate::output::receipt::Receipt;
 use crate::output::{self, Outcome, OutputFormat, flag, format, opt};
 use crate::utils::input::read_json;
 
-/// `delay-profile` subcommands.
+/// `delay-profiles` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum DelayProfileCommand {
     /// List all delay profiles.
@@ -48,7 +48,7 @@ pub(crate) enum DelayProfileCommand {
     },
 }
 
-/// A `delay-profile` subcommand with its JSON input already read and parsed.
+/// A `delay-profiles` subcommand with its JSON input already read and parsed.
 pub(crate) enum Request<'a> {
     /// `delay-profiles create`.
     Create(DelayProfileResource),
@@ -58,7 +58,7 @@ pub(crate) enum Request<'a> {
     Other(&'a DelayProfileCommand),
 }
 
-/// Reads and parses a `delay-profile` subcommand's JSON input. Runs before
+/// Reads and parses a `delay-profiles` subcommand's JSON input. Runs before
 /// configuration is read, so malformed `SOURCE` JSON fails without touching
 /// config or Sonarr.
 pub(crate) fn prepare<'a>(
@@ -79,7 +79,7 @@ pub(crate) fn prepare<'a>(
     })
 }
 
-/// Sends a prepared `delay-profile` request and renders its result.
+/// Sends a prepared `delay-profiles` request and renders its result.
 pub(crate) async fn run(
     request: Request<'_>,
     client: &SonarrClient,
@@ -101,7 +101,7 @@ pub(crate) async fn run(
     }
 }
 
-/// Runs a `delay-profile` subcommand that reads no JSON input.
+/// Runs a `delay-profiles` subcommand that reads no JSON input.
 async fn run_command(
     command: &DelayProfileCommand,
     client: &SonarrClient,

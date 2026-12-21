@@ -47,7 +47,9 @@ impl Blocklist<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) without sending a
+    /// request when `paging` sets a page or page size of 0.
     pub async fn list(
         &self,
         paging: Paging,
@@ -62,7 +64,8 @@ impl Blocklist<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///

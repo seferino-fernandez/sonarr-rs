@@ -62,7 +62,8 @@ impl EpisodeFiles<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     pub async fn get(&self, id: models::EpisodeFileId) -> Result<models::EpisodeFileResource> {
         self.client
             .call(spec!(GET V3 "episodefile" {id}))
@@ -84,7 +85,8 @@ impl EpisodeFiles<'_> {
     /// # Errors
     ///
     /// See [errors](crate#errors). Returns [`Error::InvalidInput`]
-    /// without sending a request when the resource has no required `id`.
+    /// without sending a request when the resource has no required `id`, and
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///
@@ -141,7 +143,8 @@ impl EpisodeFiles<'_> {
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors).
+    /// See [errors](crate#errors). Returns
+    /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     ///
     /// # Cancel safety
     ///
@@ -161,7 +164,7 @@ impl EpisodeFiles<'_> {
     /// Sonarr resolves a single series from the first file of a bulk delete
     /// and builds every file's path under it, so a mixed-series request would
     /// orphan or misdelete files. This first looks the files up with
-    /// `GET /api/v3/episodefile?episodeFileIds=…`, groups the ids by series
+    /// `GET /api/v3/episodefile?episodeFileIds=...`, groups the ids by series
     /// (in order of each series' first appearance, ids in input order within
     /// a group), and sends one delete per group. Ids the lookup didn't return
     /// join the first group, so Sonarr treats them as it would in a single

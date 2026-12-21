@@ -24,7 +24,7 @@ pub struct QueueStatusResource {
     pub unknown_errors: Option<bool>,
     /// Whether any queue item with an unknown status also has a warning.
     pub unknown_warnings: Option<bool>,
-    /// Server fields this model doesn't type, kept so a GET → PUT round-trip
+    /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]
     pub extra: models::UnknownFields,
