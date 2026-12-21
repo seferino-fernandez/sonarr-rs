@@ -1,40 +1,28 @@
 # sonarr-rs
 
-A Rust client for the [Sonarr](https://sonarr.tv) API (v3), packaged as four
-crates: a library, an operation catalogue, a CLI, and an MCP server. `SonarrClient` provides typed
-methods for Sonarr's library, activity, provider, profile, configuration and
-system endpoints through one request seam, grouped into handles such as
-`client.series()` and `client.commands()`, and `SonarrClient::request` builds
-a raw request for any endpoint without one. The CLI and MCP
-server expose a curated set of high-value workflows on top of it.
+[![crates.io](https://img.shields.io/crates/v/sonarr-cli.svg)](https://crates.io/crates/sonarr-cli)
+[![docs.rs](https://img.shields.io/docsrs/sonarr-core)](https://docs.rs/sonarr-core)
+[![CI](https://github.com/seferino-fernandez/sonarr-rs/actions/workflows/pr-check.yml/badge.svg?branch=main)](https://github.com/seferino-fernandez/sonarr-rs/actions/workflows/pr-check.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Crates
+A command-line tool and MCP server for people who run
+[Sonarr](https://sonarr.tv). Manage your TV library from the terminal, with
+table, JSON or CSV output you can pipe into scripts, or let an LLM client such
+as Claude work with it through an MCP server that can be locked to read-only
+and asks for confirmation before destructive tools when the client supports it. Use it where you would otherwise
+click through the web UI or hand-write `curl` against the API. Both ship as
+prebuilt binaries for macOS, Linux and Windows. Underneath is `sonarr-core`, a typed async Rust client you can use on its own.
 
-| Crate            | Description                                          |
-| ---------------- | ---------------------------------------------------- |
-| `sonarr-core`    | Async Sonarr API client library                      |
-| `sonarr-catalog` | Internal operation catalogue shared by `sonarr-cli` and `sonarr-mcp` |
-| `sonarr-cli`     | Terminal CLI (`sonarr`)                              |
-| `sonarr-mcp`     | MCP server (`sonarr-mcp`) for LLM clients            |
+![sonarr looking up, adding and listing series, then piping JSON into jq](assets/demo.gif)
 
-The CLI and the MCP server both depend on the core library, so request, auth,
-config, and error handling live in one place, and on the catalogue, so each
-operation is declared once and exposed by both:
+**Scope.** Speaks Sonarr's v3 API, which Sonarr v3, v4 and v5 servers all
+serve. Endpoints that exist only in `/api/v5` are behind the off-by-default
+`v5` cargo feature, because Sonarr v5 is still in beta. The MCP server
+speaks stdio only. The CLI and MCP server cover a curated set of operations,
+not every endpoint; the library's raw request reaches the rest.
 
-```text
-        sonarr-core
-          ├── models/  (request and response schemas)
-          └── SonarrClient + Config + Error  (one request seam; a raw request for endpoints without a method)
-                   |
-             sonarr-catalog
-             (one Operation per CLI command and MCP tool)
-              /        \
-       sonarr-cli     sonarr-mcp
-       (clap CLI)   (rmcp: stdio)
-```
-
-Sonarr authenticates with a long-lived API key against a configurable base URL
-(default `http://localhost:8989`).
+sonarr-rs is an unofficial project, not affiliated with or endorsed by the
+Sonarr team.
 
 ## Installation
 
@@ -60,12 +48,11 @@ cargo install sonarr-mcp
 ```
 
 The `sonarr-cli` crate installs the `sonarr` binary. To use the library, add
-`sonarr-core = "0.1.0"` to `[dependencies]`. From a checkout, `just install`
+`sonarr-core = "0.1"` to `[dependencies]`. From a checkout, `just install`
 builds and installs both binaries.
 
-Sonarr v5 support is behind the off-by-default `v5` cargo feature, such as
-`cargo install sonarr-cli --features v5`, because `/api/v5` exists only on
-Sonarr v5 servers, which upstream still ships as a beta.
+To build with the Sonarr v5 endpoints, enable the `v5` feature:
+`cargo install sonarr-cli --features v5`.
 
 ## Quick start
 
@@ -78,8 +65,47 @@ sonarr status
 sonarr series list
 ```
 
+To give Claude Code access to the same server, save the API key to a file and
+register `sonarr-mcp` with both variables set, read-only to start with:
+
+```shell
+claude mcp add sonarr \
+  -e SONARR_BASE_URL=http://localhost:8989 \
+  -e SONARR_API_KEY_FILE=/path/to/sonarr-api-key \
+  -e SONARR_MCP_READ_ONLY=true \
+  -- sonarr-mcp
+```
+
+Without an API key the server exits at startup. Drop `SONARR_MCP_READ_ONLY` to
+allow writes. [MCP server](#mcp-server) covers other clients.
+
 From a checkout, build and test with `just build` and `just test`, and run the
 CLI with `cargo run -p sonarr-cli -- status`.
+
+## Crates
+
+| Crate            | Description                                          |
+| ---------------- | ---------------------------------------------------- |
+| `sonarr-core`    | Async Sonarr API client library                      |
+| `sonarr-catalog` | Internal operation catalogue shared by `sonarr-cli` and `sonarr-mcp` |
+| `sonarr-cli`     | Terminal CLI (`sonarr`)                              |
+| `sonarr-mcp`     | MCP server (`sonarr-mcp`) for LLM clients            |
+
+The CLI and the MCP server both depend on the core library, so request, auth,
+config, and error handling live in one place, and on the catalogue, so each
+operation is declared once and exposed by both:
+
+```text
+        sonarr-core
+          ├── models/  (request and response schemas)
+          └── SonarrClient + Config + Error  (one request seam; a raw request for endpoints without a method)
+                   |
+             sonarr-catalog
+             (one Operation per CLI command and MCP tool)
+              /        \
+       sonarr-cli     sonarr-mcp
+       (clap CLI)   (rmcp: stdio)
+```
 
 ## API client
 
@@ -212,8 +238,9 @@ Register it with your client as a stdio server. For Claude Desktop
 }
 ```
 
-For Claude Code: `claude mcp add sonarr -- sonarr-mcp`. Prefer
-`SONARR_API_KEY_FILE` or `config.toml` to an API key in the client's config.
+For Claude Code, pass the same variables with `-e`, as in
+[Quick start](#quick-start). Prefer `SONARR_API_KEY_FILE` or `config.toml` to
+an API key in the client's config.
 
 **Read-only mode**: `sonarr-mcp --read-only`, `SONARR_MCP_READ_ONLY=true` or
 `[mcp] read_only = true` lists and allows only tools annotated read-only.
@@ -283,6 +310,12 @@ warning and is ignored. With neither, `sonarr` reports only errors and
 (`sonarr_core`, `sonarr_cli`). Setting
 `RUST_LOG` overrides all of these, for example
 `RUST_LOG=sonarr_core=trace,reqwest=debug`.
+
+## Contributing and security
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the toolchain and the `just verify`
+gate. Report a vulnerability privately as described in
+[SECURITY.md](SECURITY.md), not in a public issue.
 
 ## License
 
