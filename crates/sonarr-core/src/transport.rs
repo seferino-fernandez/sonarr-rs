@@ -8,6 +8,7 @@
 //! the `test-util` feature an in-memory recorder.
 
 use std::fmt;
+use std::marker::PhantomData;
 use std::net::IpAddr;
 use std::str::FromStr;
 use std::time::{Duration, Instant, SystemTime};
@@ -17,7 +18,7 @@ use reqwest::header::{
     CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue, LOCATION, RETRY_AFTER, USER_AGENT,
 };
 use reqwest::{RequestBuilder, StatusCode};
-use serde::de::DeserializeOwned;
+use serde::de::{DeserializeOwned, DeserializeSeed};
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 use url::Url;
 
@@ -547,8 +548,7 @@ impl Response {
     /// decoded as `T`.
     pub(crate) async fn json<T: DeserializeOwned>(self, route: &'static str) -> Result<T> {
         let bytes = self.bytes().await?;
-        let json: &[u8] = if bytes.is_empty() { b"null" } else { &bytes };
-        serde_json::from_slice(json).map_err(|source| deserialization(route, source))
+        decode(&bytes, route, PhantomData::<T>)
     }
 
     /// Streams the body into `writer` chunk by chunk and returns the number
@@ -567,6 +567,20 @@ impl Response {
         writer.flush().await.map_err(Error::Io)?;
         Ok(written)
     }
+}
+
+/// Decodes the whole of `body` with `seed`, reading an empty body as JSON
+/// `null`.
+fn decode<'de, S: DeserializeSeed<'de>>(
+    body: &'de [u8],
+    route: &'static str,
+    seed: S,
+) -> Result<S::Value> {
+    let json = if body.is_empty() { b"null" } else { body };
+    let mut deserializer = serde_json::Deserializer::from_slice(json);
+    seed.deserialize(&mut deserializer)
+        .and_then(|value| deserializer.end().map(|()| value))
+        .map_err(|source| deserialization(route, source))
 }
 
 /// An [`Error::Deserialization`] naming `route`.
