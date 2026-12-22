@@ -4,7 +4,7 @@ expression: inventory(true).await
 ---
 name | CLI path | title | ro,destr,idem,open | properties | required
 sonarr_list_calendar | calendar list | List calendar | ro,no-destr,idem,no-open | end,include_episode_file,include_episode_images,include_series,start,tags,unmonitored,verbose | -
-sonarr_list_series | series list | List series | ro,no-destr,idem,no-open | include_season_images,page,page_size,tvdb_id,verbose | -
+sonarr_list_series | - | List series | ro,no-destr,idem,no-open | include_season_images,page,page_size,tvdb_id,verbose | -
 sonarr_get_series | series get | Get series | ro,no-destr,idem,no-open | id,include_season_images | id
 sonarr_lookup_series | series lookup | Lookup series | ro,no-destr,idem,open | term,verbose | term
 sonarr_preview_series_rename | series rename-preview | Preview series rename | ro,no-destr,idem,no-open | season_number,series_id,verbose | series_id

@@ -11,6 +11,7 @@ const fn assert_send<F: Future + Send>(_future: &F) {}
 
 const _: fn(&SonarrClient, CommandId) = |client, id| {
     assert_send(&client.series().list(None, None));
+    assert_send(&client.series().list_range(None, None, 0..25));
     assert_send(
         &client
             .request(Method::GET, ["api"])

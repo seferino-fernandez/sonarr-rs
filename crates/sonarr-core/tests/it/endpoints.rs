@@ -192,6 +192,98 @@ async fn series_list_parses_collection() {
 }
 
 #[tokio::test]
+async fn a_series_range_is_that_slice_of_the_list_and_the_total() {
+    let library: Vec<Value> = (1..=5)
+        .map(|id| {
+            let mut series = fixture("v3", "series");
+            series["id"] = id.into();
+            series
+        })
+        .collect();
+    let memory = memory();
+    let client = client_for(&memory);
+    memory.respond(Method::GET, "/api/v3/series", 200, json!(library));
+    let all = client.series().list(None, None).await.unwrap();
+    for (start, end, kept) in [
+        (0, 2, 0..2),
+        (2, 4, 2..4),
+        (4, 6, 4..5),
+        (5, 7, 0..0),
+        (0, usize::MAX, 0..5),
+        (usize::MAX, usize::MAX, 0..0),
+        (2, 2, 0..0),
+        (3, 1, 0..0),
+    ] {
+        memory.respond(Method::GET, "/api/v3/series", 200, json!(library));
+        let range = client
+            .series()
+            .list_range(None, None, start..end)
+            .await
+            .unwrap();
+        assert_eq!(range.records, all[kept], "{start}..{end}");
+        assert_eq!(range.total_records, 5, "{start}..{end}");
+    }
+}
+
+#[tokio::test]
+async fn a_series_range_decodes_only_the_series_inside_it() {
+    let memory = memory();
+    let client = client_for(&memory);
+    let library = json!([{"id": 1}, {"id": 2, "title": ["not text"]}, {"id": 3}]);
+    for outside in [0..1, 2..3] {
+        memory.respond(Method::GET, "/api/v3/series", 200, library.clone());
+        let range = client
+            .series()
+            .list_range(None, None, outside)
+            .await
+            .unwrap();
+        assert_eq!((range.records.len(), range.total_records), (1, 3));
+    }
+    memory.respond(Method::GET, "/api/v3/series", 200, library);
+    let error = client
+        .series()
+        .list_range(None, None, 1..2)
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(
+            error,
+            Error::Deserialization {
+                endpoint: "GET /api/v3/series",
+                ..
+            }
+        ),
+        "{error:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_series_range_refuses_a_body_that_is_not_one_json_list() {
+    let memory = memory();
+    let client = client_for(&memory);
+    for body in [
+        r#"[{"id": 1}, {"id": 2"#,
+        r#"[{"id": 1}, {"id": }, {"id": 3}]"#,
+        r#"[{"id": 1}] trailing"#,
+        r#"{"id": 1}"#,
+        "",
+    ] {
+        for (start, end) in [(0, 1), (1, 2), (2, 3), (9, 10)] {
+            memory.respond_with(Method::GET, "/api/v3/series", Canned::text(200, body));
+            let error = client
+                .series()
+                .list_range(None, None, start..end)
+                .await
+                .unwrap_err();
+            assert!(
+                matches!(error, Error::Deserialization { .. }),
+                "{start}..{end} of {body}: {error:?}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
 async fn rate_limited_maps_to_rate_limited_error() {
     let memory = memory();
     memory.respond_with(Method::GET, "/api/v3/series/{id}", empty(429));

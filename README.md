@@ -92,8 +92,9 @@ CLI with `cargo run -p sonarr-cli -- status`.
 | `sonarr-mcp`     | MCP server (`sonarr-mcp`) for LLM clients            |
 
 The CLI and the MCP server both depend on the core library, so request, auth,
-config, and error handling live in one place, and on the catalogue, so each
-operation is declared once and exposed by both:
+config, and error handling live in one place, and on the catalogue, where an
+operation is declared once and exposed by both, unless one of them needs its
+own form:
 
 ```text
         sonarr-core

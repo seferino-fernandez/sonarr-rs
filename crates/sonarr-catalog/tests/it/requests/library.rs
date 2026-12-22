@@ -49,6 +49,18 @@ pub(crate) fn rows() -> Vec<Row> {
                 .query(&[("tvdbId", "81189"), ("includeSeasonImages", "true")])
                 .list()],
         ),
+        row::<series::ListPage>(
+            series::ListPageParams {
+                list: series::ListParams {
+                    tvdb_id: Some(81189),
+                    include_season_images: Some(true),
+                },
+                range: 0..25,
+            },
+            [get("/api/v3/series")
+                .query(&[("tvdbId", "81189"), ("includeSeasonImages", "true")])
+                .list()],
+        ),
         row::<series::Get>(
             series::GetParams {
                 id: id(7),

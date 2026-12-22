@@ -62,7 +62,7 @@ pub use reference_lists::{IndexerFlags, LanguageProfiles, Languages};
 pub use releases::Releases;
 pub use request::Request;
 pub use resources::{Resource, Resources, UpdatableResource};
-pub use series::Series;
+pub use series::{Series, SeriesRange};
 pub use sonarr_client::SonarrClient;
 #[cfg(feature = "v5")]
 pub use statistics::{Statistics, StatisticsQuery};

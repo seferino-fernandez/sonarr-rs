@@ -1,3 +1,7 @@
 test_tool = "nextest"
 profile = "mutants"
 additional_cargo_args = ["--all-features"]
+# CI denies warnings, so a mutant that leaves a variable unused would not build.
+cap_lints = true
+# sonarr-core replaces serde's messages, so no test can see this text.
+exclude_re = ["Visitor<'de> for .*::expecting"]

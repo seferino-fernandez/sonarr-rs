@@ -1,5 +1,8 @@
 //! The series library.
 
+use std::ops::Range;
+
+use sonarr_core::client::SeriesRange;
 #[cfg(feature = "v5")]
 use sonarr_core::models::SeasonResource;
 use sonarr_core::models::{
@@ -28,11 +31,7 @@ impl Operation for List {
     type Output = Vec<SeriesResource>;
     const SPEC: Spec = spec! {
         cli: ("series", "list", "List every series in the library"),
-        mcp: (
-            "sonarr_list_series",
-            "List series",
-            "List series in the library (paged; compact summary unless verbose)"
-        ),
+        mcp: none,
         policy: READ,
         view: SERIES,
     };
@@ -41,6 +40,47 @@ impl Operation for List {
         client
             .series()
             .list(params.tvdb_id, params.include_season_images)
+            .await
+    }
+}
+
+/// Which part of the series list to read.
+#[derive(Clone, Debug, Default)]
+pub struct ListPageParams {
+    /// Which series to list.
+    pub list: ListParams,
+    /// The positions in the list to keep, counted from zero.
+    pub range: Range<usize>,
+}
+
+/// Lists part of the library, with the total.
+///
+/// Sonarr does not page its series, so this reads the whole list and decodes
+/// only the part asked for.
+pub struct ListPage;
+
+impl Operation for ListPage {
+    type Params = ListPageParams;
+    type Output = SeriesRange;
+    const SPEC: Spec = spec! {
+        cli: none,
+        mcp: (
+            "sonarr_list_series",
+            "List series",
+            "List series in the library (paged; compact summary unless verbose)"
+        ),
+        policy: READ,
+        view: SERIES_PAGE,
+    };
+
+    async fn call(
+        client: &SonarrClient,
+        params: ListPageParams,
+    ) -> sonarr_core::Result<SeriesRange> {
+        let ListPageParams { list, range } = params;
+        client
+            .series()
+            .list_range(list.tvdb_id, list.include_season_images, range)
             .await
     }
 }

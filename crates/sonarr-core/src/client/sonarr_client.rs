@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use serde::de::DeserializeOwned;
+use serde::de::{DeserializeOwned, DeserializeSeed};
 use tokio::sync::OnceCell;
 
 use super::SonarrClientBuilder;
@@ -152,6 +152,19 @@ impl SonarrClient {
     pub(crate) async fn call<T: DeserializeOwned>(&self, spec: RequestSpec) -> Result<T> {
         let route = spec.route;
         self.send(spec).await?.json(route).await
+    }
+
+    /// [`call`](Self::call), decoding the response body with `seed`.
+    ///
+    /// # Errors
+    ///
+    /// See [errors](crate#errors).
+    pub(crate) async fn call_seed<S, T>(&self, spec: RequestSpec, seed: S) -> Result<T>
+    where
+        S: for<'de> DeserializeSeed<'de, Value = T>,
+    {
+        let route = spec.route;
+        self.send(spec).await?.json_seed(route, seed).await
     }
 
     /// The server's application version and API versions, detected once per

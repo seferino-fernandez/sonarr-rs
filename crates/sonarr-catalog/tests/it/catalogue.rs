@@ -18,7 +18,7 @@ const PRESETS: [Policy; 11] = [
 
 #[test]
 fn the_catalogue_lists_every_operation() {
-    let expected = if cfg!(feature = "v5") { 206 } else { 201 };
+    let expected = if cfg!(feature = "v5") { 207 } else { 202 };
     assert_eq!(entries().len(), expected);
 }
 
@@ -212,7 +212,7 @@ fn tool_names_are_unique() {
 /// Operations one adapter leaves out, matched by CLI path prefix or tool
 /// name, with the reason.
 #[cfg(all(feature = "cli", feature = "mcp"))]
-fn single_face_operations() -> [(&'static str, &'static str); 10] {
+fn single_face_operations() -> [(&'static str, &'static str); 12] {
     const KIND: &str = "the MCP server serves every provider kind through one tool keyed by `kind`";
     const SECTION: &str =
         "the MCP server serves every settings section through one tool keyed by `section`";
@@ -227,6 +227,14 @@ fn single_face_operations() -> [(&'static str, &'static str); 10] {
         (
             "language-profiles get",
             "the MCP server only lists the v3-only language profiles",
+        ),
+        (
+            "series list",
+            "the CLI shows the whole library; the MCP server reads it a page at a time",
+        ),
+        (
+            "sonarr_list_series",
+            "the MCP server's paged form of `series list`, which decodes only the page asked for",
         ),
         (
             "queue get",
@@ -263,7 +271,10 @@ fn every_operation_has_both_faces_unless_listed_with_a_reason() {
             (None, None) => panic!("an operation has no face"),
         }
     }
-    assert_eq!(cli_only, 58, "provider, settings and two v3 commands");
+    assert_eq!(
+        cli_only, 59,
+        "provider, settings, series list and two v3 commands"
+    );
     mcp_only.sort_unstable();
     assert_eq!(
         mcp_only,
@@ -276,6 +287,7 @@ fn every_operation_has_both_faces_unless_listed_with_a_reason() {
             "sonarr_get_provider_schema",
             "sonarr_get_settings",
             "sonarr_list_providers",
+            "sonarr_list_series",
             "sonarr_test_all_providers",
             "sonarr_test_provider",
             "sonarr_update_provider",
