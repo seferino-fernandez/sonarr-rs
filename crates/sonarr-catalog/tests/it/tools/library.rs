@@ -49,14 +49,14 @@ async fn series_list_pages_locally_and_projects_unless_verbose() {
         {"id": 2, "title": "B", "overview": "y"},
         {"id": 3, "title": "C", "overview": "z"}
     ]);
-    check::<series::List>(
+    check::<series::ListPage>(
         json!({"page": 2, "page_size": 2, "tvdb_id": 81189, "include_season_images": true}),
         &[(Method::GET, "/api/v3/series", library.clone())],
         &["GET /api/v3/series?tvdbId=81189&includeSeasonImages=true"],
         json!({"items": [{"id": 3, "title": "C"}], "count": 1, "page": 2, "page_size": 2, "total_records": 3}),
     )
     .await;
-    check::<series::List>(
+    check::<series::ListPage>(
         json!({"verbose": true}),
         &[(Method::GET, "/api/v3/series", library)],
         &["GET /api/v3/series"],

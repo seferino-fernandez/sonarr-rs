@@ -4,7 +4,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
-use sonarr_core::client::{CalendarQuery, EpisodeFileQuery, EpisodeQuery};
+use sonarr_core::client::{CalendarQuery, EpisodeFileQuery, EpisodeQuery, SeriesRange};
 use sonarr_core::models::{
     self, AddImportListExclusion, ApplyTags, DeleteFiles, EpisodeFileId, EpisodeFileResource,
     EpisodeId, EpisodeResource, LanguageProfileId, MonitorTypes, NewItemMonitorTypes,
@@ -13,7 +13,7 @@ use sonarr_core::models::{
 use sonarr_core::requests::{SeasonPass, SeriesBulkDelete, SeriesBulkEdit, SeriesEdits, TagEdit};
 
 use crate::mcp::input;
-use crate::mcp::paging::page_of;
+use crate::mcp::paging::positions;
 use crate::mcp::params::{decode_object, decode_objects, default_true, ids};
 #[cfg(feature = "v5")]
 use crate::mcp::summaries::SeasonSummary;
@@ -139,25 +139,27 @@ pub struct SeriesListArgs {
     pub include_season_images: Option<bool>,
 }
 
-impl McpOperation for series::List {
+impl McpOperation for series::ListPage {
     type Args = SeriesListArgs;
     type Shape = (Page, PageSize, bool);
     type Result = Items<Projection<SeriesSummary, SeriesResource>>;
 
-    fn params(args: SeriesListArgs) -> Result<(series::ListParams, Self::Shape), Invalid> {
-        let params = series::ListParams {
-            tvdb_id: args.tvdb_id.map(TvdbId::get),
-            include_season_images: args.include_season_images,
+    fn params(args: SeriesListArgs) -> Result<(series::ListPageParams, Self::Shape), Invalid> {
+        let params = series::ListPageParams {
+            list: series::ListParams {
+                tvdb_id: args.tvdb_id.map(TvdbId::get),
+                include_season_images: args.include_season_images,
+            },
+            range: positions(args.page, args.page_size),
         };
         Ok((params, (args.page, args.page_size, args.verbose)))
     }
 
-    fn result(output: Vec<SeriesResource>, (page, size, verbose): Self::Shape) -> Self::Result {
-        let (records, total) = page_of(output, page, size);
-        let total = i32::try_from(total).ok();
+    fn result(output: SeriesRange, (page, size, verbose): Self::Shape) -> Self::Result {
+        let total = i32::try_from(output.total_records).ok();
         let page_number = i32::try_from(page.get()).ok();
         let page_size = i32::try_from(size.get()).ok();
-        Items::project(records, verbose).paged(page_number, page_size, total)
+        Items::project(output.records, verbose).paged(page_number, page_size, total)
     }
 }
 

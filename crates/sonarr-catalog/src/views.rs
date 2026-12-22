@@ -49,6 +49,12 @@ pub const SERIES: View = View::Columns {
     columns: SERIES_COLUMNS,
 };
 
+/// Part of the series library.
+pub const SERIES_PAGE: View = View::Nested {
+    key: "records",
+    columns: SERIES_COLUMNS,
+};
+
 /// One season of a series.
 pub const SEASON: View = View::Fields {
     fields: &[col("seasonNumber", "Season"), col("monitored", "Monitored")],

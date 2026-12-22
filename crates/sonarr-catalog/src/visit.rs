@@ -72,7 +72,8 @@ pub fn visit(visitor: &mut impl Visitor) {
 fn library(visitor: &mut impl Visitor) {
     tool::<calendar::List>(visitor);
 
-    tool::<series::List>(visitor);
+    visitor.operation::<series::List>();
+    tool::<series::ListPage>(visitor);
     tool::<series::Get>(visitor);
     tool::<series::Lookup>(visitor);
     tool::<series::Add>(visitor);

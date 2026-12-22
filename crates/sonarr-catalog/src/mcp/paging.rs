@@ -4,6 +4,7 @@
 //! the other argument errors, before any request.
 
 use std::borrow::Cow;
+use std::ops::Range;
 
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer};
@@ -125,15 +126,14 @@ pub(super) fn paging(
     }
 }
 
-/// One page of `items` and the paging it was cut with, for a list Sonarr
-/// does not page itself.
-pub(super) fn page_of<T>(items: Vec<T>, page: Page, page_size: PageSize) -> (Vec<T>, usize) {
-    let total = items.len();
+/// The zero-based positions of a page's records, for a list Sonarr does not
+/// page itself.
+pub(super) fn positions(page: Page, page_size: PageSize) -> Range<usize> {
     let size = usize::try_from(page_size.get()).unwrap_or(usize::MAX);
-    let skip = usize::try_from(page.get().saturating_sub(1))
+    let start = usize::try_from(page.get().saturating_sub(1))
         .unwrap_or(usize::MAX)
         .saturating_mul(size);
-    (items.into_iter().skip(skip).take(size).collect(), total)
+    start..start.saturating_add(size)
 }
 
 #[cfg(test)]
@@ -141,7 +141,7 @@ mod tests {
     use schemars::JsonSchema;
     use serde_json::json;
 
-    use super::{Page, PageSize, page_of};
+    use super::{Page, PageSize, positions};
 
     #[test]
     fn paging_schemas_are_inlined_bounded_integers() {
@@ -183,14 +183,12 @@ mod tests {
     }
 
     #[test]
-    fn a_local_page_cuts_the_requested_slice() {
+    fn a_local_page_covers_its_positions_in_the_list() {
         let size = |n| serde_json::from_value::<PageSize>(json!(n)).unwrap();
         let page = |n| serde_json::from_value::<Page>(json!(n)).unwrap();
-        assert_eq!(
-            page_of(vec![1, 2, 3, 4, 5], page(2), size(2)),
-            (vec![3, 4], 5)
-        );
-        assert_eq!(page_of(vec![1, 2, 3], page(1), size(2)), (vec![1, 2], 3));
-        assert_eq!(page_of(vec![1, 2, 3], page(3), size(2)), (Vec::new(), 3));
+        assert_eq!(positions(page(1), size(2)), 0..2);
+        assert_eq!(positions(page(2), size(2)), 2..4);
+        assert_eq!(positions(page(3), size(100)), 200..300);
+        assert_eq!(positions(Page::default(), PageSize::default()), 0..25);
     }
 }
