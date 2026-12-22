@@ -23,6 +23,10 @@ use crate::output::{self, Out, Outcome, OutputFormat};
 use crate::streams::{Input, Output, Stdio};
 use crate::utils::{client, confirm};
 
+/// How much output is gathered before it is written to stdout. JSON of a large
+/// library is several megabytes, so the default 8 KiB costs many small writes.
+const STDOUT_BUFFER_BYTES: usize = 65_536;
+
 /// The `sonarr` command tree, for shell completion and documentation tools.
 ///
 /// # Examples
@@ -172,7 +176,7 @@ where
     };
     let is_terminal = out.is_terminal();
     let zone = Zone::from_env(backend.env);
-    let mut buffered = BufWriter::new(out);
+    let mut buffered = BufWriter::with_capacity(STDOUT_BUFFER_BYTES, out);
     let result = {
         let mut stdout = Out::for_stream(&mut buffered, is_terminal, backend.env);
         in_zone(zone, || execute(&cli, backend, &mut stdout, err, stdin))
