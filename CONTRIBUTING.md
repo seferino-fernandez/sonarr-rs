@@ -35,10 +35,12 @@ output is covered by `insta` snapshots: review changed snapshots with
 
 Each operation is declared once in `sonarr-catalog`, as a type implementing
 `Operation` that calls a typed method in `sonarr-core`; the CLI builds its
-command and the MCP server its tool from that one declaration. Add the model
-and method in `sonarr-core`, then the operation in `sonarr-catalog`, then
-tests for both front ends. The crate READMEs under `crates/` describe each
-layer.
+command and the MCP server its tool from that one declaration. When one of them
+needs its own form, as the paged `sonarr_list_series` does, declare an
+operation for each and give the reason in `single_face_operations` in
+`crates/sonarr-catalog/tests/it/catalogue.rs`. Add the model and method in
+`sonarr-core`, then the operation in `sonarr-catalog`, then tests for both
+front ends. The crate READMEs under `crates/` describe each layer.
 
 ## Commits and releases
 
