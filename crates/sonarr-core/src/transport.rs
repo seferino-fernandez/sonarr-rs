@@ -551,6 +551,19 @@ impl Response {
         decode(&bytes, route, PhantomData::<T>)
     }
 
+    /// [`json`](Self::json), decoding the body with `seed`.
+    ///
+    /// # Errors
+    ///
+    /// As [`json`](Self::json).
+    pub(crate) async fn json_seed<S, T>(self, route: &'static str, seed: S) -> Result<T>
+    where
+        S: for<'de> DeserializeSeed<'de, Value = T>,
+    {
+        let bytes = self.bytes().await?;
+        decode(&bytes, route, seed)
+    }
+
     /// Streams the body into `writer` chunk by chunk and returns the number
     /// of bytes written.
     ///

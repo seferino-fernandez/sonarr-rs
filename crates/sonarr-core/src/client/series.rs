@@ -1,9 +1,14 @@
 //! Series in the library.
 
+use std::fmt;
+use std::ops::Range;
+
+use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, SeqAccess, Visitor};
+
 use super::{Query, SonarrClient, resource_not_found};
 #[cfg(feature = "v5")]
 use crate::Error;
-use crate::request_spec::spec;
+use crate::request_spec::{RequestSpec, spec};
 use crate::requests::{SeasonPass, SeriesAdd, SeriesBulkDelete, SeriesBulkEdit};
 use crate::{Result, models};
 
@@ -13,12 +18,79 @@ pub struct Series<'a> {
     client: &'a SonarrClient,
 }
 
+/// Part of the library, from [`Series::list_range`].
+///
+/// Serializes with camelCase keys.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct SeriesRange {
+    /// The series at the requested positions.
+    pub records: Vec<models::SeriesResource>,
+    /// How many series Sonarr returned, inside the range or not.
+    pub total_records: usize,
+}
+
+/// Decodes the series at these positions of a JSON array and counts the rest
+/// without decoding them.
+struct RangeSeed(Range<usize>);
+
+impl<'de> DeserializeSeed<'de> for RangeSeed {
+    type Value = SeriesRange;
+
+    fn deserialize<D: Deserializer<'de>>(
+        self,
+        deserializer: D,
+    ) -> std::result::Result<SeriesRange, D::Error> {
+        deserializer.deserialize_seq(self)
+    }
+}
+
+impl<'de> Visitor<'de> for RangeSeed {
+    type Value = SeriesRange;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a list of series")
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(
+        self,
+        mut seq: A,
+    ) -> std::result::Result<SeriesRange, A::Error> {
+        let mut records = Vec::new();
+        let mut total_records = 0_usize;
+        loop {
+            if self.0.contains(&total_records) {
+                let Some(record) = seq.next_element()? else {
+                    break;
+                };
+                records.push(record);
+            } else if seq.next_element::<IgnoredAny>()?.is_none() {
+                break;
+            }
+            total_records = total_records.saturating_add(1);
+        }
+        Ok(SeriesRange {
+            records,
+            total_records,
+        })
+    }
+}
+
 impl SonarrClient {
     /// Series in the library: list, look up, add, edit and delete them.
     #[must_use]
     pub const fn series(&self) -> Series<'_> {
         Series { client: self }
     }
+}
+
+/// `GET /api/v3/series`, with the parameters that are set.
+fn list_spec(tvdb_id: Option<i32>, include_season_images: Option<bool>) -> RequestSpec {
+    let query = Query::default()
+        .opt("tvdbId", tvdb_id)
+        .opt("includeSeasonImages", include_season_images);
+    spec!(GET V3 "series").query(&query.pairs())
 }
 
 impl Series<'_> {
@@ -33,11 +105,41 @@ impl Series<'_> {
         tvdb_id: Option<i32>,
         include_season_images: Option<bool>,
     ) -> Result<Vec<models::SeriesResource>> {
-        let query = Query::default()
-            .opt("tvdbId", tvdb_id)
-            .opt("includeSeasonImages", include_season_images);
         self.client
-            .call(spec!(GET V3 "series").query(&query.pairs()))
+            .call(list_spec(tvdb_id, include_season_images))
+            .await
+    }
+
+    /// [`list`](Self::list), keeping only the series at the positions in
+    /// `range`, counted from zero, and the total.
+    ///
+    /// Sonarr does not page this endpoint, so the whole library is still
+    /// downloaded. The series outside `range` are counted but not decoded,
+    /// which saves time and memory on a large library. A range past the end
+    /// of the library, or an empty one, returns no series and the total.
+    ///
+    /// ```no_run
+    /// # async fn run(client: sonarr_core::SonarrClient) -> sonarr_core::Result<()> {
+    /// let second_page = client.series().list_range(None, None, 25..50).await?;
+    /// println!("{} of {}", second_page.records.len(), second_page.total_records);
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// See [errors](crate#errors). Broken JSON syntax anywhere in the response
+    /// is an error. The rest of a series outside `range` is not checked, so
+    /// one that does not match [`SeriesResource`](models::SeriesResource), or
+    /// whose text is not valid UTF-8, is counted like any other.
+    pub async fn list_range(
+        &self,
+        tvdb_id: Option<i32>,
+        include_season_images: Option<bool>,
+        range: Range<usize>,
+    ) -> Result<SeriesRange> {
+        self.client
+            .call_seed(list_spec(tvdb_id, include_season_images), RangeSeed(range))
             .await
     }
 
