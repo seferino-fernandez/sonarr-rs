@@ -142,9 +142,9 @@ with secrets redacted. The redaction mask `********` decides the flow:
   a case variant of these keys is refused before any request.
 
 `--force-save` saves even when Sonarr reports validation warnings or the provider's
-connection test fails. Save-time validation failures (HTTP 400) are returned as
-Sonarr sends them, including any `attemptedValue`; they are not re-masked beyond
-the server's existing error masking.
+connection test fails. When Sonarr rejects a save (HTTP 400), the error shows the
+message of each validation failure, with credentials masked, and no other part of
+the answer, such as an `attemptedValue`.
 
 ```shell
 sonarr --output json indexers schema --implementation Newznab > newznab.json

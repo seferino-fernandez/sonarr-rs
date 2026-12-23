@@ -8,12 +8,16 @@ use std::fmt;
 use std::path::PathBuf;
 use std::time::Duration;
 
+use serde_json::Value;
 use serde_json::error::Category;
 use thiserror::Error;
 
 /// Retry-after used for a 429 whose `Retry-After` header is missing or is
 /// neither delta-seconds nor an HTTP date.
 pub(crate) const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
+
+/// The most bytes [`Error::validation_message`] returns.
+const VALIDATION_MESSAGE_LIMIT: usize = 1024;
 
 /// Specializes [`std::result::Result`] with the crate's [`Error`](enum@Error) type.
 pub type Result<T> = std::result::Result<T, Error>;
@@ -327,6 +331,50 @@ impl Error {
     }
 }
 
+impl Error {
+    /// The reason Sonarr gave for rejecting the request with 400, 409 or 422,
+    /// safe to show to an end user next to [`public_message`](Self::public_message).
+    ///
+    /// It is the body's `message`, `detail` or `error`, or the
+    /// `errorMessage` of each entry of its `errors` list or of the body
+    /// itself, with credentials masked and cut to 1024 bytes. `None` when the
+    /// body holds none of them, and for every other error.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use sonarr_core::testing::api_error;
+    ///
+    /// let error = api_error(400, r#"[{"errorMessage": "Path is invalid"}]"#);
+    /// assert_eq!(error.validation_message().as_deref(), Some("Path is invalid"));
+    /// assert_eq!(api_error(500, "internals").validation_message(), None);
+    /// ```
+    #[must_use]
+    pub fn validation_message(&self) -> Option<String> {
+        let Self::Api(api) = self else {
+            return None;
+        };
+        if !matches!(api.status, 400 | 409 | 422) {
+            return None;
+        }
+        let body: Value = serde_json::from_str(&api.message).ok()?;
+        let message = ["message", "detail", "error"]
+            .into_iter()
+            .find_map(|key| body.get(key).and_then(Value::as_str).map(str::to_owned))
+            .or_else(|| {
+                let errors = body.get("errors").unwrap_or(&body).as_array()?;
+                let messages: Vec<&str> = errors
+                    .iter()
+                    .filter_map(|entry| entry.get("errorMessage").and_then(Value::as_str))
+                    .collect();
+                (!messages.is_empty()).then(|| messages.join("; "))
+            })?;
+        let message = crate::redact::redact_text(&message);
+        let end = message.floor_char_boundary(VALIDATION_MESSAGE_LIMIT);
+        message.get(..end).map(str::to_owned)
+    }
+}
+
 impl From<ConfigError> for Error {
     fn from(error: ConfigError) -> Self {
         Self::Config(error)
@@ -487,25 +535,25 @@ impl fmt::Display for ApiError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let status = self.status;
         let body = self.message.as_str();
-        if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body) {
+        if let Ok(parsed) = serde_json::from_str::<Value>(body) {
             if let Some(message) = parsed
                 .get("message")
                 .or_else(|| parsed.get("detail"))
-                .and_then(serde_json::Value::as_str)
+                .and_then(Value::as_str)
             {
                 return write!(f, "API error ({status}): {message}");
             }
             if let Some(message) = parsed
                 .get("error")
                 .and_then(|error| error.get("message"))
-                .and_then(serde_json::Value::as_str)
+                .and_then(Value::as_str)
             {
                 return write!(f, "API error ({status}): {message}");
             }
             // Sonarr's not-found problem+json carries `title` and no `detail`.
             // A 400 validation body keeps its useful `errors` in the raw body.
             if status == 404
-                && let Some(title) = parsed.get("title").and_then(serde_json::Value::as_str)
+                && let Some(title) = parsed.get("title").and_then(Value::as_str)
             {
                 return write!(f, "API error (404): {title}");
             }

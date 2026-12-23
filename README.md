@@ -156,8 +156,9 @@ sonarr indexers update indexer.json   # "********" keeps the stored apiKey
 | `4`  | Sonarr queued the work as a command that runs in the background (for example `commands series-search` or `manual-import commit`). The receipt says `"queued": true` and lists the command under `commandIds`; follow it with `sonarr commands get <id>`. |
 
 A failure is reported on stderr as `sonarr: <message>`, followed by one
-`  caused by: <cause>` line per underlying cause. Messages never include a
-URL or a response body. When Sonarr may have applied a change even though
+`  caused by: <cause>` line per underlying cause. When Sonarr rejects a request
+(400, 409 or 422), the message ends with the reason it gave, with credentials
+masked; no other part of a response body is shown. When Sonarr may have applied a change even though
 the request failed, a `  hint:` line says to check before retrying.
 
 A write that queues a command or returns no resource, such as a delete, prints a

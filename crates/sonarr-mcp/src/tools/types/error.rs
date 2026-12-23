@@ -7,11 +7,7 @@
 
 use rmcp::handler::server::tool::IntoCallToolResult;
 use rmcp::model::{CallToolResponse, CallToolResult, ContentBlock};
-use serde_json::Value;
 use sonarr_core::Error;
-
-/// The most bytes of an upstream validation message a tool error carries.
-const UPSTREAM_MESSAGE_LIMIT: usize = 1024;
 
 /// The MCP boundary's error mapping.
 #[derive(Debug)]
@@ -58,7 +54,7 @@ impl IntoCallToolResult for ToolError {
 /// Formats a core [`Error`] as a tool-call error string.
 fn format_tool_error(error: &Error, read_only: bool) -> String {
     let mut message = error.public_message().into_owned();
-    if let Some(upstream) = validation_message(error) {
+    if let Some(upstream) = error.validation_message() {
         message.push_str(": ");
         message.push_str(&upstream);
     }
@@ -84,46 +80,9 @@ fn hint(error: &Error, read_only: bool) -> Option<String> {
     }
 }
 
-/// The validation message Sonarr gave for a request it rejected with 400, 409
-/// or 422, capped and
-/// redacted: the body's `message`, `detail` or `error`, or the
-/// `errorMessage` of each entry of its `errors` list or of the body itself.
-fn validation_message(error: &Error) -> Option<String> {
-    let Error::Api(api) = error else {
-        return None;
-    };
-    if !matches!(api.status(), 400 | 409 | 422) {
-        return None;
-    }
-    let body: Value = serde_json::from_str(api.message()).ok()?;
-    let message = ["message", "detail", "error"]
-        .into_iter()
-        .find_map(|key| body.get(key).and_then(Value::as_str).map(str::to_owned))
-        .or_else(|| {
-            let errors = body.get("errors").unwrap_or(&body).as_array()?;
-            let messages: Vec<&str> = errors
-                .iter()
-                .filter_map(|entry| entry.get("errorMessage").and_then(Value::as_str))
-                .collect();
-            (!messages.is_empty()).then(|| messages.join("; "))
-        })?;
-    let message = sonarr_core::redact::redact_text(&message);
-    Some(truncate(&message, UPSTREAM_MESSAGE_LIMIT).to_owned())
-}
-
-/// The longest prefix of `text` that fits `limit` bytes and ends on a
-/// character boundary.
-fn truncate(text: &str, limit: usize) -> &str {
-    let mut end = text.len().min(limit);
-    while !text.is_char_boundary(end) {
-        end = end.saturating_sub(1);
-    }
-    text.get(..end).unwrap_or_default()
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{ToolError, truncate};
+    use super::ToolError;
     use serde_json::json;
     use sonarr_core::Error;
     use sonarr_core::error::TimeoutKind;
@@ -225,7 +184,6 @@ mod tests {
             .strip_prefix("Sonarr API request failed with status 400: ")
             .unwrap();
         assert_eq!(upstream, "é".repeat(512));
-        assert_eq!(truncate("éé", 3), "é");
     }
 
     #[test]

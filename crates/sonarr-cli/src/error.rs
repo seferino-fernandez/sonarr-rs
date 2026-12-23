@@ -78,9 +78,15 @@ impl CliError {
         writeln!(err, "sonarr: {previous}")?;
         let mut next = std::error::Error::source(self);
         while let Some(cause) = next {
-            let text = match cause.downcast_ref::<sonarr_core::Error>() {
+            // The cause of a partial bulk delete is boxed.
+            let core = cause.downcast_ref::<sonarr_core::Error>().or_else(|| {
+                cause
+                    .downcast_ref::<Box<sonarr_core::Error>>()
+                    .map(AsRef::as_ref)
+            });
+            let text = match core {
                 // A core error's own text can quote a response body.
-                Some(core) => core.public_message().into_owned(),
+                Some(core) => core_text(core),
                 None => cause.to_string(),
             };
             // A message that already embeds its cause's text is not repeated.
@@ -100,11 +106,22 @@ impl CliError {
     }
 }
 
+/// The public message of `error`, then why Sonarr rejected the request when it
+/// said so.
+fn core_text(error: &sonarr_core::Error) -> String {
+    let mut text = error.public_message().into_owned();
+    if let Some(reason) = error.validation_message() {
+        text.push_str(": ");
+        text.push_str(&reason);
+    }
+    text
+}
+
 impl fmt::Display for CliError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Usage(message) | Self::CheckFailed { summary: message } => f.write_str(message),
-            Self::Core(error) => f.write_str(&error.public_message()),
+            Self::Core(error) => f.write_str(&core_text(error)),
             Self::Input {
                 source_name,
                 reason,
@@ -240,6 +257,26 @@ mod tests {
         assert_eq!(
             reported(&error),
             "sonarr: I/O error: other error\n  caused by: wrapped write failed\n  caused by: disk says no\n"
+        );
+    }
+
+    #[test]
+    fn a_rejection_shows_sonarrs_reason_and_nothing_else_of_the_body() {
+        let body = r#"[{"propertyName": "Path", "errorMessage": "Path is invalid at http://x/?apikey=hunter2", "attemptedValue": "SENTINEL"}]"#;
+        let rejected = || sonarr_core::testing::api_error(400, body);
+        let reason = "Sonarr API request failed with status 400: Path is invalid at http://x/?apikey=********";
+        assert_eq!(
+            reported(&CliError::Core(rejected())),
+            format!("sonarr: {reason}\n")
+        );
+        let partial = CliError::Core(sonarr_core::Error::PartialBulkDelete {
+            deleted_ids: vec![1],
+            source: Box::new(rejected()),
+        });
+        let partial = reported(&partial);
+        assert!(
+            partial.contains(&format!("  caused by: {reason}\n")),
+            "{partial}"
         );
     }
 
