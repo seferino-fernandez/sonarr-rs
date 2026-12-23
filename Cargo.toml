@@ -8,7 +8,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.100"
 homepage = "https://github.com/seferino-fernandez/sonarr-rs#readme"
@@ -40,8 +40,8 @@ serde_json = "1.0.157"
 serde_path_to_error = "0.1.20"
 serde_with = { version = "3.25.0", default-features = false, features = ["macros", "std"] }
 sha2 = "0.11.3"
-sonarr-catalog = { path = "crates/sonarr-catalog", version = "0.1.1" }
-sonarr-core = { path = "crates/sonarr-core", version = "0.1.1" }
+sonarr-catalog = { path = "crates/sonarr-catalog", version = "0.1.2" }
+sonarr-core = { path = "crates/sonarr-core", version = "0.1.2" }
 tempfile = "3.27.0"
 thiserror = "2.0.21"
 tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
