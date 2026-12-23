@@ -117,7 +117,7 @@ fn prepare<O: McpOperation>(tools: &AppTools, arguments: Value) -> Result<Prepar
                     .into_result()
                     .unwrap_or_else(ToolError::into_result)
             }
-            Err(error) => ToolError::from(error).into_result(),
+            Err(error) => ToolError::of_call(&error, O::SPEC.policy.read_only).into_result(),
         }
     });
     Ok(Prepared { run, needs_confirm })

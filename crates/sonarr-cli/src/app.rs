@@ -195,8 +195,10 @@ where
         // The reader went away (`... | head`): stop quietly, as a pipeline expects.
         Err(error) if error.is_broken_pipe() => ExitCode::SUCCESS,
         Err(error) => {
+            let read_only =
+                crate::tree::operation(&cli.path).is_some_and(|found| found.policy.read_only);
             // Nothing is left to report a failure to write stderr to.
-            if let Err(_unreported) = error.report(err) {}
+            if let Err(_unreported) = error.report(read_only, err) {}
             ExitCode::from(error.exit_code())
         }
     }

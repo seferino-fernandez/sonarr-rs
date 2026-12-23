@@ -71,8 +71,9 @@ impl CliError {
     }
 
     /// Writes `sonarr: <message>`, then each distinct cause on its own line,
-    /// then a hint when Sonarr may have acted on a failed request.
-    pub(crate) fn report(&self, err: &mut dyn Write) -> io::Result<()> {
+    /// then, unless the command is `read_only`, a hint when Sonarr may have
+    /// acted on a failed request.
+    pub(crate) fn report(&self, read_only: bool, err: &mut dyn Write) -> io::Result<()> {
         let mut previous = self.to_string();
         writeln!(err, "sonarr: {previous}")?;
         let mut next = std::error::Error::source(self);
@@ -89,7 +90,7 @@ impl CliError {
             previous = text;
             next = cause.source();
         }
-        if matches!(self, Self::Core(error) if error.outcome_unknown()) {
+        if !read_only && matches!(self, Self::Core(error) if error.outcome_unknown()) {
             writeln!(
                 err,
                 "  hint: Sonarr may have applied the change; check its state before retrying"
@@ -184,8 +185,25 @@ mod tests {
 
     fn reported(error: &CliError) -> String {
         let mut err = Vec::new();
-        error.report(&mut err).unwrap();
+        error.report(false, &mut err).unwrap();
         String::from_utf8(err).unwrap()
+    }
+
+    #[test]
+    fn only_a_command_that_writes_hints_that_it_may_have_applied() {
+        for error in [
+            sonarr_core::testing::api_error(500, ""),
+            sonarr_core::Error::Timeout {
+                kind: sonarr_core::error::TimeoutKind::Request,
+            },
+        ] {
+            let error = CliError::Core(error);
+            assert!(reported(&error).contains("  hint: "), "{error}");
+            let mut err = Vec::new();
+            error.report(true, &mut err).unwrap();
+            let read = String::from_utf8(err).unwrap();
+            assert!(!read.contains("hint"), "{read}");
+        }
     }
 
     #[test]

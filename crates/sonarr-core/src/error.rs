@@ -228,9 +228,13 @@ impl Error {
 
     /// True when Sonarr may have acted on the request even though the call
     /// failed: a request or transfer timeout, a transport failure after the
-    /// connection was made, or a bulk delete that already deleted some ids.
-    /// Check the server's state before retrying a non-idempotent call that
-    /// failed this way.
+    /// connection was made, a 5xx answer, a successful answer that could not
+    /// be decoded, or a bulk delete that already deleted some ids. Check the
+    /// server's state before retrying a non-idempotent call that failed this
+    /// way.
+    ///
+    /// The error does not say whether the call would have changed anything, so
+    /// ignore this for a call that only reads.
     ///
     /// # Examples
     ///
@@ -249,15 +253,14 @@ impl Error {
                 TimeoutKind::Request | TimeoutKind::Transfer => true,
             },
             Self::Http(error) => !error.0.is_connect() && !error.0.is_builder(),
-            Self::PartialBulkDelete { .. } => true,
+            Self::Api(api) => api.status >= 500,
+            Self::Deserialization { .. } | Self::PartialBulkDelete { .. } => true,
             Self::Redirected { .. }
             | Self::Authentication
             | Self::Forbidden
             | Self::NotFound { .. }
-            | Self::Api(_)
             | Self::RateLimited { .. }
             | Self::InvalidInput { .. }
-            | Self::Deserialization { .. }
             | Self::Config(_)
             | Self::Io(_)
             | Self::MissingApiKey
@@ -912,6 +915,12 @@ mod tests {
                 deleted_ids: vec![1],
                 source: Box::new(api(500, "")),
             },
+            api(500, ""),
+            api(504, ""),
+            Error::Deserialization {
+                endpoint: "POST /api/v3/command",
+                source: decode_error("7"),
+            },
         ];
         for error in &unknown {
             assert!(error.outcome_unknown(), "{error:?}");
@@ -921,7 +930,8 @@ mod tests {
                 kind: TimeoutKind::Connect,
             },
             http_error(),
-            api(500, ""),
+            api(400, ""),
+            api(499, ""),
             Error::Authentication,
             Error::Forbidden,
             Error::RateLimited {

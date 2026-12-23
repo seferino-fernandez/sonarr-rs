@@ -144,8 +144,9 @@ Each variant shows its cause in its message or returns it from `source()`,
 never both, so `{:#}` with `anyhow` prints each cause once.
 `Error::public_message` gives text that is safe to show an end user: no URL,
 response body or decoder text. `Error::outcome_unknown` is true when Sonarr
-may have acted on a request that failed, such as after a request timeout or
-a partial bulk delete. `Error` is non-exhaustive, so callers must allow
+may have acted on a request that failed, such as after a request timeout, a
+5xx answer, a success that could not be decoded or a partial bulk delete; it
+means nothing for a call that only reads. `Error` is non-exhaustive, so callers must allow
 future variants.
 
 A method's own `# Errors` section adds only what is specific to it.
