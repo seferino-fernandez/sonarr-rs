@@ -95,7 +95,7 @@ const RECEIPT_STRING_LIMIT: usize = 256;
 /// receipt keeps the shape the tool's output schema declares: a record keeps
 /// its id, name and status, a list keeps its count and each item's id. The
 /// ids are dropped when they do not fit, and a limit too small for any of it
-/// leaves a short text.
+/// leaves a short text, the one result without structured content.
 pub(super) fn enforce_write_budget(result: CallToolResult, max_bytes: usize) -> CallToolResult {
     let Some(size) = serialized_len(&result).filter(|size| *size > max_bytes) else {
         return result;
@@ -168,6 +168,8 @@ mod tests {
         serialized_len_into,
     };
 
+    use crate::tools::catalogue::entries;
+
     /// The success a tool returns for `value`.
     fn success(value: Value) -> CallToolResult {
         let mut result = CallToolResult::success(vec![ContentBlock::text(value.to_string())]);
@@ -204,6 +206,36 @@ mod tests {
             assert_eq!(omitted["limit"], 1024);
             assert!(omitted["note"].as_str().unwrap().contains("do not repeat"));
             assert_eq!(receipt, kept);
+        }
+    }
+
+    /// A receipt keeps `count` and `items` and adds a member, so a tool whose
+    /// output schema asks for more, or forbids more, would answer outside it.
+    #[test]
+    fn a_write_receipt_has_all_that_an_output_schema_requires() {
+        for entry in entries().into_iter().filter(|entry| !entry.read_only) {
+            let name = &entry.tool.name;
+            let schema = entry.tool.output_schema.expect("an output schema");
+            let schema = Value::Object((*schema).clone());
+            let item = schema
+                .pointer("/properties/items/items/$ref")
+                .and_then(Value::as_str)
+                .and_then(|path| schema.pointer(path.trim_start_matches('#')));
+            for (object, kept) in [(Some(&schema), &["count", "items"][..]), (item, &[])] {
+                let Some(object) = object else { continue };
+                assert_ne!(object.get("additionalProperties"), Some(&json!(false)));
+                for required in object
+                    .get("required")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                {
+                    assert!(
+                        required.as_str().is_some_and(|key| kept.contains(&key)),
+                        "{name} requires {required}"
+                    );
+                }
+            }
         }
     }
 
