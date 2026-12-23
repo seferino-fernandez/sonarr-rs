@@ -75,7 +75,7 @@ stdin is a terminal. Without a terminal they refuse with exit status 2 unless
 | `commands series-search\|episode-search\|season-search\|missing-search\|cutoff-search` | Trigger searches. |
 | `commands refresh\|rescan\|rss-sync\|rename` | Refresh/rescan library, RSS sync, rename files. |
 | `commands run <NAME> [--body <JSON>]` | Queue any Sonarr command by name (fire-and-forget; poll with `commands get`). |
-| `releases search\|grab`       | Interactive indexer search; grab a release.             |
+| `releases search\|grab`       | Interactive indexer search by `--episode-id`, or by `--series-id` with `--season`; grab a release. |
 | `releases parse <TITLE> [--path <PATH>]` | Show how Sonarr parses a release title (read-only); diagnose grabs and scoring. |
 | `manual-import list\|reprocess\|commit` | List manual-import candidates, re-evaluate them (imports nothing), or queue their import (`--file` and `--import-mode` required). |
 | `indexers list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage indexers (secrets redacted). |
@@ -111,7 +111,7 @@ and sends nothing.
 | `statistics get` | Library-wide series, season, episode and file counts, with breakdowns per quality profile, quality and tag. Repeatable `--root-folder-path`, `--tag-id`, `--quality-profile-id` and `--series-type`, each with a `--*-not` switch to invert it, and `--monitored <true\|false>`. JSON output is the statistics object. |
 | `history season <SERIES_ID> <SEASON_NUMBER>` | Full, unpaged history for one season (`--event-type`, `--include-series`, `--include-episode`). |
 | `history episode <EPISODE_ID>` | Full, unpaged history for one episode (`--event-type`, `--include-series`, `--include-episode`). |
-| `releases decisions --series-id <ID>` | Search indexers like `releases search` (same `--episode-id` and `--season`), adding Sonarr's `Decision` (`approved`, `temporarily rejected` or `rejected`) and its `Rejections` (each rejection's message, or its reason when there is none, joined with `; `). JSON output is Sonarr's releases as sent. |
+| `releases decisions` | Search indexers like `releases search` (same `--episode-id`, or `--series-id` with `--season`), adding Sonarr's `Decision` (`approved`, `temporarily rejected` or `rejected`) and its `Rejections` (each rejection's message, or its reason when there is none, joined with `; `). JSON output is Sonarr's releases as sent. |
 | `series season-update <SERIES_ID> <SOURCE>` | Update one season's settings, such as monitoring, from a complete season JSON document (a file, or `-` for stdin) that includes its `seasonNumber`. JSON output is the updated season object. |
 
 "Secrets redacted" uses `sonarr-core`'s redaction rules: provider fields whose

@@ -213,7 +213,7 @@ fn examples(path: &str) -> Option<&'static str> {
             "Examples:\n  sonarr queue list\n  sonarr queue list --page 2 --page-size 100\n  sonarr -o csv queue list --status downloading"
         }
         "releases search" => {
-            "Examples:\n  sonarr releases search --series-id 12\n  sonarr releases search --series-id 12 --season 3\n  sonarr releases search --series-id 12 --episode-id 345"
+            "Examples:\n  sonarr releases search --series-id 12 --season 3\n  sonarr releases search --episode-id 345"
         }
         "commands run" => {
             "Examples:\n  sonarr commands run Backup\n  sonarr commands run DownloadedEpisodesScan --body '{\"path\":\"/downloads/show\"}'"

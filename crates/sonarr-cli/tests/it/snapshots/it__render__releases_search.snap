@@ -3,7 +3,7 @@ source: crates/sonarr-cli/tests/it/render.rs
 expression: render(row)
 ---
 === table, populated
-$ sonarr --yes --output table releases search --series-id 1
+$ sonarr --yes --output table releases search --episode-id 1
 exit 0
 --- stdout
 +--------------+------------+----------+------------+---------+---------+----------+------+
@@ -16,7 +16,7 @@ exit 0
 ␄
 
 === table, empty
-$ sonarr --yes --output table releases search --series-id 1
+$ sonarr --yes --output table releases search --episode-id 1
 exit 0
 --- stdout
 +-------+------------+----------+------+---------+---------+----------+------+
@@ -28,7 +28,7 @@ exit 0
 ␄
 
 === csv, populated
-$ sonarr --yes --output csv releases search --series-id 1
+$ sonarr --yes --output csv releases search --episode-id 1
 exit 0
 --- stdout
 Title,Indexer ID,Protocol,Size,Age (h),Seeders,Approved,GUID
@@ -38,7 +38,7 @@ Some.Release,2,Usenet,1563801324,74.5,,true,g1
 ␄
 
 === csv, empty
-$ sonarr --yes --output csv releases search --series-id 1
+$ sonarr --yes --output csv releases search --episode-id 1
 exit 0
 --- stdout
 Title,Indexer ID,Protocol,Size,Age (h),Seeders,Approved,GUID
@@ -47,7 +47,7 @@ Title,Indexer ID,Protocol,Size,Age (h),Seeders,Approved,GUID
 ␄
 
 === json, populated
-$ sonarr --yes --output json releases search --series-id 1
+$ sonarr --yes --output json releases search --episode-id 1
 exit 0
 --- stdout
 [
@@ -120,7 +120,7 @@ exit 0
 ␄
 
 === json, empty
-$ sonarr --yes --output json releases search --series-id 1
+$ sonarr --yes --output json releases search --episode-id 1
 exit 0
 --- stdout
 []

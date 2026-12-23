@@ -4,6 +4,7 @@
 
 use std::future::Future;
 
+use sonarr_core::client::ReleaseSearch;
 use sonarr_core::client::settings::NamingExamplesQuery;
 use sonarr_core::env::MapEnv;
 use sonarr_core::error::ConfigError;
@@ -299,7 +300,7 @@ async fn release_search_429_reports_the_retry_after_header_as_rate_limited() {
 
     let err = client_for_url(&server.uri())
         .releases()
-        .search(id(1), None, None)
+        .search(ReleaseSearch::Episode(id(1)))
         .await
         .unwrap_err();
     assert!(

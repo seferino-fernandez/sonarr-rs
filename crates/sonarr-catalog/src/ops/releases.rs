@@ -1,22 +1,12 @@
 //! Indexer releases: interactive search, grabs and title parsing.
 
 use sonarr_core::SonarrClient;
-use sonarr_core::models::{EpisodeId, IndexerId, ParseResource, ReleaseResource, SeriesId};
+pub use sonarr_core::client::ReleaseSearch;
+use sonarr_core::models::{IndexerId, ParseResource, ReleaseResource};
 
 use crate::{Operation, Spec};
 
-/// What to search indexers for.
-#[derive(Clone, Copy, Debug)]
-pub struct ReleaseSearch {
-    /// Series id.
-    pub series_id: SeriesId,
-    /// Only this episode.
-    pub episode_id: Option<EpisodeId>,
-    /// Only this season.
-    pub season_number: Option<i32>,
-}
-
-/// Searches indexers for releases of a series.
+/// Searches indexers for releases of an episode or a season.
 pub struct Search;
 
 impl Operation for Search {
@@ -26,12 +16,12 @@ impl Operation for Search {
         cli: (
             "releases",
             "search",
-            "Search indexers for releases of a series (optionally an episode/season)"
+            "Search indexers for releases of an episode or a season"
         ),
         mcp: (
             "sonarr_search_releases",
             "Search releases",
-            "Interactive indexer search for releases of a series (optionally an episode/season); may be slow"
+            "Interactive indexer search for releases of an episode (`episode_id` alone) or a season (`series_id` with `season_number`); may be slow"
         ),
         policy: SEARCH,
         view: RELEASES,
@@ -41,10 +31,7 @@ impl Operation for Search {
         client: &SonarrClient,
         search: ReleaseSearch,
     ) -> sonarr_core::Result<Self::Output> {
-        client
-            .releases()
-            .search(search.series_id, search.episode_id, search.season_number)
-            .await
+        client.releases().search(search).await
     }
 }
 
@@ -65,7 +52,7 @@ impl Operation for Decisions {
         mcp: (
             "sonarr_list_release_decisions",
             "List release decisions",
-            "Interactive indexer search for releases of a series (optionally an episode/season), with Sonarr's decision and typed rejection reasons per release (Sonarr v5); may be slow"
+            "Interactive indexer search for releases of an episode (`episode_id` alone) or a season (`series_id` with `season_number`), with Sonarr's decision and typed rejection reasons per release (Sonarr v5); may be slow"
         ),
         policy: SEARCH,
         view: RELEASE_DECISIONS,
@@ -75,10 +62,7 @@ impl Operation for Decisions {
         client: &SonarrClient,
         search: ReleaseSearch,
     ) -> sonarr_core::Result<Self::Output> {
-        client
-            .releases()
-            .decisions(search.series_id, search.episode_id, search.season_number)
-            .await
+        client.releases().decisions(search).await
     }
 }
 

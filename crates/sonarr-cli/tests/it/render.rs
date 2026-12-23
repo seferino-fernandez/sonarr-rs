@@ -141,7 +141,7 @@ const ROWS: &[Row] = &[
     row("commands rss-sync", &[]),
     row("commands rename", &["--series-id", "1"]),
     row("commands run", &["RssSync"]),
-    row("releases search", &["--series-id", "1"]),
+    row("releases search", &["--episode-id", "1"]),
     row(
         "releases grab",
         &["--guid", "release-guid", "--indexer-id", "1"],
@@ -316,7 +316,7 @@ const ROWS: &[Row] = &[
     #[cfg(feature = "v5")]
     row("statistics get", &[]),
     #[cfg(feature = "v5")]
-    row("releases decisions", &["--series-id", "1"]),
+    row("releases decisions", &["--episode-id", "1"]),
 ];
 
 /// What Sonarr holds.

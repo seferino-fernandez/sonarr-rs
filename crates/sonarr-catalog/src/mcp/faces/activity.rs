@@ -703,12 +703,14 @@ impl McpOperation for blocklist::Clear {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReleaseSearchArgs {
-    /// The series to search for.
-    pub series_id: SeriesId,
-    /// Only this episode.
+    /// The series whose season to search for; needs `season_number`.
+    #[serde(default)]
+    pub series_id: Option<SeriesId>,
+    /// The episode to search for; send it without `series_id` and
+    /// `season_number`.
     #[serde(default)]
     pub episode_id: Option<EpisodeId>,
-    /// Only this season.
+    /// The season to search for, 0 for specials; needs `series_id`.
     #[serde(default)]
     pub season_number: Option<i32>,
     /// Return whole releases instead of compact summaries.
@@ -717,13 +719,13 @@ pub struct ReleaseSearchArgs {
 }
 
 impl ReleaseSearchArgs {
-    fn split(self) -> (releases::ReleaseSearch, bool) {
-        let search = releases::ReleaseSearch {
-            series_id: self.series_id,
-            episode_id: self.episode_id,
-            season_number: self.season_number,
-        };
-        (search, self.verbose)
+    fn split(self) -> Result<(releases::ReleaseSearch, bool), Invalid> {
+        let search = releases::ReleaseSearch::from_filters(
+            self.series_id,
+            self.episode_id,
+            self.season_number,
+        )?;
+        Ok((search, self.verbose))
     }
 }
 
@@ -733,7 +735,7 @@ impl McpOperation for releases::Search {
     type Result = Items<Projection<ReleaseSummary, ReleaseResource>>;
 
     fn params(args: ReleaseSearchArgs) -> Result<(releases::ReleaseSearch, bool), Invalid> {
-        Ok(args.split())
+        args.split()
     }
 
     fn result(output: Vec<ReleaseResource>, verbose: bool) -> Self::Result {
@@ -749,7 +751,7 @@ impl McpOperation for releases::Decisions {
         Items<Projection<ReleaseDecisionSummary, sonarr_core::models::v5::ReleaseResource>>;
 
     fn params(args: ReleaseSearchArgs) -> Result<(releases::ReleaseSearch, bool), Invalid> {
-        Ok(args.split())
+        args.split()
     }
 
     fn result(output: Self::Output, verbose: bool) -> Self::Result {

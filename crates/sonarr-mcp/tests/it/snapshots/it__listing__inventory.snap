@@ -86,7 +86,7 @@ sonarr_rescan_series | commands rescan | Rescan series | no-ro,no-destr,no-idem,
 sonarr_sync_rss | commands rss-sync | Sync RSS | no-ro,no-destr,no-idem,open | - | -
 sonarr_rename_files | commands rename | Rename files | no-ro,no-destr,no-idem,open | series_id | series_id
 sonarr_run_command | commands run | Run command | no-ro,destr,no-idem,open | body,name | name
-sonarr_search_releases | releases search | Search releases | ro,no-destr,idem,open | episode_id,season_number,series_id,verbose | series_id
+sonarr_search_releases | releases search | Search releases | ro,no-destr,idem,open | episode_id,season_number,series_id,verbose | -
 sonarr_grab_release | releases grab | Grab release | no-ro,no-destr,no-idem,open | guid,indexer_id | guid,indexer_id
 sonarr_parse_title | releases parse | Parse release title | ro,no-destr,idem,no-open | path,title | title
 sonarr_list_manual_import | manual-import list | List manual import | ro,no-destr,idem,no-open | download_id,filter_existing_files,folder,season_number,series_id,verbose | -

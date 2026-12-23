@@ -5,7 +5,7 @@
 //! server's version through `GET /api` before sending anything under
 //! `/api/v5`. The whole file compiles only with the `v5` feature.
 
-use sonarr_core::client::StatisticsQuery;
+use sonarr_core::client::{ReleaseSearch, StatisticsQuery};
 use sonarr_core::models::v5::DownloadRejectionReason;
 use sonarr_core::models::{
     DownloadProtocol, EpisodeHistoryEventType, RejectionType, SeasonResource, SeriesTypes,
@@ -707,24 +707,23 @@ fn mount_release_decisions(memory: &InMemory) {
 }
 
 #[tokio::test]
-async fn release_decisions_sends_every_filter_under_v5_and_parses_typed_decisions() {
+async fn release_decisions_sends_a_season_under_v5_and_parses_typed_decisions() {
     let memory = off_schema_v5_server();
     mount_release_decisions(&memory);
 
     let releases = client_for(&memory)
         .releases()
-        .decisions(id(7), Some(id(11)), Some(0))
+        .decisions(ReleaseSearch::Season {
+            series_id: id(7),
+            season_number: 0,
+        })
         .await
         .unwrap();
 
     assert_detect_then(
         &memory,
         "/api/v5/release",
-        &[
-            ("seriesId", "7"),
-            ("episodeId", "11"),
-            ("seasonNumber", "0"),
-        ],
+        &[("seriesId", "7"), ("seasonNumber", "0")],
     );
     assert_eq!(releases.len(), 2);
 
@@ -792,17 +791,17 @@ async fn release_decisions_sends_every_filter_under_v5_and_parses_typed_decision
 }
 
 #[tokio::test]
-async fn release_decisions_with_only_a_series_sends_only_the_series_id() {
+async fn release_decisions_of_an_episode_sends_only_the_episode_id() {
     let memory = off_schema_v5_server();
     mount_release_decisions(&memory);
 
     client_for(&memory)
         .releases()
-        .decisions(id(7), None, None)
+        .decisions(ReleaseSearch::Episode(id(11)))
         .await
         .unwrap();
 
-    assert_detect_then(&memory, "/api/v5/release", &[("seriesId", "7")]);
+    assert_detect_then(&memory, "/api/v5/release", &[("episodeId", "11")]);
 }
 
 #[tokio::test]
@@ -811,7 +810,10 @@ async fn release_decisions_on_a_v4_server_is_unsupported_and_sends_nothing_to_v5
 
     let error = client_for(&memory)
         .releases()
-        .decisions(id(7), Some(id(11)), Some(0))
+        .decisions(ReleaseSearch::Season {
+            series_id: id(7),
+            season_number: 0,
+        })
         .await
         .unwrap_err();
 

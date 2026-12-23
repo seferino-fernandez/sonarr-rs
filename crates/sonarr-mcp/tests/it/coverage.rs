@@ -545,14 +545,14 @@ fn rows() -> Vec<Row> {
         ),
         row(
             "sonarr_search_releases",
-            json!({"series_id":1}),
+            json!({"episode_id":1}),
             Method::GET,
             "/api/v3/release",
         ),
         #[cfg(feature = "v5")]
         row(
             "sonarr_list_release_decisions",
-            json!({"series_id":1}),
+            json!({"episode_id":1}),
             Method::GET,
             "/api/v5/release",
         ),

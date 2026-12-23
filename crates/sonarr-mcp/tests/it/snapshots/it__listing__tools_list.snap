@@ -9586,14 +9586,14 @@ expression: tools_list(false).await
         "readOnlyHint": true,
         "title": "Search releases"
       },
-      "description": "Interactive indexer search for releases of a series (optionally an episode/season); may be slow",
+      "description": "Interactive indexer search for releases of an episode (`episode_id` alone) or a season (`series_id` with `season_number`); may be slow",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
         "properties": {
           "episode_id": {
             "default": null,
-            "description": "Only this episode.",
+            "description": "The episode to search for; send it without `series_id` and\n`season_number`.",
             "format": "int32",
             "minimum": 1,
             "type": [
@@ -9603,7 +9603,7 @@ expression: tools_list(false).await
           },
           "season_number": {
             "default": null,
-            "description": "Only this season.",
+            "description": "The season to search for, 0 for specials; needs `series_id`.",
             "format": "int32",
             "type": [
               "integer",
@@ -9611,10 +9611,14 @@ expression: tools_list(false).await
             ]
           },
           "series_id": {
-            "description": "The series to search for.",
+            "default": null,
+            "description": "The series whose season to search for; needs `season_number`.",
             "format": "int32",
             "minimum": 1,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "verbose": {
             "default": false,
@@ -9622,9 +9626,7 @@ expression: tools_list(false).await
             "type": "boolean"
           }
         },
-        "required": [
-          "series_id"
-        ],
+        "required": [],
         "type": "object"
       },
       "name": "sonarr_search_releases",

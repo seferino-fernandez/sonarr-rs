@@ -276,18 +276,8 @@ pub(crate) fn rows() -> Vec<Row> {
             command(json!({"name": "RefreshMonitoredDownloads", "sendUpdates": true})),
         ),
         row::<releases::Search>(
-            ReleaseSearch {
-                series_id: id(7),
-                episode_id: Some(id(10)),
-                season_number: Some(2),
-            },
-            [get("/api/v3/release")
-                .query(&[
-                    ("seriesId", "7"),
-                    ("episodeId", "10"),
-                    ("seasonNumber", "2"),
-                ])
-                .list()],
+            ReleaseSearch::Episode(id(10)),
+            [get("/api/v3/release").query(&[("episodeId", "10")]).list()],
         ),
         row::<releases::Grab>(
             ("guid-1".to_owned(), id(21)),
@@ -427,10 +417,9 @@ pub(crate) fn v5_rows() -> Vec<Row> {
             ],
         ),
         row::<releases::Decisions>(
-            ReleaseSearch {
+            ReleaseSearch::Season {
                 series_id: id(7),
-                episode_id: None,
-                season_number: Some(1),
+                season_number: 1,
             },
             [
                 detect_v5(),

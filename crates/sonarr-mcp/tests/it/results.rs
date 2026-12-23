@@ -63,6 +63,26 @@ async fn an_oversized_write_is_a_success_that_says_not_to_repeat_it() {
 }
 
 #[tokio::test]
+async fn a_release_search_is_refused_unless_it_names_an_episode_or_a_season() {
+    let mut mcp = Mcp::over(&memory());
+    for arguments in [
+        json!({}),
+        json!({"series_id": 5}),
+        json!({"season_number": 1}),
+        json!({"series_id": 5, "episode_id": 9}),
+        json!({"series_id": 5, "episode_id": 9, "season_number": 1}),
+    ] {
+        let call = mcp.call("sonarr_search_releases", arguments).await;
+        let text = call.error_text();
+        assert!(
+            text.contains("an episode id alone, or a series id with a season number"),
+            "{text}"
+        );
+    }
+    assert_eq!(mcp.sent(), Vec::<String>::new());
+}
+
+#[tokio::test]
 async fn an_oversized_error_is_budgeted_too() {
     let upstream = memory();
     upstream.respond(
