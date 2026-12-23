@@ -134,9 +134,9 @@ covers errors, features, secrets and examples.
 
 `sonarr` covers the library (series, episodes, episode files), activity
 (queue, history, blocklist, wanted, commands, manual import), providers,
-profiles, custom formats, settings and system tasks. Every command
-takes `-o/--output table|json|csv`; data goes to stdout and logs to stderr, so
-JSON and CSV output is safe to pipe. The
+profiles, custom formats, settings and system tasks. Output is
+`-o/--output table|json|csv`, except for the few commands that print only JSON;
+data goes to stdout and logs to stderr, so JSON and CSV output is safe to pipe. The
 [`sonarr-cli` README](crates/sonarr-cli/README.md) lists every command.
 
 ```shell
@@ -153,16 +153,16 @@ sonarr indexers update indexer.json   # "********" keeps the stored apiKey
 | `1`  | A runtime failure: invalid input, configuration, connection, or an error from Sonarr. |
 | `2`  | A usage error: the command line does not parse (unknown command or flag, missing or invalid argument), `--output` asks for a format the command cannot print, such as `--output csv` for a schema, or a destructive command was not confirmed (no terminal and no `--yes`, or an answer other than `y`). Nothing is sent to Sonarr. |
 | `3`  | A check ran and reported a failure: a provider `test` or `test-all` with an invalid result, or `system health` with an error. The result is still printed. |
-| `4`  | Sonarr queued the work as a command that runs in the background (`commands rss-sync`, `commands run`, `manual-import commit`). The receipt says `"queued": true` and lists the command under `commandIds`; follow it with `sonarr commands get <id>`. |
+| `4`  | Sonarr queued the work as a command that runs in the background (for example `commands series-search` or `manual-import commit`). The receipt says `"queued": true` and lists the command under `commandIds`; follow it with `sonarr commands get <id>`. |
 
 A failure is reported on stderr as `sonarr: <message>`, followed by one
 `  caused by: <cause>` line per underlying cause. Messages never include a
 URL or a response body. When Sonarr may have applied a change even though
 the request failed, a `  hint:` line says to check before retrying.
 
-Every write prints a receipt: `{"operation": "<verb>", "<noun>Ids": [...],
-"count": n, "queued": false}` in JSON, and the columns `Operation`,
-`<Noun> ID`, `Count` and `Queued` in a table or CSV. Tables fit the terminal
+A write that queues a command or returns no resource, such as a delete, prints a
+[receipt](crates/sonarr-cli/README.md#mutation-receipts); any other write prints
+what Sonarr returned, usually the saved resource. Tables fit the terminal
 when stdout is one and never wrap when it is piped; a long cell ends in `…`.
 Colour follows `NO_COLOR`, `CLICOLOR` and `CLICOLOR_FORCE`, and `TZ=UTC`
 shows times in UTC.
@@ -279,7 +279,7 @@ exists, else `~/.config/sonarr/config.toml`. A missing file is skipped.
 | `base_url`                 | `SONARR_BASE_URL`                   | `http://localhost:8989` |
 | `api_key`                  | `SONARR_API_KEY`                    | none                    |
 | `api_key_file`             | `SONARR_API_KEY_FILE`               | none                    |
-| `log.level`                | `SONARR_LOG_LEVEL`                  | `info`                  |
+| `log.level`                | `SONARR_LOG_LEVEL`                  | `error` for `sonarr`, `info` for `sonarr-mcp` |
 | `http.timeout_secs`        | `SONARR_HTTP_TIMEOUT_SECS`          | `30`                    |
 | `http.transfer_timeout_secs` | `SONARR_HTTP_TRANSFER_TIMEOUT_SECS` | `300`                 |
 | `mcp.max_response_bytes`   | `SONARR_MCP_MAX_RESPONSE_BYTES`     | `65536` (64 KiB)        |
