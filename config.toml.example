@@ -23,9 +23,10 @@ base_url = "http://localhost:8989"
 # api_key_file = "/run/secrets/sonarr-api-key"
 
 [log]
-# Log level for sonarr-mcp: trace, debug, info, warn or error. -v/-q override
-# it, and RUST_LOG overrides both. Env: SONARR_LOG_LEVEL.
-level = "info"
+# Log level for both binaries: trace, debug, info, warn or error. When unset,
+# sonarr logs errors only and sonarr-mcp logs info. -v/-q override it, and
+# RUST_LOG overrides both. Env: SONARR_LOG_LEVEL.
+# level = "info"
 
 [http]
 # Limit for a JSON request, in seconds. Connecting is always limited to

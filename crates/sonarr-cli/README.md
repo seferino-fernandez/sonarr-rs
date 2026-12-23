@@ -361,7 +361,8 @@ sonarr backups delete 3
 
 ## Output formats
 
-`--output table|json|csv` (default: `table`) is a global flag accepted by every command.
+`--output table|json|csv` (default: `table`) is a global flag. A command that prints only JSON,
+such as `auto-tagging schema`, defaults to `json` and refuses `table` and `csv`.
 Logs go to stderr, so stdout carries only structured data when `--output json` or
 `--output csv` is active, which makes it safe to pipe.
 
@@ -389,22 +390,24 @@ sonarr --output csv series list > series.csv
 
 Mutations that do not return a resource (deletes, `series bulk-edit`/`bulk-delete`/`season-pass`,
 `queue grab`/`delete` and their `bulk-` forms, `history retry`, `commands cancel`,
-`blocklist delete`/`clear`, `releases grab`) print a receipt in the selected format.
-`operation` is the subcommand as typed, and `count` is the number of ids affected or
-items submitted:
+`blocklist delete`/`clear`, `releases grab`) and commands that queue work in Sonarr print a
+receipt in the selected format. `operation` is the subcommand as typed, `count` is the
+number of ids affected or items submitted, and `queued` says whether Sonarr queued the work
+as a background command (exit status 4):
 
-| Receipt    | JSON                                                    | CSV / table columns               |
-| ---------- | ------------------------------------------------------- | --------------------------------- |
-| With ids   | `{"operation": "delete", "seriesIds": [5], "count": 1}` | `Operation`, `Series ID`, `Count` |
-| Count only | `{"operation": "clear", "count": 12}`                   | `Operation`, `Count`              |
-| Release    | `{"operation": "grab", "guid": "...", "indexerId": 4}`    | `Operation`, `GUID`, `Indexer ID` |
+| Receipt    | JSON | CSV / table columns |
+| ---------- | ---- | ------------------- |
+| With ids   | `{"operation": "delete", "seriesIds": [5], "count": 1, "queued": false}` | `Operation`, `Series ID`, `Count`, `Queued` |
+| Queued     | `{"operation": "rss-sync", "commandIds": [12], "count": 1, "queued": true}` | `Operation`, `Command ID`, `Count`, `Queued` |
+| Count only | `{"operation": "clear", "count": 12, "queued": false}` | `Operation`, `Count`, `Queued` |
+| Release    | `{"operation": "grab", "guid": "...", "indexerId": 4, "queued": false}` | `Operation`, `GUID`, `Indexer ID`, `Queued` |
 
 The ids key and column follow the command group: `queueItemIds` / `Queue Item ID`,
 `episodeFileIds` / `Episode File ID`, and so on. CSV and table print one row per id,
-repeating `Count` on each row.
+repeating `Count` and `Queued` on each row.
 
-Provider `test` and `test-all` (indexers, download clients, notifications, import lists) follow
-`--output` too: JSON is `{"isValid", "validationFailures": [...]}` for `test` and an
+Provider `test` and `test-all` (indexers, download clients, notifications, metadata, import lists)
+follow `--output` too: JSON is `{"isValid", "validationFailures": [...]}` for `test` and an
 array of `{"id", "name", "isValid", "validationFailures"}` for `test-all`, CSV is
 `Valid,Property Name,Error Message` for `test` and `ID,Name,Valid,Failures` for
 `test-all`.
