@@ -5,6 +5,8 @@ use std::io::{self, Write};
 
 use sonarr_core::models::CommandId;
 
+use crate::output::visible;
+
 /// Specializes [`std::result::Result`] with [`CliError`].
 pub(crate) type Result<T, E = CliError> = std::result::Result<T, E>;
 
@@ -75,7 +77,7 @@ impl CliError {
     /// acted on a failed request.
     pub(crate) fn report(&self, read_only: bool, err: &mut dyn Write) -> io::Result<()> {
         let mut previous = self.to_string();
-        writeln!(err, "sonarr: {previous}")?;
+        writeln!(err, "sonarr: {}", visible(&previous))?;
         let mut next = std::error::Error::source(self);
         while let Some(cause) = next {
             // The cause of a partial bulk delete is boxed.
@@ -91,7 +93,7 @@ impl CliError {
             };
             // A message that already embeds its cause's text is not repeated.
             if !previous.contains(&text) {
-                writeln!(err, "  caused by: {text}")?;
+                writeln!(err, "  caused by: {}", visible(&text))?;
             }
             previous = text;
             next = cause.source();
@@ -277,6 +279,15 @@ mod tests {
         assert!(
             partial.contains(&format!("  caused by: {reason}\n")),
             "{partial}"
+        );
+    }
+
+    #[test]
+    fn control_characters_in_a_reason_are_shown_as_escapes() {
+        let error = sonarr_core::testing::api_error(400, r#"{"message": "bad \u001b]0;x\u0007"}"#);
+        assert_eq!(
+            reported(&CliError::Core(error)),
+            "sonarr: Sonarr API request failed with status 400: bad \\u{1b}]0;x\\u{7}\n"
         );
     }
 

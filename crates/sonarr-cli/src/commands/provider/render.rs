@@ -236,6 +236,8 @@ impl<K: CliProvider> output::Render for SchemaDetail<'_, K> {
         ]
     }
     fn detail(&self, _color: bool) -> crate::error::Result<Option<String>> {
-        Ok(Some(schema_card::<K>(self.template)))
+        Ok(Some(
+            output::visible(&schema_card::<K>(self.template)).into_owned(),
+        ))
     }
 }

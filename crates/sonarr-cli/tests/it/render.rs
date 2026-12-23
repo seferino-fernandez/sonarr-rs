@@ -9,7 +9,7 @@ use sonarr_catalog::{Operation, Visitor, visit};
 use sonarr_cli::Stdio;
 use sonarr_core::Method;
 use sonarr_core::env::MapEnv;
-use sonarr_core::testing::Canned;
+use sonarr_core::testing::{Canned, InMemory};
 
 use crate::common::memory;
 use crate::common::{Stdin, client_for, fixture, run as common_run};
@@ -1119,6 +1119,51 @@ fn exactly_the_destructive_commands_are_refused_without_yes() {
             assert_eq!(run.out, "", "{argv:?}");
         }
     }
+}
+
+/// `value` with a terminal control sequence at the end of every string that is
+/// free text rather than a date.
+fn with_control_sequences(value: Value) -> Value {
+    match value {
+        Value::String(text) if !text.starts_with(|first: char| first.is_ascii_digit()) => {
+            Value::String(format!("{text}\u{1b}]0;x\u{7}"))
+        }
+        Value::Array(items) => items.into_iter().map(with_control_sequences).collect(),
+        Value::Object(fields) => fields
+            .into_iter()
+            .map(|(key, field)| (key, with_control_sequences(field)))
+            .collect(),
+        other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_)) => other,
+    }
+}
+
+#[test]
+fn no_table_or_card_passes_on_a_control_character() {
+    let mut escaped = 0_usize;
+    for row in ROWS.iter().filter(|row| !RAW_TEXT.contains(&row.path)) {
+        let memory = InMemory::new();
+        for (method, route, body) in answers(row.path, Library::Populated) {
+            let body = match body {
+                Body::Json(body) => Body::Json(with_control_sequences(body)),
+                Body::Failures(body) => Body::Failures(with_control_sequences(body)),
+                other @ (Body::Nothing | Body::Text(_) | Body::Root) => other,
+            };
+            memory.respond_with(method, route, body.canned());
+        }
+        let mut argv = vec!["sonarr", "--yes", "--output", "table"];
+        argv.extend(row.path.split(' '));
+        argv.extend(row.args);
+        let stdin = row.stdin.map_or_default(|name| input(name).to_string());
+        let run = common_run(&memory, &argv, &mut Stdin::piped(&stdin));
+        for text in [&run.out, &run.err] {
+            assert!(
+                !text.contains(|ch: char| ch.is_control() && ch != '\n'),
+                "{argv:?}: {text:?}"
+            );
+        }
+        escaped = escaped.saturating_add(usize::from(run.out.contains(r"\u{1b}]0;x\u{7}")));
+    }
+    assert!(escaped > 60, "only {escaped} commands showed the sequence");
 }
 
 #[test]

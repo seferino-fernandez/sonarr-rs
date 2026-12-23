@@ -212,7 +212,9 @@ impl output::Render for ProviderTestResult {
         result_csv_rows(self)
     }
     fn detail(&self, _color: bool) -> crate::error::Result<Option<String>> {
-        Ok(Some(result_lines(self).join("\n")))
+        Ok(Some(
+            output::visible(&result_lines(self).join("\n")).into_owned(),
+        ))
     }
 }
 impl<Id: std::fmt::Display + serde::Serialize> output::Render for [ProviderTestAllResult<Id>] {

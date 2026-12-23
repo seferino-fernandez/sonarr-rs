@@ -2,13 +2,14 @@
 
 use comfy_table::{ContentArrangement, Row, Table};
 
-use super::TableWidth;
+use super::{TableWidth, visible};
 
 /// Builds the [`comfy_table`] table for a list view.
 ///
 /// Each row is capped to one line: a cell longer than its column, or holding a
 /// line break, ends in `…` instead of wrapping. With [`TableWidth::Unlimited`]
-/// columns take their content's width, so only line breaks truncate. The
+/// columns take their content's width, so only line breaks truncate. Control
+/// characters are shown as escapes. The
 /// `rows` strings are never altered, so CSV and JSON are unaffected.
 pub(crate) fn build_table(headers: &[&str], rows: &[Vec<String>], width: TableWidth) -> Table {
     let mut table = Table::new();
@@ -24,9 +25,9 @@ pub(crate) fn build_table(headers: &[&str], rows: &[Vec<String>], width: TableWi
         }
     }
     table.set_truncation_indicator("…");
-    table.set_header(headers);
+    table.set_header(headers.iter().map(|header| visible(header)));
     for row in rows {
-        let mut built = Row::from(row.iter());
+        let mut built = Row::from(row.iter().map(|cell| visible(cell)));
         built.max_height(1);
         table.add_row(built);
     }
