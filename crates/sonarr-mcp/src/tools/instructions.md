@@ -18,7 +18,8 @@ and what it needs; these rules hold for every tool.
 - Size: every result is capped (64 KiB by default). Lists return compact
   summaries; pass `verbose: true` for whole records. Paged lists take `page`
   (from 1) and `page_size` (1 to 100, default 25) and report `total_records`.
-  When a result is too large, narrow the query or lower `page_size`.
+  When a read is too large, narrow the query or lower `page_size`. A write with
+  `response_omitted` in its result succeeded: do not repeat it.
 - Read-only mode lists only the tools that never change Sonarr; any other tool
   is refused with a `read_only` error.
 - Errors are tool results: read the message, fix the arguments and retry.

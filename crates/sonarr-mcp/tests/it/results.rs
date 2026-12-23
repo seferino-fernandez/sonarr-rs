@@ -37,6 +37,32 @@ async fn a_70_kib_success_becomes_response_too_large() {
 }
 
 #[tokio::test]
+async fn an_oversized_write_is_a_success_that_says_not_to_repeat_it() {
+    let upstream = memory();
+    upstream.respond(
+        Method::POST,
+        "/api/v3/tag",
+        201,
+        json!({"id": 4, "label": "x", "echo": "x".repeat(4096)}),
+    );
+    let mut settings = McpConfig::default();
+    settings.max_response_bytes = 1024;
+    let mut mcp = Mcp::open(&upstream, settings, Client::Eliciting);
+    let call = mcp.call("sonarr_add_tag", json!({"label": "x"})).await;
+    call.assert_ok();
+    let receipt = call.structured();
+    assert_eq!(receipt["id"], 4);
+    let omitted = &receipt["response_omitted"];
+    assert_eq!(omitted["limit"], 1024);
+    assert!(
+        omitted["note"].as_str().unwrap().contains("do not repeat"),
+        "{omitted}"
+    );
+    assert!(receipt.get("echo").is_none(), "{receipt}");
+    assert_eq!(mcp.sent(), ["POST /api/v3/tag"]);
+}
+
+#[tokio::test]
 async fn an_oversized_error_is_budgeted_too() {
     let upstream = memory();
     upstream.respond(

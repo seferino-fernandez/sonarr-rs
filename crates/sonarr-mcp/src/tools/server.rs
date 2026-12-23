@@ -1,4 +1,4 @@
-use super::budget::enforce_response_budget;
+use super::budget::{enforce_response_budget, enforce_write_budget};
 use super::confirm::elicit_legacy;
 use super::handler::AppTools;
 use super::pipeline::Admitted;
@@ -64,7 +64,13 @@ impl ServerHandler for AppTools {
             }
             Err(message) => return Ok(ToolError::from(message).into_result().into()),
         };
-        Ok(enforce_response_budget(result, self.settings.max_response_bytes).into())
+        let limit = self.settings.max_response_bytes;
+        Ok(if entry.read_only || result.is_error == Some(true) {
+            enforce_response_budget(result, limit)
+        } else {
+            enforce_write_budget(result, limit)
+        }
+        .into())
     }
 
     fn get_tool(&self, name: &str) -> Option<Tool> {

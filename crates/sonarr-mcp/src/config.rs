@@ -65,8 +65,8 @@ impl ConfirmDestructive {
 #[non_exhaustive]
 pub struct McpConfig {
     /// Maximum serialized size (bytes) of a whole tool result. A larger
-    /// result, success or error, is replaced with a bounded
-    /// `response_too_large` tool error. Defaults to 64 KiB.
+    /// result is replaced with a bounded `response_too_large` tool error or,
+    /// when a write succeeded, with a short receipt. Defaults to 64 KiB.
     pub max_response_bytes: usize,
     /// When destructive tools ask the client for confirmation.
     pub confirm_destructive: ConfirmDestructive,
