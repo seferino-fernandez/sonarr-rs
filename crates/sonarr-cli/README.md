@@ -31,10 +31,10 @@ Global options, accepted before or after the command: `-o/--output
 table|json|csv` (default `table`, also when piped), `--config`, `--base-url`,
 `--api-key`, `-v/-q` and `-y/--yes`.
 
-Destructive commands (deletes, restores, restarts, shutdowns, file moves, and
-`commands run`, which can queue any Sonarr command) ask `[y/N]` on stderr when
+Destructive commands (deletes, restores, restarts, shutdowns, file moves and
+renames, and `commands run`, which can queue any Sonarr command) ask `[y/N]` on stderr when
 stdin is a terminal. Without a terminal they refuse with exit status 2 unless
-`--yes` is given.
+`--yes` is given. `series update` asks only with `--move-files`.
 
 | Command                       | Description                                            |
 | ----------------------------- | ------------------------------------------------------ |

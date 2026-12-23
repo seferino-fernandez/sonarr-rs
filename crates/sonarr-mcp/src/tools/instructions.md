@@ -9,9 +9,10 @@ and what it needs; these rules hold for every tool.
   with its `id`. A secret shown as `********` keeps the stored value on update
   and is refused on create.
 - Destructive tools (annotated `destructiveHint`) ask the user to confirm when
-  the client supports form elicitation. Arguments are checked first, so a
-  malformed call fails with `invalid_arguments` and no prompt. A declined
-  confirmation can be answered again; a used one cannot be replayed.
+  the client supports form elicitation; a description may limit that to some
+  calls. Arguments are checked first, so a malformed call fails with
+  `invalid_arguments` and no prompt. A declined confirmation can be answered
+  again; a used one cannot be replayed.
 - Queued tools (searches, refreshes, imports, commands) return a command at
   once. The work runs in the background: poll the command by its `id` until
   its status is `completed` or `failed`.

@@ -250,8 +250,8 @@ checked or a request is sent. A tool without the annotation counts as not
 read-only.
 
 **Confirmation**: destructive tools (deletes, bulk deletes, backup restore,
-restart, shutdown, running arbitrary commands) ask the user to confirm through
-form elicitation when the client supports it (stateless MRTR confirmation for
+restart, shutdown, file moves and renames, running arbitrary commands) ask the
+user to confirm through form elicitation when the client supports it (stateless MRTR confirmation for
 MCP 2026-07-28+ clients, or form elicitation for MCP 2025-06-18 clients). With
 the default `[mcp] confirm_destructive = "auto"`, clients without that
 capability run them directly; `"require"` refuses them instead and `"off"`

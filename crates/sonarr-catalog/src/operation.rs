@@ -41,6 +41,13 @@ pub trait Operation: Sized + 'static {
     /// as JSON.
     const JSON_ONLY: bool = false;
 
+    /// Whether a call with `params` must be confirmed first. Every call of a
+    /// destructive operation is, unless the operation overrides this because
+    /// some of its calls destroy nothing.
+    fn needs_confirmation(_params: &Self::Params) -> bool {
+        Self::SPEC.policy.is_destructive()
+    }
+
     /// Runs the operation against Sonarr.
     ///
     /// # Errors

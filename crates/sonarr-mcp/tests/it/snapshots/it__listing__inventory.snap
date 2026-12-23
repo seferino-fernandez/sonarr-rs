@@ -8,7 +8,7 @@ sonarr_list_series | - | List series | ro,no-destr,idem,no-open | include_season
 sonarr_get_series | series get | Get series | ro,no-destr,idem,no-open | id,include_season_images | id
 sonarr_lookup_series | series lookup | Lookup series | ro,no-destr,idem,open | term,verbose | term
 sonarr_add_series | series add | Add series | no-ro,no-destr,no-idem,open | language_profile_id,monitored,quality_profile_id,root_folder,tvdb_id | tvdb_id,quality_profile_id,root_folder
-sonarr_update_series | series update | Update series | no-ro,no-destr,idem,no-open | move_files,resource | resource
+sonarr_update_series | series update | Update series | no-ro,destr,idem,no-open | move_files,resource | resource
 sonarr_set_series_monitored | series monitor | Set series monitored | no-ro,no-destr,idem,no-open | id,monitored | id,monitored
 sonarr_set_season_monitoring | series season-pass | Set season monitoring | no-ro,no-destr,idem,no-open | ignore_episodes_with_files,ignore_episodes_without_files,monitor,series | series
 sonarr_delete_series | series delete | Delete series | no-ro,destr,idem,no-open | add_import_list_exclusion,delete_files,id | id
@@ -84,7 +84,7 @@ sonarr_search_cutoff_unmet | commands cutoff-search | Search cutoff unmet | no-r
 sonarr_refresh_series | commands refresh | Refresh series | no-ro,no-destr,no-idem,open | series_id | -
 sonarr_rescan_series | commands rescan | Rescan series | no-ro,no-destr,no-idem,open | series_id | -
 sonarr_sync_rss | commands rss-sync | Sync RSS | no-ro,no-destr,no-idem,open | - | -
-sonarr_rename_files | commands rename | Rename files | no-ro,no-destr,no-idem,open | series_id | series_id
+sonarr_rename_files | commands rename | Rename files | no-ro,destr,no-idem,open | series_id | series_id
 sonarr_run_command | commands run | Run command | no-ro,destr,no-idem,open | body,name | name
 sonarr_search_releases | releases search | Search releases | ro,no-destr,idem,open | episode_id,season_number,series_id,verbose | -
 sonarr_grab_release | releases grab | Grab release | no-ro,no-destr,no-idem,open | guid,indexer_id | guid,indexer_id

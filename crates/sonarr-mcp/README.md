@@ -38,8 +38,9 @@ receive a stateless MRTR confirmation (bound to the tool and a SHA-256 hash of
 its arguments, expiring after 300 seconds and accepted once; a declined one can
 be answered again), and 2025-06-18 clients receive a form elicitation request
 with the same 300-second timeout; cancelling the call while it is pending means
-the tool never runs, whatever the prompt is answered. `[mcp] confirm_destructive` (or
-`SONARR_MCP_CONFIRM_DESTRUCTIVE`) chooses the policy: `auto` (the default)
+the tool never runs, whatever the prompt is answered. `sonarr_update_series` is
+marked destructive but asks only when `move_files` is true.
+`[mcp] confirm_destructive` (or `SONARR_MCP_CONFIRM_DESTRUCTIVE`) chooses the policy: `auto` (the default)
 confirms when the client can and otherwise runs the tool, `require` refuses
 destructive tools from clients that cannot confirm, and `off` never asks. Every
 refusal is a tool error.

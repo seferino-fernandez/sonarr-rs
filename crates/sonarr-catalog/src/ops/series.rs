@@ -234,16 +234,21 @@ impl Operation for Update {
             "series",
             "update",
             "Replace a series from a complete JSON object (id read from the body)",
-            long: "Replace a series from a complete JSON object (id read from the body).\n\nEdit the JSON object from `sonarr --output json series get <ID>` and pass it directly to `update`. With `--move-files`, Sonarr moves the files when the path changes."
+            long: "Replace a series from a complete JSON object (id read from the body).\n\nEdit the JSON object from `sonarr --output json series get <ID>` and pass it directly to `update`. With `--move-files`, Sonarr moves the files when the path changes, so the command asks first."
         ),
         mcp: (
             "sonarr_update_series",
             "Update series",
-            "Replace a series with a whole `resource`, as sonarr_get_series returns it, edited; it keeps its `id`. `move_files` moves the files when the path changes"
+            "Replace a series with a whole `resource`, as sonarr_get_series returns it, edited; it keeps its `id`. `move_files` moves the files when the path changes, and only then is the call confirmed"
         ),
-        policy: CLOSED_UPDATE,
+        policy: DESTRUCTIVE_UPDATE,
         view: SERIES,
     };
+
+    /// Only a call that may move files is confirmed; the rest edits the record.
+    fn needs_confirmation(params: &UpdateParams) -> bool {
+        params.move_files
+    }
 
     async fn call(
         client: &SonarrClient,

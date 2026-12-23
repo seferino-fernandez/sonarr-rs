@@ -6,7 +6,9 @@
 /// Every preset sets `destructive` explicitly (`Some(false)` for reads and
 /// non-destructive writes, `Some(true)` for destructive operations). An
 /// operation is destructive when `destructive` is `Some(true)`; the CLI asks
-/// before running it and the MCP server asks for confirmation.
+/// before running it and the MCP server asks for confirmation, for the calls
+/// [`Operation::needs_confirmation`](crate::Operation::needs_confirmation)
+/// names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Policy {
     /// The operation only reads.

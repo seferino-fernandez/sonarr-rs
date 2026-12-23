@@ -843,13 +843,13 @@ expression: tools_list(false).await
     },
     {
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": false,
         "title": "Update series"
       },
-      "description": "Replace a series with a whole `resource`, as sonarr_get_series returns it, edited; it keeps its `id`. `move_files` moves the files when the path changes",
+      "description": "Replace a series with a whole `resource`, as sonarr_get_series returns it, edited; it keeps its `id`. `move_files` moves the files when the path changes, and only then is the call confirmed",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -9339,13 +9339,13 @@ expression: tools_list(false).await
     },
     {
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": false,
         "title": "Rename files"
       },
-      "description": "Rename a series' files to match the naming config",
+      "description": "Rename a series' files to match the naming config; sonarr_preview_series_rename shows the new names first",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

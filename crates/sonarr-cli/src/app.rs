@@ -4,6 +4,7 @@ use std::ffi::OsString;
 use std::io::{BufWriter, Read, Write};
 use std::process::ExitCode;
 
+use sonarr_catalog::Operation as _;
 use sonarr_core::SonarrClient;
 use sonarr_core::env::{Env, SystemEnv};
 
@@ -290,7 +291,7 @@ fn execute(
     let prepared = prepare(&cli.command, stdin)?;
     confirm::confirm(
         &cli.path,
-        cli.globals.yes,
+        cli.globals.yes || !prepared.needs_confirmation(),
         backend.streams.stdin_is_terminal,
         stdin,
         err,
@@ -371,6 +372,18 @@ enum Prepared<'a> {
     QualityDefinitions(quality_definition::Request<'a>),
     /// A command whose module reads no JSON input.
     Other(&'a Command),
+}
+
+impl Prepared<'_> {
+    /// Whether a destructive command asks before this run of it. Only
+    /// `series update` has runs that destroy nothing.
+    fn needs_confirmation(&self) -> bool {
+        if let Self::Series(series::Request::Update(params)) = self {
+            sonarr_catalog::ops::series::Update::needs_confirmation(params)
+        } else {
+            true
+        }
+    }
 }
 
 /// Reads and validates input for `command`, from `stdin` when its source is `-`.
