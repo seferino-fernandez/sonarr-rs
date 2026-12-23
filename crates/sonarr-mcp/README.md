@@ -37,7 +37,8 @@ confirmation from clients that advertise form elicitation: 2026-07-28+ clients
 receive a stateless MRTR confirmation (bound to the tool and a SHA-256 hash of
 its arguments, expiring after 300 seconds and accepted once; a declined one can
 be answered again), and 2025-06-18 clients receive a form elicitation request
-with the same 300-second timeout. `[mcp] confirm_destructive` (or
+with the same 300-second timeout; cancelling the call while it is pending means
+the tool never runs, whatever the prompt is answered. `[mcp] confirm_destructive` (or
 `SONARR_MCP_CONFIRM_DESTRUCTIVE`) chooses the policy: `auto` (the default)
 confirms when the client can and otherwise runs the tool, `require` refuses
 destructive tools from clients that cannot confirm, and `off` never asks. Every

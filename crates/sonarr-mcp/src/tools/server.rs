@@ -18,6 +18,9 @@ use rmcp::{
 /// Guidance for one tool lives in its description.
 const INSTRUCTIONS: &str = include_str!("instructions.md");
 
+/// The answer to a call cancelled while its confirmation was pending.
+const CANCELLED: &str = "confirmation_declined: the call was cancelled";
+
 impl ServerHandler for AppTools {
     fn get_info(&self) -> ServerConfig {
         let mut info = ServerConfig::default();
@@ -57,7 +60,14 @@ impl ServerHandler for AppTools {
             Ok(Admitted::Run(run)) => run.await,
             Ok(Admitted::Confirm(input_required)) => return Ok(input_required.into()),
             Ok(Admitted::ConfirmLegacy(run)) => {
-                if let Err(message) = elicit_legacy(&request.name, &context).await {
+                // rmcp only signals a cancelled request, so without this an
+                // answer to the leftover prompt would still run the tool.
+                let answer = tokio::select! {
+                    biased;
+                    () = context.ct.cancelled() => Err(CANCELLED.to_owned()),
+                    answer = elicit_legacy(&request.name, &context) => answer,
+                };
+                if let Err(message) = answer {
                     return Ok(ToolError::from(message).into_result().into());
                 }
                 run.await

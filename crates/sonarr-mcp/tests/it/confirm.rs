@@ -270,6 +270,31 @@ async fn legacy_decline_cancel_unconfirmed_and_error_refuse_without_sending() {
     }
 }
 
+#[tokio::test]
+async fn accepting_the_prompt_of_a_cancelled_call_does_not_run_it() {
+    let upstream = memory();
+    upstream.respond(Method::DELETE, "/api/v3/series/{id}", 200, json!({}));
+    upstream.respond(Method::GET, "/api/v3/tag", 200, json!([]));
+    let mut mcp = LegacyMcp::open(
+        &upstream,
+        confirming(ConfirmDestructive::Auto),
+        "2025-06-18",
+        json!({"elicitation": {"form": {}}}),
+    )
+    .await;
+
+    mcp.cancel_then_answer(TOOL, arguments(), accept()).await;
+    // Later calls are answered after the accept was read, so a tool that
+    // still ran would have sent its request by then.
+    for _ in 0..3 {
+        let (call, _) = mcp
+            .call("sonarr_list_tags", json!({}), LegacyReply::Timeout)
+            .await;
+        call.assert_ok();
+    }
+    assert_eq!(mcp.sent(), ["GET /api/v3/tag"; 3]);
+}
+
 #[tokio::test(start_paused = true)]
 async fn legacy_elicitation_timeout_returns_declined_error() {
     let upstream = memory();
