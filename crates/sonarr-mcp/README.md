@@ -138,9 +138,9 @@ an `[mcp]` table:
 without echoing them. A read-only tool's result larger than `max_response_bytes`
 becomes a `response_too_large` tool error with its size, the limit and a hint to
 narrow the call. Any other tool's success stays a success: it becomes a receipt
-with the record's id, name and status, or a list's count and ids, and a
-`response_omitted` note not to repeat the call. A configuration error is printed as `sonarr-mcp: <message>` and the
-server exits with status 1.
+with the record's id, name and status, or a list's count, ids and test outcomes,
+and a `response_omitted` note not to repeat the call. A configuration error is
+printed as `sonarr-mcp: <message>` and the server exits with status 1.
 Read-only mode lists and resolves only tools whose advertised `read_only_hint`
 is `true`. Other known tools return a `read_only:` tool error before argument
 validation, confirmation, or any request to Sonarr. Missing hints fail closed.

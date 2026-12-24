@@ -11,8 +11,8 @@ excessive-nesting-threshold = 5
 max-fn-params-bools = 2
 max-struct-bools = 3
 
-# Every tool result is built by `ToolOutput`, so its text block is always the
-# serialization of its structured content.
+# Every tool result with structured content is built by `ToolOutput`, so its text
+# block is always the serialization of that content.
 disallowed-types = [
   { path = "rmcp::handler::server::wrapper::Json", reason = "build output through `ToolOutput`" },
 ]

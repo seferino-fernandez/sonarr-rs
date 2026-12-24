@@ -39,7 +39,8 @@ transfer_timeout_secs = 300
 
 [mcp]
 # Cap on a whole serialized tool result, success or error, in bytes; a larger
-# result is replaced with a bounded response_too_large error.
+# result is replaced with a bounded response_too_large error or, when a write
+# succeeded, with a short receipt.
 # Env: SONARR_MCP_MAX_RESPONSE_BYTES.
 # max_response_bytes = 65536
 

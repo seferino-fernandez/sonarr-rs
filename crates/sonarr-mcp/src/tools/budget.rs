@@ -3,6 +3,8 @@
 use rmcp::model::{CallToolResult, ContentBlock};
 use serde_json::{Map, Value};
 
+use super::types::ToolOutput;
+
 /// What the agent should do with a result that is too large.
 const HINT: &str = "narrow the call: pass a smaller page_size, a filter, or use a get tool";
 
@@ -93,52 +95,52 @@ const RECEIPT_STRING_LIMIT: usize = 256;
 ///
 /// An error here would read as a failed write and invite a second one. The
 /// receipt keeps the shape the tool's output schema declares: a record keeps
-/// its id, name and status, a list keeps its count and each item's id. The
-/// ids are dropped when they do not fit, and a limit too small for any of it
-/// leaves a short text, the one result without structured content.
+/// its id, name and status, a list keeps its count and each item's id and test
+/// outcome. The items are dropped when they do not fit, and a limit too small
+/// for any of it leaves a short text, the one result without structured content.
 pub(super) fn enforce_write_budget(result: CallToolResult, max_bytes: usize) -> CallToolResult {
     let Some(size) = serialized_len(&result).filter(|size| *size > max_bytes) else {
         return result;
     };
     let written = result.structured_content.unwrap_or_default();
-    [Ids::Kept, Ids::Dropped]
+    [Items::Kept, Items::Dropped]
         .into_iter()
-        .map(|ids| {
-            let mut receipt = receipt_of(&written, ids);
+        .filter_map(|items| {
+            let mut receipt = receipt_of(&written, items);
             receipt.insert(
                 "response_omitted".to_owned(),
                 serde_json::json!({"bytes": size, "limit": max_bytes, "note": WRITE_NOTE}),
             );
-            let mut bounded = CallToolResult::success(vec![ContentBlock::text(
-                Value::Object(receipt.clone()).to_string(),
-            )]);
-            bounded.structured_content = Some(Value::Object(receipt));
-            bounded
+            ToolOutput::new(&receipt).into_result().ok()
         })
         .find(|bounded| serialized_len(bounded).is_some_and(|length| length <= max_bytes))
         .unwrap_or_else(|| CallToolResult::success(vec![ContentBlock::text(WRITE_NOTE)]))
 }
 
+/// The members of a list's item its receipt keeps: which record it is, and
+/// whether a provider test passed.
+const ITEM_KEYS: [&str; 2] = ["id", "isValid"];
+
 /// Whether a list's receipt names its items.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Ids {
+enum Items {
     Kept,
     Dropped,
 }
 
 /// The members of `written` a receipt keeps.
-fn receipt_of(written: &Value, ids: Ids) -> Map<String, Value> {
+fn receipt_of(written: &Value, kept: Items) -> Map<String, Value> {
     let mut receipt = short_members(written, &RECEIPT_KEYS);
     if let Some(count) = written.get("count") {
         receipt.insert("count".to_owned(), count.clone());
     }
     if let Some(items) = written.get("items").and_then(Value::as_array) {
-        let items = match ids {
-            Ids::Kept => items
+        let items = match kept {
+            Items::Kept => items
                 .iter()
-                .map(|item| Value::Object(short_members(item, &["id"])))
+                .map(|item| Value::Object(short_members(item, &ITEM_KEYS)))
                 .collect(),
-            Ids::Dropped => Vec::new(),
+            Items::Dropped => Vec::new(),
         };
         receipt.insert("items".to_owned(), Value::Array(items));
     }
@@ -188,6 +190,13 @@ mod tests {
             (
                 json!({"count": 2, "items": [{"id": 1, "title": blob}, {"id": 2}]}),
                 json!({"count": 2, "items": [{"id": 1}, {"id": 2}]}),
+            ),
+            (
+                json!({"count": 2, "items": [
+                    {"id": 1, "isValid": true, "name": "a"},
+                    {"id": 2, "isValid": false, "name": blob},
+                ]}),
+                json!({"count": 2, "items": [{"id": 1, "isValid": true}, {"id": 2, "isValid": false}]}),
             ),
         ] {
             let result = enforce_write_budget(success(written), 1024);
