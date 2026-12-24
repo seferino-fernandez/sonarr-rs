@@ -275,13 +275,14 @@ impl Error {
         }
     }
 
-    /// Text that is safe to show to an end user, such as a CLI user or an
-    /// MCP client.
+    /// Text that is safe to log and to show to an end user, such as a CLI user
+    /// or an MCP client.
     ///
     /// It never contains a URL, a response body or decoder text. A transport
     /// failure keeps its cause kind, such as "connection refused", "DNS
     /// lookup failed" or "TLS handshake failed"; an [`Error::Api`] keeps only
-    /// its status. Other variants keep their [`Display`](fmt::Display) text.
+    /// its status, and an [`Error::CommandFailed`] only the command's id. Other
+    /// variants keep their [`Display`](fmt::Display) text.
     ///
     /// # Examples
     ///
@@ -307,6 +308,9 @@ impl Error {
                 "Sonarr returned an unexpected response from {endpoint}"
             )),
             Self::Io(source) => Cow::Owned(format!("I/O error: {}", source.kind())),
+            Self::CommandFailed { command_id, .. } => {
+                Cow::Owned(format!("command {command_id} failed"))
+            }
             Self::PartialBulkDelete {
                 deleted_ids,
                 source,
@@ -324,7 +328,6 @@ impl Error {
             | Self::Config(_)
             | Self::MissingApiKey
             | Self::Unsupported { .. }
-            | Self::CommandFailed { .. }
             | Self::CommandAborted { .. }
             | Self::CommandTimedOut { .. } => Cow::Owned(self.to_string()),
         }

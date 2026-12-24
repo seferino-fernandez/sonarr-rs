@@ -141,8 +141,8 @@ than Sonarr v5. Configuration errors are `Error::Config` with a typed
 
 Each variant shows its cause in its message or returns it from `source()`,
 never both, so `{:#}` with `anyhow` prints each cause once.
-`Error::public_message` gives text that is safe to show an end user: no URL,
-response body or decoder text. `Error::outcome_unknown` is true when Sonarr
+`Error::public_message` gives text that is safe to log or show an end user: no
+URL, response body or decoder text. `Error::outcome_unknown` is true when Sonarr
 may have acted on a request that failed, such as after a request timeout, a
 5xx answer, a success that could not be decoded or a partial bulk delete; it
 means nothing for a call that only reads. `Error` is non-exhaustive, so callers must allow
@@ -219,9 +219,12 @@ as they are.
 
 What the crate keeps out of logs is its own: the API key is a `SecretString` and
 no `Debug` output shows it, tracing events carry the method, route, status and
-elapsed time but no URL or body, and `Debug` leaves out model values that can be
-credentials. An `Error::Api` quotes the response body, so log its
-`public_message()` rather than the error itself.
+elapsed time but no URL or body, and `Debug` leaves out the values of provider
+fields, unknown members and most of a release, history record or host config.
+Free text such as a command or log message is printed as Sonarr sent it, and a
+`CommandRequest` prints its body, so do not log those. `Error::Api` quotes the
+response body and `Error::CommandFailed` quotes Sonarr's message, so log an
+error's `public_message()` rather than the error itself.
 
 `backups().restore` and `backups().upload_restore` never restart Sonarr: they
 return `restartRequired`, and the restored backup takes effect after

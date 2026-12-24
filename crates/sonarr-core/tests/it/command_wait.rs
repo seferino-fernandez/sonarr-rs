@@ -73,6 +73,7 @@ async fn a_failed_command_is_command_failed_with_its_message_as_sent() {
             if *id == command_id() && message == "bad apikey=a1b2"),
         "{error:?}"
     );
+    assert_eq!(error.public_message(), "command 7 failed");
 }
 
 #[tokio::test]
