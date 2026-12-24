@@ -10395,7 +10395,7 @@ expression: tools_list(false).await
         "readOnlyHint": true,
         "title": "List providers"
       },
-      "description": "List the configured providers of one kind: indexers, download clients, import lists, notifications or metadata. Secret fields are redacted",
+      "description": "List the configured providers of one kind: indexers, download clients, import lists, notifications or metadata",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -10545,7 +10545,7 @@ expression: tools_list(false).await
         "readOnlyHint": true,
         "title": "Get provider"
       },
-      "description": "Get one provider of a kind by id. Secret fields are redacted",
+      "description": "Get one provider of a kind by id",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

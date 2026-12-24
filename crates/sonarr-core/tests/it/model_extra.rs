@@ -405,28 +405,12 @@ fn series_keeps_unknown_fields_and_drops_explicit_nulls() {
 }
 
 #[test]
-fn provider_debug_masks_credentials_in_unknown_fields_and_secret_fields() {
-    let indexer: models::IndexerResource = serde_json::from_value(json!({
-        "id": 1,
-        "apiKey": "SECRET",
-        "nested": { "password": "SECRET" },
-        "fields": [{ "name": "apiKey", "privacy": "apiKey", "value": "SECRET" }]
-    }))
-    .unwrap();
-
-    let debug = format!("{indexer:?}");
-    assert!(!debug.contains("SECRET"), "{debug}");
-    assert!(debug.contains("apiKey"), "{debug}");
-}
-
-#[test]
-fn unknown_fields_debug_masks_credential_like_keys() {
+fn unknown_fields_debug_lists_names_and_no_values() {
     let tag: models::TagResource =
         serde_json::from_value(json!({ "id": 1, "token": "SECRET", "color": "blue" })).unwrap();
 
     let debug = format!("{:?}", tag.extra);
-    assert!(!debug.contains("SECRET"), "{debug}");
-    assert!(debug.contains("blue"), "{debug}");
+    assert_eq!(debug, r#"UnknownFields {"color", "token"}"#);
     assert_eq!(tag.extra.len(), 2);
     assert!(!tag.extra.is_empty());
     assert_eq!(tag.extra.iter().count(), 2);

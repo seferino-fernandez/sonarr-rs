@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// A configured import list Sonarr syncs series from.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ImportListResource {
     /// Sonarr's database id for the import list.

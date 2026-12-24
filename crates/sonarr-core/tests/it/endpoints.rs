@@ -1079,7 +1079,7 @@ async fn indexer_get_parses_fields() {
         .get(id(1))
         .await
         .unwrap();
-    // Core stays faithful: the raw secret is present, and redaction happens at display.
+    // Values are returned as Sonarr sent them.
     let fields = indexer.fields.unwrap();
     assert_eq!(fields[0].value, Some(json!("synthetic-secret-3f9a")));
     assert_eq!(only_request(&memory).path, "/api/v3/indexer/1");

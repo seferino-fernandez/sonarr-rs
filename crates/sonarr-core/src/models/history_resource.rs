@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// A single event in Sonarr's history (a grab, import, failure, or similar).
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryResource {
     /// Sonarr's database id for the history event.

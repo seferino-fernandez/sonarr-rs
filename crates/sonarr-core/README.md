@@ -3,7 +3,7 @@
 Async Rust client library for the [Sonarr](https://sonarr.tv) v3 API.
 
 Use it to drive Sonarr from Rust code: typed requests and responses, one
-error type, and credentials kept out of logs and messages. To manage Sonarr
+error type, and an API key that is never logged. To manage Sonarr
 from a terminal, use [sonarr-cli](https://docs.rs/sonarr-cli) instead; to let
 an AI agent manage it, use [sonarr-mcp](https://docs.rs/sonarr-mcp).
 
@@ -110,8 +110,7 @@ failures the same way:
   reaches the redirect target. `location` keeps only the scheme, host and port
   of the `Location` header.
 - Any other status outside 2xx is `Error::Api`. Its `ApiError` gives the
-  status and the response body, with secrets masked and cut to its first 8192
-  bytes.
+  status and the response body as Sonarr sent it, cut to its first 8192 bytes.
 - A connect, request or transfer timeout is `Error::Timeout`, naming the limit
   that elapsed. Connecting is limited to 10 seconds, a JSON request to the
   builder's `timeout` (30 seconds by default), and a download or upload to its
@@ -175,7 +174,7 @@ Sonarr runs searches, refreshes, renames and imports as queued commands.
 a typed starter such as `series_search`) and returns the queued
 `CommandResource`. `commands().wait(id, CommandWaitOptions)` polls the
 command until it finishes: `completed` returns it, `failed` is
-`Error::CommandFailed` with Sonarr's message (secrets masked), `aborted`,
+`Error::CommandFailed` with Sonarr's message, `aborted`,
 `cancelled` and `orphaned` are `Error::CommandAborted`, and a command still
 unfinished at the deadline is `Error::CommandTimedOut`.
 `CommandWaitOptions::new(timeout, poll_interval)` refuses a poll interval
@@ -206,19 +205,23 @@ Dropping `commands().wait` stops polling but leaves the command running; use
 - `requests` validates shared request inputs.
 - `models` contains the API request and response schemas; with the `v5`
   feature, `models::v5` holds the resources whose v5 schema differs from v3.
-- `redact` builds presentable output with credentials masked; `SecretString`
-  and `ExposeSecret` are re-exported from `secrecy`.
+- `SecretString` and `ExposeSecret` are re-exported from `secrecy`.
 - `error` defines the failures returned through `Result`.
 - `testing`, with the `test-util` feature, provides the in-memory transport
   and error builders for tests.
 
 ## Secrets
 
-`redact::Redacted::new(&value, client.secrets())` is the way to present a
-value: it serializes it once and masks provider secret fields, values under
-sensitive keys, credentials in strings and the configured API key.
-`SonarrClient` provider reads return secrets raw so a fetched resource can be
-resubmitted unchanged.
+The client returns every value as Sonarr sent it and never masks or changes one.
+Sonarr itself sends `********` in place of a provider's `password` and `apiKey`
+fields; other credentials, such as a key inside a release's download URL, arrive
+as they are.
+
+What the crate keeps out of logs is its own: the API key is a `SecretString` and
+no `Debug` output shows it, tracing events carry the method, route, status and
+elapsed time but no URL or body, and `Debug` leaves out model values that can be
+credentials. An `Error::Api` quotes the response body, so log its
+`public_message()` rather than the error itself.
 
 `backups().restore` and `backups().upload_restore` never restart Sonarr: they
 return `restartRequired`, and the restored backup takes effect after

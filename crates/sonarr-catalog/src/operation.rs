@@ -4,36 +4,14 @@ use std::future::Future;
 
 use serde::Serialize;
 use sonarr_core::SonarrClient;
-use sonarr_core::redact::Redacted;
 
 use crate::Spec;
-
-/// Why an operation produced no output.
-#[derive(Debug)]
-pub enum Failure {
-    /// The client call failed.
-    Core(sonarr_core::Error),
-    /// The result could not be serialized for redaction.
-    Serialize(serde_json::Error),
-}
-
-impl From<sonarr_core::Error> for Failure {
-    fn from(error: sonarr_core::Error) -> Self {
-        Self::Core(error)
-    }
-}
-
-impl From<serde_json::Error> for Failure {
-    fn from(error: serde_json::Error) -> Self {
-        Self::Serialize(error)
-    }
-}
 
 /// One Sonarr operation, declared once for every adapter.
 pub trait Operation: Sized + 'static {
     /// The typed input [`Operation::call`] takes.
     type Params: Send;
-    /// The result, before redaction.
+    /// The result, as Sonarr returned it.
     type Output: Serialize + Send;
     /// Names, policy, view and queueing.
     const SPEC: Spec;
@@ -58,20 +36,4 @@ pub trait Operation: Sized + 'static {
         client: &SonarrClient,
         params: Self::Params,
     ) -> impl Future<Output = sonarr_core::Result<Self::Output>> + Send;
-
-    /// Runs the operation and redacts its result with the client's secrets.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Failure::Core`] when the call fails and
-    /// [`Failure::Serialize`] when the result cannot be serialized.
-    fn handle(
-        client: &SonarrClient,
-        params: Self::Params,
-    ) -> impl Future<Output = Result<Redacted<Self::Output>, Failure>> + Send {
-        async move {
-            let output = Self::call(client, params).await?;
-            Ok(Redacted::new(&output, client.secrets())?)
-        }
-    }
 }

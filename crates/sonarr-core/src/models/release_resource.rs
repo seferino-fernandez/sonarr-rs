@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// A release Sonarr found on an indexer, with its parsed metadata and
 /// approval status.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReleaseResource {
     /// Sonarr's database id for the release.

@@ -183,8 +183,8 @@ const _: fn() = || {
 };
 
 impl Error {
-    /// Builds an [`Error::Api`] from a status and an already redacted and
-    /// capped message.
+    /// Builds an [`Error::Api`] from a status and an already capped
+    /// message.
     pub(crate) fn api(status: u16, message: String) -> Self {
         Self::Api(ApiError { status, message })
     }
@@ -337,7 +337,7 @@ impl Error {
     ///
     /// It is the body's `message`, `detail` or `error`, or the
     /// `errorMessage` of each entry of its `errors` list or of the body
-    /// itself, with credentials masked and cut to 1024 bytes. `None` when the
+    /// itself, as Sonarr wrote it, cut to 1024 bytes. `None` when the
     /// body holds none of them, and for every other error.
     ///
     /// # Examples
@@ -369,7 +369,6 @@ impl Error {
                     .collect();
                 (!messages.is_empty()).then(|| messages.join("; "))
             })?;
-        let message = crate::redact::redact_text(&message);
         let end = message.floor_char_boundary(VALIDATION_MESSAGE_LIMIT);
         message.get(..end).map(str::to_owned)
     }
@@ -500,13 +499,15 @@ fn transport_cause(error: &(dyn std::error::Error + 'static)) -> TransportCause 
 
 /// A non-success response that no other [`enum@Error`] variant describes.
 ///
-/// Only the client builds one, after masking secrets in the response body
-/// and cutting it to its first 8192 bytes:
+/// It quotes the response body as Sonarr sent it, so its `Display` and
+/// `Debug` text can hold whatever the body held; log
+/// [`Error::public_message`] instead. Only the client builds one, after
+/// cutting the body to its first 8192 bytes:
 ///
 /// ```compile_fail,E0451
 /// let error = sonarr_core::error::ApiError {
 ///     status: 500,
-///     message: String::from("unmasked body"),
+///     message: String::from("body"),
 /// };
 /// ```
 #[derive(Debug, Clone)]
@@ -521,8 +522,8 @@ impl ApiError {
         self.status
     }
 
-    /// The response body as text, with secrets masked, cut to its first 8192
-    /// bytes and marked `… (truncated)` when longer.
+    /// The response body as text, cut to its first 8192 bytes and
+    /// marked `… (truncated)` when longer.
     pub fn message(&self) -> &str {
         &self.message
     }

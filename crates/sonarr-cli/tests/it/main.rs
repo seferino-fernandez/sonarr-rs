@@ -7,7 +7,7 @@ mod common;
 mod confirm;
 mod globals;
 mod in_process;
-mod masking;
+mod passthrough;
 mod profiles;
 mod providers;
 mod receipts;

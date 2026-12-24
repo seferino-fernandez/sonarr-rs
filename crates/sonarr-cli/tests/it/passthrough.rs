@@ -1,5 +1,4 @@
-//! Provider secret masking in every output format, and the `metadata`
-//! commands.
+//! Output carries every value as Sonarr sent it, and the `metadata` commands.
 
 use predicates::str::{contains, diff};
 use serde_json::json;
@@ -30,107 +29,101 @@ fn metadata_get(resource: &serde_json::Value, format: &str) -> String {
     run_against(&memory, &["--output", format, "metadata", "get", "1"])
 }
 
-/// Asserts `<command> get 1` and `<command> list` mask both a `password` and an
-/// `apiKey` privacy field of `resource`, served at `/api/v3/endpoint`, in
-/// every output format.
-fn provider_get_and_list_mask_in_all_formats(
-    command: &str,
-    endpoint: &str,
-    mut resource: serde_json::Value,
-) -> anyhow::Result<()> {
-    resource
-        .as_object_mut()
-        .ok_or_else(|| anyhow::anyhow!("provider fixture must be an object"))?
-        .insert("id".into(), json!(1));
-    // Exercise both privacy values at the display boundary, including metadata
-    // implementations whose fields may evolve independently of the CLI.
-    resource
-        .get_mut("fields")
-        .and_then(serde_json::Value::as_array_mut)
-        .ok_or_else(|| anyhow::anyhow!("provider fixture must contain fields"))?
-        .extend([
-            json!({"order": 100, "name": "password", "label": "Password",
-            "privacy": "password", "value": "provider-password-regression-secret"}),
-            json!({"order": 101, "name": "apiKey", "label": "API Key",
-            "privacy": "apiKey", "value": "provider-apikey-regression-secret"}),
-        ]);
-    let memory = memory();
-    memory.respond(Method::GET, "/api/v3/{kind}/{id}", 200, resource.clone());
-    memory.respond(Method::GET, "/api/v3/{kind}", 200, json!([resource]));
-    for format in ["json", "csv", "table"] {
-        for operation in ["get", "list"] {
-            let mut args = vec!["--output", format, command, operation];
-            if operation == "get" {
-                args.push("1");
-            }
-            let stdout = run_against(&memory, &args);
-            anyhow::ensure!(!stdout.contains("provider-password-regression-secret"));
-            anyhow::ensure!(!stdout.contains("provider-apikey-regression-secret"));
-            if operation == "get" || format == "json" {
-                anyhow::ensure!(
-                    stdout.contains("********"),
-                    "{command} {operation} {format}: {stdout}"
+/// Values that look like credentials in every place a provider can hold one.
+fn credential_fields() -> serde_json::Value {
+    json!([
+        {"order": 100, "name": "password", "label": "Password", "privacy": "password",
+         "value": "value-password"},
+        {"order": 101, "name": "apiKey", "label": "API Key", "privacy": "apiKey",
+         "value": "value-api-key"},
+        {"order": 102, "name": "username", "label": "Username", "privacy": "userName",
+         "value": "value-user"},
+        {"order": 103, "name": "accessToken", "label": "Token", "privacy": "normal",
+         "value": "value-token"},
+        {"order": 104, "name": "feedUrl", "label": "Feed", "privacy": "normal",
+         "value": "https://user:pw@t.example/rss?passkey=value-passkey"},
+        {"order": 105, "name": "headers", "label": "Headers", "privacy": "normal",
+         "value": [{"key": "Authorization", "value": "Bearer value-header"}]}
+    ])
+}
+
+/// Every provider command prints `get`, `list` and `schema` values exactly as
+/// Sonarr sent them.
+#[test]
+fn provider_reads_print_every_value_as_sonarr_sent_it() {
+    for (command, mut resource) in [
+        ("indexers", indexer_with_secret()),
+        ("download-clients", indexer_with_secret()),
+        ("notifications", notification_with_secret()),
+        ("import-lists", import_list_with_secret()),
+        ("metadata", metadata_fixture()),
+    ] {
+        resource["fields"] = credential_fields();
+        resource["password"] = json!("value-extra");
+        let memory = memory();
+        memory.respond(Method::GET, "/api/v3/{kind}/{id}", 200, resource.clone());
+        memory.respond(Method::GET, "/api/v3/{kind}", 200, json!([resource]));
+        memory.respond(Method::GET, "/api/v3/{kind}/schema", 200, json!([resource]));
+        let run = |format: &str, args: &[&str]| {
+            run_against(&memory, &[&["--output", format, command], args].concat())
+        };
+
+        let get: serde_json::Value = serde_json::from_str(&run("json", &["get", "1"])).unwrap();
+        for key in ["fields", "password"] {
+            assert_eq!(get[key], resource[key], "{command} get");
+        }
+        for operation in ["list", "schema"] {
+            let items: serde_json::Value =
+                serde_json::from_str(&run("json", &[operation])).unwrap();
+            assert_eq!(
+                items[0]["fields"], resource["fields"],
+                "{command} {operation}"
+            );
+        }
+        for format in ["csv", "table"] {
+            let stdout = run(format, &["get", "1"]);
+            assert!(!stdout.contains("********"), "{command} {format}: {stdout}");
+            for value in [
+                "value-password",
+                "value-user",
+                "value-token",
+                "value-passkey",
+            ] {
+                assert!(
+                    stdout.contains(value),
+                    "{command} {format} {value}: {stdout}"
                 );
             }
         }
     }
-    let get = format!("GET /api/v3/{endpoint}/1");
-    let list = format!("GET /api/v3/{endpoint}");
-    let expected = [
-        get.clone(),
-        list.clone(),
-        get.clone(),
-        list.clone(),
-        get,
-        list,
-    ];
-    anyhow::ensure!(sent(&memory) == expected, "sent {:?}", sent(&memory));
-    Ok(())
 }
 
+/// Release URLs and guids, which can hold an indexer key, are printed as sent,
+/// so a guid copied from the output can be grabbed.
 #[test]
-fn indexer_get_and_list_mask_all_formats() {
-    provider_get_and_list_mask_in_all_formats("indexers", "indexer", indexer_with_secret())
-        .unwrap();
-}
-
-#[test]
-fn download_client_get_and_list_mask_all_formats() {
-    provider_get_and_list_mask_in_all_formats(
-        "download-clients",
-        "downloadclient",
-        json!({
-            "id": 1, "name": "SABnzbd", "implementation": "Sabnzbd",
-            "configContract": "SabnzbdSettings", "enable": true,
-            "protocol": "usenet", "priority": 1, "tags": [], "fields": []
-        }),
-    )
-    .unwrap();
-}
-
-#[test]
-fn notification_get_and_list_mask_all_formats() {
-    provider_get_and_list_mask_in_all_formats(
-        "notifications",
-        "notification",
-        notification_with_secret(),
-    )
-    .unwrap();
-}
-
-#[test]
-fn import_list_get_and_list_mask_all_formats() {
-    provider_get_and_list_mask_in_all_formats(
-        "import-lists",
-        "importlist",
-        import_list_with_secret(),
-    )
-    .unwrap();
-}
-
-#[test]
-fn metadata_get_and_list_mask_all_formats() {
-    provider_get_and_list_mask_in_all_formats("metadata", "metadata", metadata_fixture()).unwrap();
+fn releases_print_urls_and_guids_as_sonarr_sent_them() {
+    let url = "https://indexer.example/api?t=get&id=1&apikey=value-api-key";
+    let memory = memory();
+    memory.respond(
+        Method::GET,
+        "/api/v3/release",
+        200,
+        json!([{"guid": url, "downloadUrl": url, "indexerId": 1, "title": "Show S01E01"}]),
+    );
+    let stdout = run_against(
+        &memory,
+        &[
+            "--output",
+            "json",
+            "releases",
+            "search",
+            "--episode-id",
+            "1",
+        ],
+    );
+    let releases: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(releases[0]["guid"], url);
+    assert_eq!(releases[0]["downloadUrl"], url);
 }
 
 #[test]

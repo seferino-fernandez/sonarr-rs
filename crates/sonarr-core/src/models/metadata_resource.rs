@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// A metadata provider (e.g. writes `.nfo` files or images for a media
 /// center).
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MetadataResource {
     /// Sonarr's database id for the metadata provider.

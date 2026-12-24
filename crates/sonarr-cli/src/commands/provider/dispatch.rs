@@ -95,31 +95,28 @@ pub(crate) async fn run<'a, K: CliProvider>(
     request: Request<'a, K>,
     client: &SonarrClient,
 ) -> crate::error::Result<Outcome<'a>> {
-    let secrets = client.secrets().clone();
     Ok(match request {
         Request::Create { value, force_save } => {
             let created = providers::Create::<K>::call(client, (value, force_save)).await?;
-            Outcome::detail(move |format, out| render_get::<K>(&created, &secrets, format, out))
+            Outcome::detail(move |format, out| render_get::<K>(&created, format, out))
         }
         Request::Update { value, force_save } => {
             let updated = providers::Update::<K>::call(client, (value, force_save)).await?;
-            Outcome::detail(move |format, out| render_get::<K>(&updated, &secrets, format, out))
+            Outcome::detail(move |format, out| render_get::<K>(&updated, format, out))
         }
         Request::Other(operation) => match operation {
             Operation::List => {
                 let values = providers::List::<K>::call(client, ()).await?;
-                Outcome::list(move |format, out| {
-                    render_summary::<K>(&values, &secrets, format, out)
-                })
+                Outcome::list(move |format, out| render_summary::<K>(&values, format, out))
             }
             Operation::Get(id) => {
                 let value = providers::Get::<K>::call(client, id).await?;
-                Outcome::detail(move |format, out| render_get::<K>(&value, &secrets, format, out))
+                Outcome::detail(move |format, out| render_get::<K>(&value, format, out))
             }
             Operation::Schema(implementation) => {
                 let templates = providers::Schema::<K>::call(client, None).await?;
                 Outcome::list(move |format, out| {
-                    render_schema::<K>(&templates, implementation, &secrets, format, out)
+                    render_schema::<K>(&templates, implementation, format, out)
                 })
             }
             Operation::Test(id) => {
@@ -171,13 +168,10 @@ pub(crate) trait RunBulk<'a, K: CliProvider> {
 
 impl<'a, K: CliBulkProvider> RunBulk<'a, K> for BulkRequest<'a, K> {
     async fn run(self, client: &SonarrClient) -> crate::error::Result<Outcome<'a>> {
-        let secrets = client.secrets().clone();
         Ok(match self {
             Self::Edit(args) => {
                 let values = providers::BulkEdit::<K>::call(client, args.to_request()?).await?;
-                Outcome::list(move |format, out| {
-                    render_summary::<K>(&values, &secrets, format, out)
-                })
+                Outcome::list(move |format, out| render_summary::<K>(&values, format, out))
             }
             Self::Delete(ids) => {
                 providers::BulkDelete::<K>::call(client, ids.to_vec()).await?;

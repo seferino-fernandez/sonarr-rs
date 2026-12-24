@@ -22,7 +22,7 @@ provider_command!(
         " List configured download clients."
     ],
     [
-        " Show one download client by id (secret fields redacted)."
+        " Show one download client by id."
     ], " Download client id.",
     [
         " List available download-client implementations; filter for one template."

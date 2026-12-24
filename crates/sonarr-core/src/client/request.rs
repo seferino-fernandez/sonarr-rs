@@ -59,8 +59,9 @@ impl SonarrClient {
 
 /// A raw request built by [`SonarrClient::request`].
 ///
-/// Add query pairs and a JSON body, then await one of the send methods.
-#[derive(Debug)]
+/// Add query pairs and a JSON body, then await one of the send methods. Its
+/// `Debug` shows the method and path only, because the query and body can carry
+/// credentials.
 #[must_use = "a request sends nothing until a send method is awaited"]
 pub struct Request<'a> {
     client: &'a SonarrClient,
@@ -68,6 +69,16 @@ pub struct Request<'a> {
     segments: Vec<String>,
     query: Vec<(String, String)>,
     body: Option<serde_json::Result<serde_json::Value>>,
+}
+
+impl std::fmt::Debug for Request<'_> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Request")
+            .field("method", &self.method)
+            .field("segments", &self.segments)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Request<'_> {

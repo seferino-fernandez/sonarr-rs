@@ -57,13 +57,13 @@ exit 0
     "fields": [
       {
         "name": "authUser",
-        "value": "********",
+        "value": "operator",
         "privacy": "userName"
       },
       {
         "name": "apiKey",
         "label": "API Key",
-        "value": "********",
+        "value": "synthetic-token",
         "privacy": "apiKey"
       }
     ],

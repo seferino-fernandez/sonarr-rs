@@ -103,7 +103,7 @@ fn tool<O: McpOperation>() -> Option<Tool> {
 }
 
 /// Decodes the arguments of operation `O`, checks them, and builds the call
-/// that runs it and redacts its result once.
+/// that runs it.
 fn prepare<O: McpOperation>(tools: &AppTools, arguments: Value) -> Result<Prepared<'_>, String> {
     let refuse = |reason: String| format!("invalid_arguments: {reason}");
     let args = decode::<O::Args>(arguments).map_err(refuse)?;
@@ -113,7 +113,7 @@ fn prepare<O: McpOperation>(tools: &AppTools, arguments: Value) -> Result<Prepar
         match O::call(&tools.client, params).await {
             Ok(output) => {
                 let result = O::result(output, shape);
-                ToolOutput::new(&result, tools.client.secrets())
+                ToolOutput::new(&result)
                     .into_result()
                     .unwrap_or_else(ToolError::into_result)
             }

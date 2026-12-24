@@ -23,7 +23,6 @@ use tokio::io::{AsyncWrite, AsyncWriteExt};
 use url::Url;
 
 use crate::error::{ConfigError, DEFAULT_RETRY_AFTER_SECS, DeserializationError, TimeoutKind};
-use crate::redact::Secrets;
 use crate::request_spec::{Body, RequestSpec};
 use crate::{Error, Result};
 use secrecy::{ExposeSecret, SecretString};
@@ -228,8 +227,6 @@ enum Backend {
 pub(crate) struct Transport {
     base: BaseUrl,
     backend: Backend,
-    /// Holds the API key so error bodies that echo it can be redacted.
-    secrets: Secrets,
     limits: Limits,
 }
 
@@ -277,7 +274,6 @@ impl Transport {
         Ok(Self {
             base,
             backend,
-            secrets: Secrets::new(api_key.clone()),
             limits,
         })
     }
@@ -285,11 +281,6 @@ impl Transport {
     /// The configured base URL.
     pub(crate) fn base_url(&self) -> &BaseUrl {
         &self.base
-    }
-
-    /// The literal secrets output from this client is masked against.
-    pub(crate) const fn secrets(&self) -> &Secrets {
-        &self.secrets
     }
 
     /// Sends `spec` under the request timeout and returns its response when
@@ -383,11 +374,8 @@ impl Transport {
         if status == StatusCode::FORBIDDEN {
             return Error::Forbidden;
         }
-        // Reading past the cap by the key's length lets a key that straddles
-        // the cut be masked whole before the text is cut.
-        let cap = MAX_ERROR_BODY_BYTES.saturating_add(self.secrets.longest());
-        match read_capped(response, cap).await {
-            Ok(body) => Error::api(status.as_u16(), error_message(&body, &self.secrets)),
+        match read_capped(response, MAX_ERROR_BODY_BYTES).await {
+            Ok(body) => Error::api(status.as_u16(), error_message(&body)),
             Err(error) => error,
         }
     }
@@ -635,9 +623,9 @@ async fn read_capped(mut response: Response, cap: usize) -> Result<Vec<u8>> {
 }
 
 /// The [`Error::Api`] message for an error body read by [`read_capped`]:
-/// lossy UTF-8 with secrets redacted, cut to [`MAX_ERROR_BODY_BYTES`] on a
-/// character boundary and marked when the body was longer.
-fn error_message(body: &[u8], secrets: &Secrets) -> String {
+/// lossy UTF-8, cut to [`MAX_ERROR_BODY_BYTES`] on a character boundary and
+/// marked when the body was longer.
+fn error_message(body: &[u8]) -> String {
     let truncated = body.len() > MAX_ERROR_BODY_BYTES;
     let mut bytes = body;
     if truncated
@@ -647,8 +635,7 @@ fn error_message(body: &[u8], secrets: &Secrets) -> String {
         // The read stopped inside a multi-byte character; drop its start.
         bytes = bytes.get(..error.valid_up_to()).unwrap_or_default();
     }
-    let text = String::from_utf8_lossy(bytes);
-    let mut message = secrets.redact_text(&text).into_owned();
+    let mut message = String::from_utf8_lossy(bytes).into_owned();
     if truncated {
         message.truncate(message.floor_char_boundary(MAX_ERROR_BODY_BYTES));
         message.push_str(TRUNCATION_MARKER);

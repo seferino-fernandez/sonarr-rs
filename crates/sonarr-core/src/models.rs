@@ -6,7 +6,7 @@
 //! [`SeriesResource`] and
 //! [`EpisodeResource`].
 
-mod redacted_debug;
+mod quiet_debug;
 mod wire_enum;
 
 #[cfg(feature = "v5")]

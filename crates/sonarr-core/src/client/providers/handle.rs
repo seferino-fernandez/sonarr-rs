@@ -5,20 +5,21 @@ use std::fmt::{self, Debug};
 use std::marker::PhantomData;
 
 use super::test_results::{fill_names, provider_test, provider_test_all};
+use super::write_guard::{
+    provider_has_masked_field, refuse_case_variant_provider_keys,
+    refuse_exact_provider_keys_in_extra, refuse_masked_provider_secret_with_changed_settings,
+    reject_masked_fields,
+};
 use super::{
     BulkProviderKind, ProviderKind, ProviderResource, ProviderTestAllResult, ProviderTestResult,
 };
-use crate::client::{Query, SonarrClient, reject_masked_fields, require_id, resource_not_found};
-use crate::redact::{
-    provider_has_masked_field, refuse_case_variant_provider_keys,
-    refuse_exact_provider_keys_in_extra, refuse_masked_provider_secret_with_changed_settings,
-    refuse_unrestorable_masked_fields,
-};
+use crate::client::{Query, SonarrClient, require_id, resource_not_found};
 use crate::request_spec::spec;
 use crate::requests::{self, ProviderBulkEdit};
 use crate::{Error, Result, models};
 
-/// A borrowed client for one provider kind. Reads preserve secret values.
+/// A borrowed client for one provider kind. Reads return every value as Sonarr
+/// sent it.
 pub struct Providers<'a, K: ProviderKind> {
     client: &'a SonarrClient,
     kind: PhantomData<fn() -> K>,
@@ -49,8 +50,8 @@ impl SonarrClient {
     }
 }
 impl<K: ProviderKind> Providers<'_, K> {
-    /// Lists all configured providers. Secrets are returned raw; present them
-    /// through [`Redacted`](crate::redact::Redacted).
+    /// Lists all configured providers. Every value is returned as Sonarr sent
+    /// it, which is `********` for `password` and `apiKey` fields.
     ///
     /// # Errors
     ///
@@ -103,15 +104,15 @@ impl<K: ProviderKind> Providers<'_, K> {
     /// `forceSave=true` is sent so Sonarr saves even when its connection test
     /// fails; otherwise the parameter is omitted.
     ///
-    /// A field whose value is [`REDACTION_MASK`](crate::redact::REDACTION_MASK) is
-    /// rejected: a create has no stored secret for Sonarr to restore, so the
-    /// real secret must be copied in first.
+    /// A field whose value is `********`, which Sonarr sends in place of a
+    /// stored secret, is rejected: a create has no stored secret for Sonarr to
+    /// keep, so the real one must be copied in first.
     ///
     /// # Errors
     ///
     /// See [errors](crate#errors). Returns [`Error::InvalidInput`]
     /// without sending a request when
-    /// any field value is the redaction mask; the message names each such
+    /// any field value is that mask; the message names each such
     /// field.
     /// Sonarr's HTTP 400 validation-failure array is returned as the raw body.
     pub async fn create(
@@ -119,7 +120,7 @@ impl<K: ProviderKind> Providers<'_, K> {
         mut resource: K::Resource,
         force_save: models::ForceSave,
     ) -> Result<K::Resource> {
-        reject_masked_fields(K::NOUN, Some(resource.fields()))?;
+        reject_masked_fields(K::NOUN, resource.fields())?;
         resource.set_id(None);
         let query = Query::default().opt("forceSave", force_save.is_yes().then_some(true));
         self.client
@@ -137,10 +138,9 @@ impl<K: ProviderKind> Providers<'_, K> {
     /// [`ForceSave::Yes`](models::ForceSave::Yes), `forceSave=true` is sent;
     /// otherwise the parameter is omitted.
     ///
-    /// Field values are sent as given. A secret field holding
-    /// [`REDACTION_MASK`](crate::redact::REDACTION_MASK) is sent as the mask, and
-    /// Sonarr keeps the stored secret for it, so a fetched and redacted
-    /// provider can be edited and resubmitted.
+    /// Field values are sent as given. Sonarr returns `********` in place of a
+    /// `password` or `apiKey` value and keeps the stored secret when that mask
+    /// is sent back, so a fetched provider can be edited and resubmitted.
     ///
     /// When a field holds the mask, the stored provider is fetched first. A
     /// masked field the stored provider marks `password` or `apiKey` keeps its
@@ -164,10 +164,7 @@ impl<K: ProviderKind> Providers<'_, K> {
     /// Returns [`Error::InvalidInput`] without sending the update when
     /// a masked secret is kept while another setting changed (after the GET of the
     /// stored provider); that message names the secret fields and changed keys
-    /// but no values. Returns [`Error::InvalidInput`] without sending the
-    /// update when the mask is sent for a stored field that output presents
-    /// masked but Sonarr does not restore, such as a `userName` field; that
-    /// message names those fields. Returns
+    /// but no values. Returns
     /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     /// Sonarr's HTTP 400 validation-failure array is returned as the raw body.
     pub async fn update(
@@ -291,6 +288,5 @@ where
         return Ok(());
     }
     let stored = stored().await?;
-    refuse_unrestorable_masked_fields(outgoing, &stored)?;
     refuse_masked_provider_secret_with_changed_settings(outgoing, &stored)
 }

@@ -8,7 +8,8 @@ use serde_json::{Map, Value};
 /// The properties serialize back unchanged next to the typed fields, so a
 /// resource read from Sonarr and saved again keeps settings a newer Sonarr
 /// added. They are not typed API: their names and values can change with the
-/// server version. `Debug` output masks credential-like values.
+/// server version. `Debug` output lists the names only, because a value can be
+/// a credential.
 ///
 /// Resources fill this only by deserialization, which never puts a property
 /// the resource models into it. There is deliberately no conversion from a
@@ -81,15 +82,6 @@ impl UnknownFields {
     pub(crate) fn remove(&mut self, key: &str) -> Option<Value> {
         self.0.remove(key)
     }
-
-    /// Masks credential-like values in place, leaving typed fields alone.
-    pub(crate) fn scrub_secrets(&mut self) {
-        let mut value = Value::Object(std::mem::take(&mut self.0));
-        crate::redact::redact_json(&mut value, &crate::redact::Secrets::default());
-        if let Value::Object(properties) = value {
-            self.0 = properties;
-        }
-    }
 }
 
 impl<'a> IntoIterator for &'a UnknownFields {
@@ -103,11 +95,7 @@ impl<'a> IntoIterator for &'a UnknownFields {
 
 impl std::fmt::Debug for UnknownFields {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut scrubbed = self.clone();
-        scrubbed.scrub_secrets();
-        formatter
-            .debug_tuple("UnknownFields")
-            .field(&scrubbed.0)
-            .finish()
+        formatter.write_str("UnknownFields ")?;
+        formatter.debug_set().entries(self.0.keys()).finish()
     }
 }

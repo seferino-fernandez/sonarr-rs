@@ -101,7 +101,7 @@ fn serving(route: &str, body: serde_json::Value) -> InMemory {
 }
 
 #[test]
-fn notifications_list_redacts_secrets() {
+fn notifications_list_shows_values_as_sent() {
     let memory = serving("/api/v3/{kind}", json!([notification_with_secret()]));
 
     sonarr()
@@ -109,17 +109,12 @@ fn notifications_list_redacts_secrets() {
         .args(["--output", "json", "notifications", "list"])
         .assert()
         .success()
-        .stdout(
-            contains(NOTIFICATION_SECRET)
-                .not()
-                .and(contains("********"))
-                .and(contains("visible-user-key")),
-        );
+        .stdout(contains(NOTIFICATION_SECRET).and(contains("visible-user-key")));
     assert_eq!(sent(&memory), ["GET /api/v3/notification"]);
 }
 
 #[test]
-fn notifications_get_redacts_secrets() {
+fn notifications_get_shows_values_as_sent() {
     let memory = serving("/api/v3/{kind}/{id}", notification_with_secret());
 
     sonarr()
@@ -127,17 +122,12 @@ fn notifications_get_redacts_secrets() {
         .args(["--output", "json", "notifications", "get", "4"])
         .assert()
         .success()
-        .stdout(
-            contains(NOTIFICATION_SECRET)
-                .not()
-                .and(contains("********"))
-                .and(contains("visible-user-key")),
-        );
+        .stdout(contains(NOTIFICATION_SECRET).and(contains("visible-user-key")));
     assert_eq!(sent(&memory), ["GET /api/v3/notification/4"]);
 }
 
 #[test]
-fn notifications_schema_redacts_secrets() {
+fn notifications_schema_shows_values_as_sent() {
     let memory = serving("/api/v3/{kind}/schema", json!([notification_with_secret()]));
 
     sonarr()
@@ -145,17 +135,12 @@ fn notifications_schema_redacts_secrets() {
         .args(["--output", "json", "notifications", "schema"])
         .assert()
         .success()
-        .stdout(
-            contains(NOTIFICATION_SECRET)
-                .not()
-                .and(contains("********"))
-                .and(contains("visible-user-key")),
-        );
+        .stdout(contains(NOTIFICATION_SECRET).and(contains("visible-user-key")));
     assert_eq!(sent(&memory), ["GET /api/v3/notification/schema"]);
 }
 
 #[test]
-fn notifications_schema_implementation_redacts_secrets() {
+fn notifications_schema_implementation_shows_values_as_sent() {
     let memory = serving("/api/v3/{kind}/schema", json!([notification_with_secret()]));
 
     sonarr()
@@ -170,12 +155,7 @@ fn notifications_schema_implementation_redacts_secrets() {
         ])
         .assert()
         .success()
-        .stdout(
-            contains(NOTIFICATION_SECRET)
-                .not()
-                .and(contains("********"))
-                .and(contains("visible-user-key")),
-        );
+        .stdout(contains(NOTIFICATION_SECRET).and(contains("visible-user-key")));
     assert_eq!(sent(&memory), ["GET /api/v3/notification/schema"]);
 }
 
@@ -193,9 +173,7 @@ fn import_lists_help_lists_operations() {
                 .and(is_match(r"(?m)^\s+test\b").unwrap())
                 .and(is_match(r"(?m)^\s+test-all\b").unwrap())
                 .and(is_match(r"(?m)^\s+delete\b").unwrap())
-                .and(contains(
-                    "List configured import lists (secret fields redacted)",
-                )),
+                .and(contains("List configured import lists")),
         );
 }
 
@@ -264,7 +242,7 @@ fn exclusions_bulk_delete_zero_id_is_rejected_before_configuration_access() {
 }
 
 #[test]
-fn import_lists_list_get_and_schema_redact_secrets() {
+fn import_lists_list_get_and_schema_show_values_as_sent() {
     let cases: [(&str, &str, serde_json::Value, &[&str]); 4] = [
         (
             "/api/v3/{kind}",
@@ -301,16 +279,9 @@ fn import_lists_list_get_and_schema_redact_secrets() {
         let mut full = vec!["--output", "json"];
         full.extend_from_slice(args);
         let stdout = run_against(&memory, &full);
-        assert!(
-            !stdout.contains(IMPORT_LIST_SECRET),
-            "{args:?} leaked: {stdout}"
-        );
-        assert!(stdout.contains("********"), "{args:?} not masked: {stdout}");
-        assert!(
-            !stdout.contains("masked-auth-user"),
-            "{args:?} leaked: {stdout}"
-        );
-        assert!(stdout.contains("visible-list-name"), "{args:?}: {stdout}");
+        for value in [IMPORT_LIST_SECRET, "auth-user", "visible-list-name"] {
+            assert!(stdout.contains(value), "{args:?} {value}: {stdout}");
+        }
         assert_eq!(sent(&memory), [format!("GET {api_path}")], "{args:?}");
     }
 }

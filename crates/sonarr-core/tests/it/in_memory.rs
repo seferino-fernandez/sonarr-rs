@@ -223,10 +223,6 @@ async fn the_builder_defaults_and_keeps_what_was_set() {
         .build()
         .unwrap();
     assert!(format!("{defaulted:?}").contains("http://sonarr.test/"));
-    assert_eq!(
-        defaulted.secrets().redact_text("in-memory-api-key"),
-        "********"
-    );
 
     let prefixed = SonarrClient::builder()
         .base_url("http://h/sonarr")
@@ -234,7 +230,6 @@ async fn the_builder_defaults_and_keeps_what_was_set() {
         .in_memory(memory.clone())
         .build()
         .unwrap();
-    assert_eq!(prefixed.secrets().redact_text("explicit-key"), "********");
     prefixed.backups().delete(id::<BackupId>(5)).await.unwrap();
     let [request] = memory.requests().try_into().unwrap();
     assert_eq!(request.path, "/sonarr/api/v3/system/backup/5");

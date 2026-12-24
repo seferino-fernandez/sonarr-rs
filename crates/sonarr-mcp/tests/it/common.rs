@@ -16,7 +16,7 @@ use tokio::io::{
     AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines, ReadHalf, WriteHalf,
 };
 
-/// The API key every test client sends, and so the one redaction masks.
+/// The API key every test client sends.
 pub(crate) const API_KEY: &str = "test-key";
 
 /// The first protocol version whose requests carry their own client

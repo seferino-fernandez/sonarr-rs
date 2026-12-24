@@ -188,15 +188,6 @@ impl From<serde_json::Error> for CliError {
     }
 }
 
-impl From<sonarr_catalog::Failure> for CliError {
-    fn from(failure: sonarr_catalog::Failure) -> Self {
-        match failure {
-            sonarr_catalog::Failure::Core(error) => Self::Core(error),
-            sonarr_catalog::Failure::Serialize(error) => Self::from(error),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -266,7 +257,7 @@ mod tests {
     fn a_rejection_shows_sonarrs_reason_and_nothing_else_of_the_body() {
         let body = r#"[{"propertyName": "Path", "errorMessage": "Path is invalid at http://x/?apikey=hunter2", "attemptedValue": "SENTINEL"}]"#;
         let rejected = || sonarr_core::testing::api_error(400, body);
-        let reason = "Sonarr API request failed with status 400: Path is invalid at http://x/?apikey=********";
+        let reason = "Sonarr API request failed with status 400: Path is invalid at http://x/?apikey=hunter2";
         assert_eq!(
             reported(&CliError::Core(rejected())),
             format!("sonarr: {reason}\n")

@@ -255,7 +255,7 @@ impl Family for Indexer {
             mcp: none,
         },
         get: adapters! {
-            cli: ("indexers", "get", "Show one indexer by id (secret fields redacted)"),
+            cli: ("indexers", "get", "Show one indexer by id"),
             mcp: none,
         },
         schema: adapters! {
@@ -319,7 +319,7 @@ impl Family for DownloadClient {
             mcp: none,
         },
         get: adapters! {
-            cli: ("download-clients", "get", "Show one download client by id (secret fields redacted)"),
+            cli: ("download-clients", "get", "Show one download client by id"),
             mcp: none,
         },
         schema: adapters! {
@@ -379,11 +379,11 @@ impl BulkFamily for DownloadClient {
 impl Family for ImportList {
     const FACES: Faces = Faces {
         list: adapters! {
-            cli: ("import-lists", "list", "List configured import lists (secret fields redacted)"),
+            cli: ("import-lists", "list", "List configured import lists"),
             mcp: none,
         },
         get: adapters! {
-            cli: ("import-lists", "get", "Show one import list by id (secret fields redacted)"),
+            cli: ("import-lists", "get", "Show one import list by id"),
             mcp: none,
         },
         schema: adapters! {
@@ -447,7 +447,7 @@ impl Family for Notification {
             mcp: none,
         },
         get: adapters! {
-            cli: ("notifications", "get", "Show one notification by id (secret fields redacted)"),
+            cli: ("notifications", "get", "Show one notification by id"),
             mcp: none,
         },
         schema: adapters! {
@@ -498,7 +498,7 @@ impl Family for Metadata {
             mcp: none,
         },
         get: adapters! {
-            cli: ("metadata", "get", "Show one metadata provider by id (secret fields redacted)"),
+            cli: ("metadata", "get", "Show one metadata provider by id"),
             mcp: none,
         },
         schema: adapters! {
@@ -708,7 +708,7 @@ pub mod any {
             mcp: (
                 "sonarr_list_providers",
                 "List providers",
-                "List the configured providers of one kind: indexers, download clients, import lists, notifications or metadata. Secret fields are redacted"
+                "List the configured providers of one kind: indexers, download clients, import lists, notifications or metadata"
             ),
             policy: READ,
             view: PROVIDERS,
@@ -725,7 +725,7 @@ pub mod any {
             mcp: (
                 "sonarr_get_provider",
                 "Get provider",
-                "Get one provider of a kind by id. Secret fields are redacted"
+                "Get one provider of a kind by id"
             ),
             policy: READ,
             view: PROVIDERS,

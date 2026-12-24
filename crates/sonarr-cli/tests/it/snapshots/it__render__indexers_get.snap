@@ -11,7 +11,7 @@ Newznab   id 1   Newznab   Usenet   RSS Enabled
 Fields
   URL         https://indexer.example
   API Path    /api
-  API Key     ********
+  API Key     indexer-key-5d2e
   Categories  5030, 5040
 ␄
 --- stderr
@@ -31,7 +31,7 @@ $ sonarr --yes --output csv indexers get 1
 exit 0
 --- stdout
 ID,Name,Implementation,Protocol,Priority,Enabled (RSS),baseUrl,apiPath,apiKey,categories
-1,Newznab,Newznab,Usenet,25,true,https://indexer.example,/api,********,"5030, 5040"
+1,Newznab,Newznab,Usenet,25,true,https://indexer.example,/api,indexer-key-5d2e,"5030, 5040"
 ␄
 --- stderr
 ␄
@@ -78,7 +78,7 @@ exit 0
       "order": 2,
       "name": "apiKey",
       "label": "API Key",
-      "value": "********",
+      "value": "indexer-key-5d2e",
       "type": "textbox",
       "advanced": false,
       "privacy": "apiKey",

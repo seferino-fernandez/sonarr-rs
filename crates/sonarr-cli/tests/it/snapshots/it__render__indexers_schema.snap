@@ -79,7 +79,7 @@ exit 0
         "order": 2,
         "name": "apiKey",
         "label": "API Key",
-        "value": "********",
+        "value": "indexer-key-5d2e",
         "type": "textbox",
         "advanced": false,
         "privacy": "apiKey",

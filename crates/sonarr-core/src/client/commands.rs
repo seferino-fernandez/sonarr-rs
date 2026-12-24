@@ -6,7 +6,6 @@ use std::time::Duration;
 use serde::Serialize;
 
 use super::{SonarrClient, resource_not_found};
-use crate::redact::Secrets;
 use crate::request_spec::spec;
 use crate::requests::CommandRequest;
 use crate::{Error, Result, models};
@@ -159,8 +158,8 @@ impl Commands<'_> {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::CommandFailed`] with Sonarr's message, secrets
-    /// masked, when the command failed; [`Error::CommandAborted`] when it was
+    /// Returns [`Error::CommandFailed`] with Sonarr's message when
+    /// the command failed; [`Error::CommandAborted`] when it was
     /// aborted, cancelled or orphaned; and [`Error::CommandTimedOut`] when
     /// it has not finished within `options.timeout()`. A failed poll returns
     /// its error, as listed under [errors](crate#errors), including
@@ -175,7 +174,7 @@ impl Commands<'_> {
         id: models::CommandId,
         options: CommandWaitOptions,
     ) -> Result<models::CommandResource> {
-        poll_until_finished(id, options, self.client.secrets(), || self.get(id)).await
+        poll_until_finished(id, options, || self.get(id)).await
     }
 
     /// Cancels a queued/running command by `id`.
@@ -416,7 +415,6 @@ impl Commands<'_> {
 async fn poll_until_finished<F, Fut>(
     id: models::CommandId,
     options: CommandWaitOptions,
-    secrets: &Secrets,
     mut poll: F,
 ) -> Result<models::CommandResource>
 where
@@ -425,7 +423,7 @@ where
 {
     let polling = async {
         loop {
-            if let Some(outcome) = outcome(id, poll().await?, secrets) {
+            if let Some(outcome) = outcome(id, poll().await?) {
                 return outcome;
             }
             tokio::time::sleep(options.poll_interval).await;
@@ -444,7 +442,6 @@ where
 fn outcome(
     id: models::CommandId,
     command: models::CommandResource,
-    secrets: &Secrets,
 ) -> Option<Result<models::CommandResource>> {
     use models::CommandStatus;
     match &command.status {
@@ -457,7 +454,7 @@ fn outcome(
                 .unwrap_or("Sonarr gave no reason");
             Some(Err(Error::CommandFailed {
                 command_id: id,
-                message: secrets.redact_text(message).into_owned(),
+                message: message.to_owned(),
             }))
         }
         Some(
@@ -477,15 +474,11 @@ mod tests {
     use std::collections::VecDeque;
     use std::time::Duration;
 
-    use secrecy::SecretString;
     use tokio::time::Instant;
 
     use super::{CommandWaitOptions, poll_until_finished};
     use crate::models::{CommandId, CommandResource, CommandStatus};
-    use crate::redact::Secrets;
     use crate::{Error, Result};
-
-    const KEY: &str = "0123456789abcdef0123456789abcdef";
 
     fn id() -> CommandId {
         CommandId::try_from(7).unwrap()
@@ -515,10 +508,9 @@ mod tests {
         options: CommandWaitOptions,
     ) -> (Result<CommandResource>, usize, Duration) {
         let mut script = VecDeque::from(script);
-        let secrets = Secrets::new(SecretString::from(KEY));
         let mut polls = 0_usize;
         let started = Instant::now();
-        let outcome = poll_until_finished(id(), options, &secrets, || {
+        let outcome = poll_until_finished(id(), options, || {
             polls = polls.saturating_add(1);
             let next = if script.len() > 1 {
                 script.pop_front().unwrap()
@@ -554,9 +546,9 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn a_failed_command_is_command_failed_with_its_message_masked() {
+    async fn a_failed_command_is_command_failed_with_its_message() {
         let failed = CommandResource {
-            message: Some(format!("indexer rejected key {KEY}")),
+            message: Some("indexer rejected apikey=a1b2".to_owned()),
             exception: Some("ignored while there is a message".to_owned()),
             ..command(CommandStatus::Failed)
         };
@@ -568,7 +560,7 @@ mod tests {
         let error = outcome.unwrap_err();
         assert!(
             matches!(&error, Error::CommandFailed { command_id, message }
-                if *command_id == id() && message == "indexer rejected key ********"),
+                if *command_id == id() && message == "indexer rejected apikey=a1b2"),
             "{error:?}"
         );
         assert_eq!(polls, 2);

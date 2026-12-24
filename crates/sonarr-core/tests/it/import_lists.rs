@@ -45,7 +45,7 @@ async fn import_lists_parses_configured_lists() {
     assert_eq!(lists[0].id, Some(id(3)));
     assert_eq!(lists[0].name, Some("Trakt Watchlist".to_string()));
     assert_eq!(lists[0].implementation, Some("TraktUserImport".to_string()));
-    // Core returns secrets raw; redaction happens at the display boundary.
+    // Values are returned as Sonarr sent them.
     let fields = lists[0].fields.clone().unwrap();
     assert_eq!(fields[1].value, Some(json!("synthetic-token")));
     assert_eq!(lists[1].name, Some("Plex Watchlist".to_string()));

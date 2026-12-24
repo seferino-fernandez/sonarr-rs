@@ -1,12 +1,12 @@
-//! Views: how an operation's redacted output is projected for a table, a CSV
+//! Views: how an operation's output is projected for a table, a CSV
 //! file or a compact MCP result.
 //!
-//! A view is data, never a renderer. It only ever receives the redacted JSON,
+//! A view is data, never a renderer. It only ever receives the JSON,
 //! never the original typed result.
 
 use serde_json::Value;
 
-/// Presentation of already redacted data.
+/// Presentation of serialized data.
 #[derive(Clone, Copy, Debug)]
 pub enum View {
     /// One row per item of an array, or one row for any other value.

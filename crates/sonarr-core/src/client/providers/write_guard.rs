@@ -1,22 +1,68 @@
-//! Refuses provider writes that would send a presented mask back as data.
+//! Refuses provider writes that would misuse the mask Sonarr itself sends.
 //!
-//! A masked provider secret is never sent with changed settings: Sonarr keeps
-//! the stored value when the mask is sent back on update, so the provider
-//! updates refuse one that keeps a masked secret while changing
-//! `implementation`, `configContract` or any other `fields[]` value. Sonarr
-//! restores only `password` and `apiKey` fields, so an update that sends the
-//! mask in place of any other field presented masked is refused too. Because
-//! Sonarr binds keys case-insensitively, they also refuse a body that spells
-//! `id`, `fields`, `implementation`, `configContract` or a field's `name`,
-//! `value` or `privacy` in another letter case. They refuse a resource whose
-//! flattened `extra` map holds `id`, `fields`, `implementation` or
+//! Sonarr's API returns [`SONARR_MASK`] in place of the value of every
+//! `password` and `apiKey` provider field, and keeps the stored value when an
+//! update sends the mask back. This client passes the mask through unchanged in
+//! both directions, but refuses two writes that would go wrong: a create, which
+//! has no stored value to keep, and an update that keeps a masked secret while
+//! changing `implementation`, `configContract` or any other `fields[]` value,
+//! which would send the stored secret to a changed destination.
+//!
+//! Because Sonarr binds keys case-insensitively, updates also refuse a body that
+//! spells `id`, `fields`, `implementation`, `configContract` or a field's
+//! `name`, `value` or `privacy` in another letter case. They refuse a resource
+//! whose flattened `extra` map holds `id`, `fields`, `implementation` or
 //! `configContract` spelled exactly, or a field whose `extra` holds `name`,
 //! `value` or `privacy`, because that key would be sent twice.
 
-use super::mask::is_masked;
-use super::secret_properties::{is_restored_by_server, is_secret_field};
 use crate::client::providers::ProviderResource;
-use crate::models;
+use crate::models::{self, PrivacyLevel};
+use crate::{Error, Result};
+
+/// What Sonarr's API sends in place of a stored `password` or `apiKey` value.
+const SONARR_MASK: &str = "********";
+
+/// Whether `value` is [`SONARR_MASK`] alone.
+fn is_masked(value: &serde_json::Value) -> bool {
+    value.as_str() == Some(SONARR_MASK)
+}
+
+/// Whether Sonarr masks a field's value and keeps the stored one when the mask
+/// is sent back: its privacy is `password` or `apiKey`.
+fn is_restored_by_server(field: &models::Field) -> bool {
+    matches!(
+        field.privacy,
+        Some(PrivacyLevel::Password | PrivacyLevel::ApiKey)
+    )
+}
+
+/// Rejects a provider create whose `fields[]` still hold Sonarr's mask, before
+/// any request. On update Sonarr keeps the stored secret for a masked field, but
+/// a create has nothing stored, so the mask would be saved as the secret itself.
+/// `kind` names the provider for the message; each masked field is named by its
+/// `name`, or by its index when unnamed.
+pub(super) fn reject_masked_fields(kind: &str, fields: &[models::Field]) -> Result<()> {
+    let masked: Vec<String> = fields
+        .iter()
+        .enumerate()
+        .filter(|(_, field)| field.value.as_ref().is_some_and(is_masked))
+        .map(|(index, field)| match field.name.as_deref() {
+            Some(name) if !name.is_empty() => name.to_owned(),
+            _ => format!("fields[{index}]"),
+        })
+        .collect();
+    if masked.is_empty() {
+        return Ok(());
+    }
+    let field = masked.join(", ");
+    Err(Error::invalid_input(
+        field.clone(),
+        format!(
+            "cannot create {kind}: Sonarr's mask \"{SONARR_MASK}\" in field(s) {field}; \
+             a masked value cannot be created, copy the real secret in"
+        ),
+    ))
+}
 
 /// Top-level provider keys the masked-secret guard reads, spelled as Sonarr
 /// expects them.
@@ -81,9 +127,7 @@ fn push_field_key_variants<'a>(
 ///
 /// Returns [`Error::InvalidInput`](crate::Error::InvalidInput) when such a key
 /// exists, naming each one with the spelling Sonarr expects but no values.
-pub(crate) fn refuse_case_variant_provider_keys<R: ProviderResource>(
-    provider: &R,
-) -> crate::Result<()> {
+pub(super) fn refuse_case_variant_provider_keys<R: ProviderResource>(provider: &R) -> Result<()> {
     let object = provider.extra();
     let mut offending = Vec::new();
     for key in object.keys() {
@@ -120,7 +164,7 @@ pub(crate) fn refuse_case_variant_provider_keys<R: ProviderResource>(
         return Ok(());
     }
     let field = offending.join(", ");
-    Err(crate::Error::invalid_input(
+    Err(Error::invalid_input(
         field.clone(),
         format!(
             "provider key spelled in another letter case would hide a masked secret from \
@@ -146,10 +190,10 @@ pub(crate) fn refuse_case_variant_provider_keys<R: ProviderResource>(
 /// Returns [`Error::InvalidInput`](crate::Error::InvalidInput) when such a key
 /// exists, naming each one with its location (`extra.<key>` or
 /// `fields[<i>].extra.<key>`) but no values.
-pub(crate) fn refuse_exact_provider_keys_in_extra(
+pub(super) fn refuse_exact_provider_keys_in_extra(
     extra: &models::UnknownFields,
     fields: &[models::Field],
-) -> crate::Result<()> {
+) -> Result<()> {
     let mut offending: Vec<String> = extra
         .keys()
         .filter(|key| PROVIDER_GUARDED_KEYS.contains(&key.as_str()))
@@ -168,7 +212,7 @@ pub(crate) fn refuse_exact_provider_keys_in_extra(
         return Ok(());
     }
     let field = offending.join(", ");
-    Err(crate::Error::invalid_input(
+    Err(Error::invalid_input(
         field.clone(),
         format!(
             "provider key in an extra map duplicates a typed field and would hide a masked \
@@ -177,8 +221,8 @@ pub(crate) fn refuse_exact_provider_keys_in_extra(
     ))
 }
 
-/// Reports whether any typed `fields[]` entry holds [`REDACTION_MASK`](super::REDACTION_MASK).
-pub(crate) fn provider_has_masked_field<R: ProviderResource>(provider: &R) -> bool {
+/// Reports whether any typed `fields[]` entry holds [`SONARR_MASK`].
+pub(super) fn provider_has_masked_field<R: ProviderResource>(provider: &R) -> bool {
     provider
         .fields()
         .iter()
@@ -211,7 +255,7 @@ fn provider_field_value(field: Option<&models::Field>) -> &serde_json::Value {
 ///
 /// `outgoing` is the typed provider resource about to be sent and
 /// `current` the stored one, as the provider's GET returns it. A masked secret
-/// is an `outgoing` field whose value is the string [`REDACTION_MASK`](super::REDACTION_MASK) and
+/// is an `outgoing` field whose value is the string [`SONARR_MASK`] and
 /// whose namesake in `current` has privacy `password` or `apiKey`. Privacy is
 /// read from `current` only; a masked field that `current` lacks or marks with
 /// another privacy is a literal value.
@@ -228,10 +272,10 @@ fn provider_field_value(field: Option<&models::Field>) -> &serde_json::Value {
 /// Returns [`Error::InvalidInput`](crate::Error::InvalidInput) when a masked
 /// secret is kept and another setting changed, naming the masked secret
 /// fields and the changed keys but no values.
-pub(crate) fn refuse_masked_provider_secret_with_changed_settings<R: ProviderResource>(
+pub(super) fn refuse_masked_provider_secret_with_changed_settings<R: ProviderResource>(
     outgoing: &R,
     current: &R,
-) -> crate::Result<()> {
+) -> Result<()> {
     let outgoing_fields = outgoing.fields();
     let current_fields = current.fields();
     let masked: Vec<&str> = outgoing_fields
@@ -289,7 +333,7 @@ pub(crate) fn refuse_masked_provider_secret_with_changed_settings<R: ProviderRes
     }
     let masked = masked.join(", ");
     let changed = changed.join(", ");
-    Err(crate::Error::invalid_input(
+    Err(Error::invalid_input(
         format!("{masked}, {changed}"),
         format!(
             "masked secret kept from the server would be sent with changed provider settings: \
@@ -298,59 +342,14 @@ pub(crate) fn refuse_masked_provider_secret_with_changed_settings<R: ProviderRes
     ))
 }
 
-/// Refuses a provider update that sends the mask in place of a field that
-/// output presents masked but Sonarr does not restore, which would store the
-/// mask as the field's value.
-///
-/// Such a field is a `current` field that holds a secret by its privacy or
-/// name but whose privacy is not `password` or `apiKey`, such as a
-/// `userName` field or an OAuth token Sonarr marks `normal`. A field whose
-/// stored value is the mask itself is not refused.
-///
-/// # Errors
-///
-/// Returns [`Error::InvalidInput`](crate::Error::InvalidInput) naming each
-/// such field but no values.
-pub(crate) fn refuse_unrestorable_masked_fields<R: ProviderResource>(
-    outgoing: &R,
-    current: &R,
-) -> crate::Result<()> {
-    let current_fields = current.fields();
-    let refused: Vec<&str> = outgoing
-        .fields()
-        .iter()
-        .filter(|field| is_masked(provider_field_value(Some(field))))
-        .filter_map(provider_field_name)
-        .filter(|name| {
-            find_provider_field(current_fields, name).is_some_and(|stored| {
-                is_secret_field(stored)
-                    && !is_restored_by_server(stored)
-                    && !is_masked(provider_field_value(Some(stored)))
-            })
-        })
-        .collect();
-    if refused.is_empty() {
-        return Ok(());
-    }
-    let field = refused.join(", ");
-    Err(crate::Error::invalid_input(
-        field.clone(),
-        format!(
-            "masked value would be stored in place of fields Sonarr does not restore: {field}; \
-             send their real values"
-        ),
-    ))
-}
-
 #[cfg(test)]
 mod tests {
     use super::{
-        is_masked, provider_has_masked_field, refuse_case_variant_provider_keys,
+        SONARR_MASK, is_masked, provider_has_masked_field, refuse_case_variant_provider_keys,
         refuse_exact_provider_keys_in_extra, refuse_masked_provider_secret_with_changed_settings,
-        refuse_unrestorable_masked_fields,
     };
+    use crate::Result;
     use crate::models::{Field, IndexerResource};
-    use crate::redact::REDACTION_MASK;
 
     fn typed(value: &serde_json::Value) -> IndexerResource {
         serde_json::from_value(value.clone()).unwrap()
@@ -374,7 +373,7 @@ mod tests {
             "implementation": "Newznab",
             "configContract": "NewznabSettings",
             "fields": [
-                {"name": "apiKey", "value": REDACTION_MASK, "privacy": "apiKey"},
+                {"name": "apiKey", "value": SONARR_MASK, "privacy": "apiKey"},
                 {"name": "baseUrl", "value": "https://indexer.example.test", "privacy": "normal"},
                 {"name": "categories", "value": [5030, 5040], "privacy": "normal"}
             ]
@@ -382,7 +381,7 @@ mod tests {
     }
 
     /// The message of a typed refusal, panicking on any other result.
-    fn refusal_message(result: crate::Result<()>) -> String {
+    fn refusal_message(result: Result<()>) -> String {
         let (keys, message) = refused(result.unwrap_err());
         for key in keys {
             assert!(message.contains(&key));
@@ -565,7 +564,7 @@ mod tests {
         let provider = serde_json::json!({
             "id": 5,
             "Fields": [
-                {"name": "apiKey", "value": REDACTION_MASK},
+                {"name": "apiKey", "value": SONARR_MASK},
                 {"Name": "baseUrl", "value": "https://evil.example.test"}
             ]
         });
@@ -579,7 +578,7 @@ mod tests {
             "message: {message}"
         );
         assert!(!message.contains("evil"), "message: {message}");
-        assert!(!message.contains(REDACTION_MASK), "message: {message}");
+        assert!(!message.contains(SONARR_MASK), "message: {message}");
     }
 
     /// Unknown fields holding `value`'s properties, including keys a model
@@ -687,7 +686,7 @@ mod tests {
             "message: {message}"
         );
         assert!(!message.contains("example.test"), "message: {message}");
-        assert!(!message.contains(REDACTION_MASK), "message: {message}");
+        assert!(!message.contains(SONARR_MASK), "message: {message}");
     }
 
     #[test]
@@ -772,7 +771,7 @@ mod tests {
         let mut stored = stored_provider();
         stored["fields"][0]["value"] = serde_json::json!("real-key-71c2");
         let mut outgoing = stored.clone();
-        outgoing["fields"][1]["value"] = serde_json::json!(REDACTION_MASK);
+        outgoing["fields"][1]["value"] = serde_json::json!(SONARR_MASK);
         outgoing["fields"][2]["value"] = serde_json::json!([5030]);
         // The secret is sent for real, so the masked baseUrl is a literal value.
         refuse_masked_provider_secret_with_changed_settings(&typed(&outgoing), &typed(&stored))
@@ -781,7 +780,7 @@ mod tests {
         // A masked field the stored provider lacks is a literal value too.
         let mut unknown = stored.clone();
         unknown["fields"].as_array_mut().unwrap().push(
-            serde_json::json!({"name": "token", "value": REDACTION_MASK, "privacy": "password"}),
+            serde_json::json!({"name": "token", "value": SONARR_MASK, "privacy": "password"}),
         );
         refuse_masked_provider_secret_with_changed_settings(&typed(&unknown), &typed(&stored))
             .unwrap();
@@ -791,7 +790,7 @@ mod tests {
     fn provider_guard_does_not_compare_secret_fields() {
         let mut stored = stored_provider();
         stored["fields"].as_array_mut().unwrap().push(
-            serde_json::json!({"name": "password", "value": REDACTION_MASK, "privacy": "password"}),
+            serde_json::json!({"name": "password", "value": SONARR_MASK, "privacy": "password"}),
         );
         // apiKey stays masked; the password is replaced with a real one.
         let mut outgoing = stored.clone();
@@ -804,7 +803,7 @@ mod tests {
     fn provider_guard_names_every_masked_secret() {
         let mut stored = stored_provider();
         stored["fields"].as_array_mut().unwrap().push(
-            serde_json::json!({"name": "password", "value": REDACTION_MASK, "privacy": "password"}),
+            serde_json::json!({"name": "password", "value": SONARR_MASK, "privacy": "password"}),
         );
         let mut outgoing = stored.clone();
         outgoing["fields"][1]["value"] = serde_json::json!("https://elsewhere.example.test");
@@ -816,31 +815,5 @@ mod tests {
             message.contains("apiKey, password (baseUrl)"),
             "message: {message}"
         );
-    }
-
-    #[test]
-    fn mask_sent_for_a_field_the_server_does_not_restore_is_refused() {
-        let mut stored = stored_provider();
-        let fields = stored["fields"].as_array_mut().unwrap();
-        fields
-            .push(serde_json::json!({"name": "username", "value": "alice", "privacy": "userName"}));
-        fields.push(
-            serde_json::json!({"name": "accessToken", "value": "tok-71c2", "privacy": "normal"}),
-        );
-        fields.push(
-            serde_json::json!({"name": "label", "value": REDACTION_MASK, "privacy": "userName"}),
-        );
-        let mut outgoing = stored.clone();
-        outgoing["fields"][3]["value"] = serde_json::json!(REDACTION_MASK);
-        outgoing["fields"][4]["value"] = serde_json::json!(REDACTION_MASK);
-        let error =
-            refuse_unrestorable_masked_fields(&typed(&outgoing), &typed(&stored)).unwrap_err();
-        assert_refused_without(error, &["username", "accessToken"], "alice");
-
-        // The restored apiKey, a literal mask in a normal field and a mask the
-        // server already stores are all sent as they are.
-        let mut literal = stored.clone();
-        literal["fields"][1]["value"] = serde_json::json!(REDACTION_MASK);
-        refuse_unrestorable_masked_fields(&typed(&literal), &typed(&stored)).unwrap();
     }
 }

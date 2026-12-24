@@ -1,4 +1,4 @@
-//! Shared provider input, dispatch, redaction and rendering.
+//! Shared provider input, dispatch and rendering.
 
 mod dispatch;
 mod downloadclient;

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// What the indexer reported about a release, part of a v5
 /// [`ReleaseResource`](crate::models::v5::ReleaseResource).
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReleaseInfoResource {
     /// The release's unique identifier from the indexer.

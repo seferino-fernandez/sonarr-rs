@@ -11,8 +11,8 @@ Each operation is a type implementing `Operation`. Its `Spec` names the
 operation for each adapter (a `CliFace` with the `cli` feature, an `McpFace`
 with the `mcp` feature), declares its safety `Policy`, its default `View`
 and whether it queues a Sonarr command. `Operation::call` runs the typed
-parameters against a `SonarrClient` through its resource handles, and
-`Operation::handle` redacts the result with the client's secrets.
+parameters against a `SonarrClient` through its resource handles and returns
+what Sonarr sent.
 
 `visit` walks every operation in command-group order; each adapter
 implements `Visitor` to build its command tree or tool router from it.

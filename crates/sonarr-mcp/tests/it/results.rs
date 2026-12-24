@@ -1,4 +1,4 @@
-//! What a tool call answers: budgeted, masked results and errors, compact
+//! What a tool call answers: budgeted results and errors, compact
 //! lists, paging defaults and tools that dispatch on an argument.
 
 use serde_json::{Value, json};
@@ -255,17 +255,35 @@ async fn merged_tools_dispatch_on_their_key() {
 }
 
 #[tokio::test]
-async fn provider_secrets_are_masked_in_every_result() {
+async fn every_value_reaches_the_client_as_sonarr_sent_it() {
+    let url = "https://user:pw@indexer.example/api?t=get&apikey=value-api-key";
     let provider = json!({
-        "id": 4, "name": "Newznab", "implementation": "Newznab",
-        "fields": [{"name": "apiKey", "value": "fixture-provider-key", "privacy": "apiKey"}]
+        "id": 4, "name": "Newznab", "implementation": "Newznab", "password": "value-extra",
+        "fields": [
+            {"name": "apiKey", "value": "value-api-key", "privacy": "apiKey"},
+            {"name": "username", "value": "value-user", "privacy": "userName"},
+            {"name": "baseUrl", "value": url, "privacy": "normal"},
+            {"name": "headers", "value": [{"key": "Authorization", "value": "Bearer x"}]}
+        ]
     });
+    let release = json!({"guid": url, "downloadUrl": url, "indexerId": 1, "title": "Show"});
     let upstream = memory();
     upstream.respond(Method::GET, "/api/v3/{kind}/{id}", 200, &provider);
-    let call = Mcp::over(&upstream)
+    upstream.respond(Method::GET, "/api/v3/release", 200, json!([release]));
+    let mut mcp = Mcp::over(&upstream);
+
+    let call = mcp
         .call("sonarr_get_provider", json!({"kind": "indexer", "id": 4}))
         .await;
-    assert_eq!(call.structured()["fields"][0]["value"], "********");
+    assert_eq!(call.structured(), &provider);
     let text = call.0["content"][0]["text"].as_str().unwrap();
-    assert!(!text.contains("fixture-provider-key"), "{text}");
+    assert_eq!(serde_json::from_str::<Value>(text).unwrap(), provider);
+
+    let releases = mcp
+        .call(
+            "sonarr_search_releases",
+            json!({"episode_id": 1, "verbose": true}),
+        )
+        .await;
+    assert_eq!(releases.structured()["items"][0], release);
 }

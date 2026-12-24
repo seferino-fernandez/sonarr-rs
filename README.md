@@ -157,9 +157,9 @@ sonarr indexers update indexer.json   # "********" keeps the stored apiKey
 
 A failure is reported on stderr as `sonarr: <message>`, followed by one
 `  caused by: <cause>` line per underlying cause. When Sonarr rejects a request
-(400, 409 or 422), the message ends with the reason it gave, with credentials
-masked; no other part of a response body is shown. When Sonarr may have applied a change even though
-the request failed, a `  hint:` line says to check before retrying.
+(400, 409 or 422), the message ends with the reason it gave; no other part of a
+response body is shown. When Sonarr may have applied a change even though the
+request failed, a `  hint:` line says to check before retrying.
 
 A write that queues a command or returns no resource, such as a delete, prints a
 [receipt](crates/sonarr-cli/README.md#mutation-receipts); any other write prints

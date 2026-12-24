@@ -592,7 +592,7 @@ fn json_source_wrongly_typed_stdin_fails_before_configuration_access() {
 }
 
 #[test]
-fn indexers_create_force_save_redacts_the_returned_indexer() {
+fn indexers_create_force_save_shows_the_returned_indexer_as_sent() {
     let memory = memory();
     memory.respond(Method::POST, "/api/v3/{kind}", 201, indexer_with_secret());
 
@@ -614,8 +614,7 @@ fn indexers_create_force_save_redacts_the_returned_indexer() {
         .get_output()
         .out
         .clone();
-    assert!(!stdout.contains(INDEXER_SECRET), "leaked: {stdout}");
-    assert!(stdout.contains("********"), "not masked: {stdout}");
+    assert!(stdout.contains(INDEXER_SECRET), "{stdout}");
     assert!(
         stdout.contains("https://api.nzbgeek.example"),
         "visible field missing: {stdout}"
@@ -640,7 +639,7 @@ fn indexers_create_force_save_redacts_the_returned_indexer() {
 }
 
 #[test]
-fn notifications_update_sends_the_mask_and_redacts_the_returned_notification() {
+fn notifications_update_sends_the_mask_and_shows_the_returned_notification_as_sent() {
     let memory = memory();
     // A masked update first fetches the stored notification, to check that the
     // kept secret's other settings are unchanged.
@@ -657,7 +656,7 @@ fn notifications_update_sends_the_mask_and_redacts_the_returned_notification() {
         notification_with_secret(),
     );
 
-    // Edited `get -o json` output: the secret is still the mask.
+    // Edited `get -o json` output from a Sonarr that masks the secret.
     let mut edited = notification_with_secret();
     edited["fields"][0]["value"] = "********".into();
     let stdout = sonarr()
@@ -669,8 +668,7 @@ fn notifications_update_sends_the_mask_and_redacts_the_returned_notification() {
         .get_output()
         .out
         .clone();
-    assert!(!stdout.contains(NOTIFICATION_SECRET), "leaked: {stdout}");
-    assert!(stdout.contains("********"), "not masked: {stdout}");
+    assert!(stdout.contains(NOTIFICATION_SECRET), "{stdout}");
     assert!(
         stdout.contains("visible-user-key"),
         "visible field missing: {stdout}"
@@ -693,7 +691,7 @@ fn notifications_update_sends_the_mask_and_redacts_the_returned_notification() {
 }
 
 #[test]
-fn import_lists_bulk_edit_sends_only_set_fields_and_redacts_the_result() {
+fn import_lists_bulk_edit_sends_only_set_fields_and_shows_the_result_as_sent() {
     let memory = memory();
     memory.respond(
         Method::PUT,
@@ -723,9 +721,8 @@ fn import_lists_bulk_edit_sends_only_set_fields_and_redacts_the_result() {
             "add",
         ],
     );
-    assert!(!stdout.contains(IMPORT_LIST_SECRET), "leaked: {stdout}");
-    assert!(stdout.contains("********"), "not masked: {stdout}");
-    assert!(!stdout.contains("masked-auth-user"), "leaked: {stdout}");
+    assert!(stdout.contains(IMPORT_LIST_SECRET), "{stdout}");
+    assert!(stdout.contains("auth-user"), "{stdout}");
     assert!(
         stdout.contains("visible-list-name"),
         "visible field missing: {stdout}"
@@ -780,7 +777,7 @@ fn indexers_bulk_edit_maps_every_flag_to_its_body_field() {
             "add",
         ],
     );
-    assert!(!stdout.contains(INDEXER_SECRET), "leaked: {stdout}");
+    assert!(stdout.contains(INDEXER_SECRET), "{stdout}");
     assert!(stdout.contains("Nzbgeek"), "{stdout}");
     let request = only_request(&memory);
     assert_eq!(

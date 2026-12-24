@@ -8,7 +8,6 @@ pub mod env;
 pub mod error;
 pub mod models;
 pub mod prelude;
-pub mod redact;
 mod request_spec;
 pub mod requests;
 mod server_info;

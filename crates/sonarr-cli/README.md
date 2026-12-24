@@ -78,11 +78,11 @@ stdin is a terminal. Without a terminal they refuse with exit status 2 unless
 | `releases search\|grab`       | Interactive indexer search by `--episode-id`, or by `--series-id` with `--season`; grab a release. |
 | `releases parse <TITLE> [--path <PATH>]` | Show how Sonarr parses a release title (read-only); diagnose grabs and scoring. |
 | `manual-import list\|reprocess\|commit` | List manual-import candidates, re-evaluate them (imports nothing), or queue their import (`--file` and `--import-mode` required). |
-| `indexers list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage indexers (secrets redacted). |
-| `download-clients list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage download clients (secrets redacted). |
-| `notifications list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage notification connections (secrets redacted). |
-| `metadata list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage metadata providers (secrets redacted). |
-| `import-lists list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage import lists (secrets redacted). |
+| `indexers list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage indexers. |
+| `download-clients list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage download clients. |
+| `notifications list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage notification connections. |
+| `metadata list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage metadata providers. |
+| `import-lists list\|get\|schema\|create\|update\|test\|test-all\|delete` | Manage import lists. |
 | `indexers\|download-clients\|import-lists bulk-edit\|bulk-delete` | Edit settings or tags on, or delete, several providers at once. |
 | `exclusions list\|get\|create\|update\|delete`, `exclusions bulk-delete --ids <IDS>` | Manage import-list exclusions; `list` is paged, create/update read JSON from a file or `-`. |
 | `custom-formats list\|get\|schema\|create\|update\|delete\|bulk-edit\|bulk-delete` | Manage custom formats; create/update read JSON from a file or `-`; `bulk-edit` sets "include when renaming" on several at once. |
@@ -114,15 +114,14 @@ and sends nothing.
 | `releases decisions` | Search indexers like `releases search` (same `--episode-id`, or `--series-id` with `--season`), adding Sonarr's `Decision` (`approved`, `temporarily rejected` or `rejected`) and its `Rejections` (each rejection's message, or its reason when there is none, joined with `; `). JSON output is Sonarr's releases as sent. |
 | `series season-update <SERIES_ID> <SOURCE>` | Update one season's settings, such as monitoring, from a complete season JSON document (a file, or `-` for stdin) that includes its `seasonNumber`. JSON output is the updated season object. |
 
-"Secrets redacted" uses `sonarr-core`'s redaction rules: provider fields whose
-privacy is not `normal` (`password`, `apiKey`, `userName`) or whose name is a
-sensitive key (such as an OAuth `accessToken`), and values under sensitive keys,
-are printed as `********`. Discord, Slack and Webhook notification URLs match
-none of these rules and are printed as Sonarr returns them.
+No value is masked: what Sonarr returns is what a command prints. Sonarr itself
+sends `********` in place of a provider's `password` and `apiKey` fields, but
+not of other credentials, such as a user name, a webhook header or a key inside a
+release's download URL, so check output before you share it.
 
 Provider writes (indexers, download clients, notifications, import lists, metadata) read one
-complete JSON resource from a file or `-`, and print the saved resource like `get`,
-with secrets redacted. The redaction mask `********` decides the flow:
+complete JSON resource from a file or `-`, and print the saved resource like `get`.
+Sonarr's `********` decides the flow:
 
 - Create: start from `schema --implementation <X> --output json` and fill in the real
   secret values. A field still holding `********` is rejected before any request,
@@ -133,9 +132,7 @@ with secrets redacted. The redaction mask `********` decides the flow:
   `implementation` and `configContract`: if any of them differs from the stored
   provider, the update is refused before it is sent, naming the masked secret and
   the changed keys, so a stored secret is never sent to a changed destination. To
-  change them, send the real secret value in place of `********`. Sonarr restores
-  only `password` and `apiKey` fields, so `********` left in any other masked field,
-  such as a `userName`, is refused too. Top-level settings
+  change them, send the real secret value in place of `********`. Top-level settings
   such as `name`, `enable`, `priority` and `tags` may change alongside a masked
   secret. Updates must use Sonarr's exact camelCase key spelling (`id`, `fields`,
   `implementation`, `configContract`, and a field's `name`, `value` and `privacy`);
@@ -143,8 +140,8 @@ with secrets redacted. The redaction mask `********` decides the flow:
 
 `--force-save` saves even when Sonarr reports validation warnings or the provider's
 connection test fails. When Sonarr rejects a save (HTTP 400), the error shows the
-message of each validation failure, with credentials masked, and no other part of
-the answer, such as an `attemptedValue`.
+message of each validation failure and no other part of the answer,
+such as an `attemptedValue`.
 
 ```shell
 sonarr --output json indexers schema --implementation Newznab > newznab.json

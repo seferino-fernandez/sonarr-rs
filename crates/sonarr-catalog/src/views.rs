@@ -1,4 +1,4 @@
-//! The catalogue's views over redacted JSON, one per resource shape.
+//! The catalogue's views over JSON, one per resource shape.
 
 use crate::view::{Column, View};
 

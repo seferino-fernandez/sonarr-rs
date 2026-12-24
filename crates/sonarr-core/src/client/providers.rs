@@ -8,6 +8,7 @@
 mod handle;
 mod kinds;
 mod test_results;
+mod write_guard;
 
 pub use handle::Providers;
 pub use kinds::{

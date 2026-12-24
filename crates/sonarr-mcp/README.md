@@ -100,14 +100,14 @@ the server's version first and, on a server older than v5, returns a
 
 ### Secrets
 
-Every result is masked by `sonarr-core`'s redaction rules: provider fields whose
-privacy is not `normal` or whose name is a sensitive key (such as an OAuth
-`accessToken`), values under sensitive keys, credentials in strings and the
-configured API key. Discord, Slack and Webhook notification URLs match none of
-these rules and reach the client as Sonarr returns them.
+No value in a result is masked: what Sonarr returns is what the client receives.
+Sonarr itself sends `********` in place of a provider's `password` and `apiKey`
+fields, but not of other credentials, such as a user name, a webhook header or a
+key inside a release's download URL. Those reach the MCP client and its model.
+The server never logs a result or your API key.
 
 `sonarr_create_provider` and `sonarr_update_provider` take the whole provider in
-`resource`. Secret fields come back as `********`: leave the mask in place on
+`resource`. Where Sonarr sent `********`, leave it in place on
 update to keep the stored secret, but supply the real value on create, where a
 `********` field is rejected before anything is sent. `force_save` saves despite
 validation warnings or a failing connection test.

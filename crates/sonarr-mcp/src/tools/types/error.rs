@@ -168,13 +168,12 @@ mod tests {
     }
 
     #[test]
-    fn a_validation_message_is_redacted_and_capped_at_1_kib() {
+    fn a_validation_message_is_shown_as_sent_and_capped_at_1_kib() {
         let msg = text(&api_error(
             422,
             json!({"message": "fetch http://x/api?apikey=hunter2"}).to_string(),
         ));
-        assert!(!msg.contains("hunter2"), "{msg}");
-        assert!(msg.contains("apikey=********"), "{msg}");
+        assert!(msg.contains("fetch http://x/api?apikey=hunter2"), "{msg}");
 
         let long = text(&api_error(
             400,
