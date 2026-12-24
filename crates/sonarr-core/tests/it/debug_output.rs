@@ -91,6 +91,10 @@ fn a_client_and_its_config_never_show_the_api_key() {
         .request(sonarr_core::Method::POST, ["api", "v3", "tag"])
         .query(&[("apikey", SENTINEL)])
         .json(&json!({"password": SENTINEL}));
+    assert_eq!(
+        format!("{request:?}"),
+        r#"Request { method: POST, segments: ["api", "v3", "tag"], .. }"#
+    );
     for debug in [
         format!("{config:?}"),
         format!("{client:?}"),

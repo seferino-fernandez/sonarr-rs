@@ -1162,4 +1162,27 @@ mod tests {
         assert!(api(404, "").is_not_found());
         assert!(!api(500, "").is_not_found());
     }
+
+    #[test]
+    fn a_validation_message_is_every_reason_a_rejection_gives() {
+        for (body, reason) in [
+            (r#"{"message": "Too short"}"#, Some("Too short")),
+            (
+                r#"[{"errorMessage": "Too short"}, {"errorMessage": "Not a path"}]"#,
+                Some("Too short; Not a path"),
+            ),
+            (
+                r#"{"title": "Invalid", "errors": {"$.id": ["Not a number"]}}"#,
+                Some("Not a number"),
+            ),
+            (r#"{"title": "Invalid", "errors": []}"#, None),
+            ("<html>", None),
+        ] {
+            for status in [400, 409, 422] {
+                assert_eq!(api(status, body).validation_message().as_deref(), reason);
+            }
+            assert_eq!(api(500, body).validation_message(), None);
+        }
+        assert_eq!(Error::Authentication.validation_message(), None);
+    }
 }

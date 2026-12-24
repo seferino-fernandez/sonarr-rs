@@ -128,3 +128,19 @@ fn no_log_level_writes_a_tool_message_to_the_log() {
             .stderr(contains("call_tool").and(contains("sentinel").not()));
     }
 }
+
+#[test]
+fn a_debug_level_still_logs_the_servers_own_requests() {
+    let call = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"sonarr_list_tags","arguments":{}}}"#;
+    binary()
+        .env("SONARR_API_KEY", "test-key")
+        .env("SONARR_BASE_URL", "http://127.0.0.1:9")
+        .env("RUST_LOG", "sonarr_core=trace")
+        .write_stdin(format!(
+            "{INITIALIZE}{}\n{call}\n",
+            r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#
+        ))
+        .assert()
+        .success()
+        .stderr(contains("sonarr_core"));
+}
