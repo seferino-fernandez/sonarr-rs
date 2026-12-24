@@ -963,8 +963,8 @@ async fn every_row_reaches_its_route_with_its_arguments() {
     }
 }
 
-/// The one destructive tool some of whose calls destroy nothing: it asks only
-/// when `move_files` is true.
+/// The one destructive tool that decides per call whether to ask: only when
+/// `move_files` is true.
 const ASKS_PER_CALL: &str = "sonarr_update_series";
 
 #[tokio::test]

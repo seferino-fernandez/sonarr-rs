@@ -291,13 +291,15 @@ fn execute(
     // Input is read and validated, and a destructive command confirmed,
     // before configuration is read, so neither touches config or Sonarr.
     let prepared = prepare(&cli.command, stdin)?;
-    confirm::confirm(
-        &cli.path,
-        cli.globals.yes || !prepared.needs_confirmation(),
-        backend.streams.stdin_is_terminal,
-        stdin,
-        err,
-    )?;
+    if prepared.needs_confirmation() {
+        confirm::confirm(
+            &cli.path,
+            cli.globals.yes,
+            backend.streams.stdin_is_terminal,
+            stdin,
+            err,
+        )?;
+    }
     let (client, configured_level) = match backend.client {
         Some(client) => (client, None),
         None => client::load(
@@ -378,7 +380,7 @@ enum Prepared<'a> {
 
 impl Prepared<'_> {
     /// Whether a destructive command asks before this run of it. Only
-    /// `series update` has runs that destroy nothing.
+    /// `series update` decides that per run; every other one always asks.
     fn needs_confirmation(&self) -> bool {
         if let Self::Series(series::Request::Update(params)) = self {
             sonarr_catalog::ops::series::Update::needs_confirmation(params)

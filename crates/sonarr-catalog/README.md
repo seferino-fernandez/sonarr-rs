@@ -17,9 +17,11 @@ what Sonarr sent.
 `visit` walks every operation in command-group order; each adapter
 implements `Visitor` to build its command tree or tool router from it.
 
-The policy is the only source of the MCP tool annotations and of the CLI's
-destructive gate. It is always one of the presets on `Policy`: `READ`,
-`SEARCH`, `CLOSED_CREATE`, `CLOSED_UPDATE`, `EXTERNAL_CREATE`,
+The policy is the only source of the MCP tool annotations and says which
+operations are destructive. Every call of a destructive operation is confirmed
+unless the operation overrides `Operation::needs_confirmation`: a series update
+asks only when it moves files. The policy is always one of the presets on
+`Policy`: `READ`, `SEARCH`, `CLOSED_CREATE`, `CLOSED_UPDATE`, `EXTERNAL_CREATE`,
 `EXTERNAL_UPDATE`, `EXTERNAL_ACTION`, `DESTRUCTIVE_UPDATE`,
 `DESTRUCTIVE_EXTERNAL_ACTION`, `DELETE` and `PROCESS_ACTION`.
 

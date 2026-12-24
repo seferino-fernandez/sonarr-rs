@@ -1,5 +1,5 @@
-//! Safety policies: the one source of MCP annotations and the CLI's
-//! destructive gate.
+//! Safety policies: the one source of MCP annotations and of which operations
+//! are destructive.
 
 /// An operation's safety policy.
 ///
@@ -85,7 +85,7 @@ impl Policy {
         open_world: false,
     };
 
-    /// Whether the operation needs confirmation before it runs.
+    /// Whether the operation may destroy data or interrupt service.
     #[must_use]
     pub const fn is_destructive(&self) -> bool {
         matches!(self.destructive, Some(true))

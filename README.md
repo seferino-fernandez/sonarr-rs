@@ -165,8 +165,9 @@ A write that queues a command or returns no resource, such as a delete, prints a
 [receipt](crates/sonarr-cli/README.md#mutation-receipts); any other write prints
 what Sonarr returned, usually the saved resource. Tables fit the terminal
 when stdout is one and never wrap when it is piped; a long cell ends in `…`.
-Control characters in tables, cards and error messages are shown as escapes such
-as `\u{1b}`; JSON, CSV and the text of a log file are not changed.
+Control characters other than line breaks in tables, cards and error messages are
+shown as escapes such as `\u{1b}`; JSON, CSV and the text of a log file are not
+changed.
 Colour follows `NO_COLOR`, `CLICOLOR` and `CLICOLOR_FORCE`, and `TZ=UTC`
 shows times in UTC.
 
