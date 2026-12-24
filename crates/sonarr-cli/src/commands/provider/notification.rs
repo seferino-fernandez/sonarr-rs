@@ -14,7 +14,7 @@ provider_command!(
     Notification,
     [" `notification` subcommands."],
     [" List configured notification connections."],
-    [" Show one notification by id (secret fields redacted)."],
+    [" Show one notification by id."],
     " Notification id.",
     [" List available notification implementations; filter for one full template."],
     [

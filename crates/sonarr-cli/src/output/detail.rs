@@ -1,8 +1,14 @@
 //! Vertical, sectioned detail rendering for single-resource (`get`) views.
 //! A [`DetailView`] holds a title line plus ordered blocks (field groups and
-//! sub-tables) and renders them to a string, optionally with ANSI color.
+//! sub-tables) and renders them to a string, optionally with ANSI color. Text is
+//! made [`visible`] as it is added, so the only control characters in a rendered
+//! view are its line breaks and its own colours.
+
+use std::borrow::Cow;
 
 use anstyle::{AnsiColor, Style};
+
+use super::visible;
 
 /// One renderable block within a [`DetailView`].
 enum Block {
@@ -31,7 +37,7 @@ impl DetailView {
     /// Starts a detail view with the given title-line name.
     pub(crate) fn new(title: impl Into<String>) -> Self {
         Self {
-            title: title.into(),
+            title: shown(title),
             badges: Vec::new(),
             blocks: Vec::new(),
         }
@@ -39,7 +45,7 @@ impl DetailView {
 
     /// Appends a dim badge fragment to the title line.
     pub(crate) fn badge(&mut self, text: impl Into<String>) -> &mut Self {
-        self.badges.push(text.into());
+        self.badges.push(shown(text));
         self
     }
 
@@ -50,8 +56,11 @@ impl DetailView {
         rows: Vec<(String, String)>,
     ) -> &mut Self {
         self.blocks.push(Block::Fields {
-            heading: heading.map(ToString::to_string),
-            rows,
+            heading: heading.map(shown),
+            rows: rows
+                .into_iter()
+                .map(|(label, value)| (shown(label), shown(value)))
+                .collect(),
         });
         self
     }
@@ -65,10 +74,10 @@ impl DetailView {
         footer: Option<Vec<String>>,
     ) -> &mut Self {
         self.blocks.push(Block::Table {
-            heading: heading.map(ToString::to_string),
-            headers: headers.iter().map(ToString::to_string).collect(),
-            rows,
-            footer,
+            heading: heading.map(shown),
+            headers: headers.iter().copied().map(shown).collect(),
+            rows: rows.into_iter().map(shown_cells).collect(),
+            footer: footer.map(shown_cells),
         });
         self
     }
@@ -133,6 +142,19 @@ impl DetailView {
 
         lines.join("\n")
     }
+}
+
+/// `text` with its control characters made visible.
+fn shown(text: impl Into<String>) -> String {
+    let text = text.into();
+    match visible(&text) {
+        Cow::Borrowed(_) => text,
+        Cow::Owned(escaped) => escaped,
+    }
+}
+
+fn shown_cells(cells: Vec<String>) -> Vec<String> {
+    cells.into_iter().map(shown).collect()
 }
 
 /// Wraps `text` in `style` when `color`, else returns it unchanged.

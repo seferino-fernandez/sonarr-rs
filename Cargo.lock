@@ -2393,7 +2393,6 @@ name = "sonarr-cli"
 version = "0.1.3"
 dependencies = [
  "anstyle",
- "anyhow",
  "assert_cmd",
  "bytesize",
  "clap",

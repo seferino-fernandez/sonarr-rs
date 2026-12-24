@@ -24,10 +24,15 @@ not to be.
 
 ## In scope
 
-Anything that could expose a Sonarr API key or other secret (in logs, error
-messages, process listings or MCP tool results), let an MCP client run a
+Anything that could expose your configured Sonarr API key (in logs, error
+messages, process listings or MCP tool results) or write any other secret to a
+log, let an MCP client run a
 destructive tool that read-only mode or confirmation should have blocked, or
 send requests somewhere other than the configured Sonarr server.
+
+Output, MCP tool results and the reason Sonarr gives for rejecting a request show
+Sonarr's data unchanged, including any credential Sonarr returns, such as an
+indexer key inside a download URL. That is by design.
 
 Vulnerabilities in Sonarr itself belong to the
 [Sonarr project](https://github.com/Sonarr/Sonarr).

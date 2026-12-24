@@ -1,4 +1,4 @@
-use super::budget::enforce_response_budget;
+use super::budget::{enforce_response_budget, enforce_write_budget};
 use super::confirm::elicit_legacy;
 use super::handler::AppTools;
 use super::pipeline::Admitted;
@@ -17,6 +17,9 @@ use rmcp::{
 /// The server instructions `get_info` serves: the rules every tool shares.
 /// Guidance for one tool lives in its description.
 const INSTRUCTIONS: &str = include_str!("instructions.md");
+
+/// The answer to a call cancelled while its confirmation was pending.
+const CANCELLED: &str = "confirmation_declined: the call was cancelled";
 
 impl ServerHandler for AppTools {
     fn get_info(&self) -> ServerConfig {
@@ -57,14 +60,27 @@ impl ServerHandler for AppTools {
             Ok(Admitted::Run(run)) => run.await,
             Ok(Admitted::Confirm(input_required)) => return Ok(input_required.into()),
             Ok(Admitted::ConfirmLegacy(run)) => {
-                if let Err(message) = elicit_legacy(&request.name, &context).await {
+                // rmcp only signals a cancelled request, so without this an
+                // answer to the leftover prompt would still run the tool.
+                let answer = tokio::select! {
+                    biased;
+                    () = context.ct.cancelled() => Err(CANCELLED.to_owned()),
+                    answer = elicit_legacy(&request.name, &context) => answer,
+                };
+                if let Err(message) = answer {
                     return Ok(ToolError::from(message).into_result().into());
                 }
                 run.await
             }
             Err(message) => return Ok(ToolError::from(message).into_result().into()),
         };
-        Ok(enforce_response_budget(result, self.settings.max_response_bytes).into())
+        let limit = self.settings.max_response_bytes;
+        Ok(if entry.read_only || result.is_error == Some(true) {
+            enforce_response_budget(result, limit)
+        } else {
+            enforce_write_budget(result, limit)
+        }
+        .into())
     }
 
     fn get_tool(&self, name: &str) -> Option<Tool> {

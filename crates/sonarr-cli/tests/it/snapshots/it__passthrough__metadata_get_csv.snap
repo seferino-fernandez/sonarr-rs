@@ -1,5 +1,5 @@
 ---
-source: crates/sonarr-cli/tests/it/masking.rs
+source: crates/sonarr-cli/tests/it/passthrough.rs
 expression: "format!(\"{}␄\", run_against(&memory, &command))"
 ---
 ID,Name,Implementation,Enabled,seriesMetadata,episodeMetadata

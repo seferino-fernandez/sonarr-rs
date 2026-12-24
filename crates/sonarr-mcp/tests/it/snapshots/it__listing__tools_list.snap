@@ -843,13 +843,13 @@ expression: tools_list(false).await
     },
     {
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": false,
         "title": "Update series"
       },
-      "description": "Replace a series with a whole `resource`, as sonarr_get_series returns it, edited; it keeps its `id`. `move_files` moves the files when the path changes",
+      "description": "Replace a series with a whole `resource`, as sonarr_get_series returns it, edited; it keeps its `id`. `move_files` moves the files when the path changes, and only then is the call confirmed",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -9339,13 +9339,13 @@ expression: tools_list(false).await
     },
     {
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": false,
         "title": "Rename files"
       },
-      "description": "Rename a series' files to match the naming config",
+      "description": "Rename a series' files to match the naming config; sonarr_preview_series_rename shows the new names first",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -9586,14 +9586,14 @@ expression: tools_list(false).await
         "readOnlyHint": true,
         "title": "Search releases"
       },
-      "description": "Interactive indexer search for releases of a series (optionally an episode/season); may be slow",
+      "description": "Interactive indexer search for releases of an episode (`episode_id` alone) or a season (`series_id` with `season_number`); may be slow",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
         "properties": {
           "episode_id": {
             "default": null,
-            "description": "Only this episode.",
+            "description": "The episode to search for; send it without `series_id` and\n`season_number`.",
             "format": "int32",
             "minimum": 1,
             "type": [
@@ -9603,7 +9603,7 @@ expression: tools_list(false).await
           },
           "season_number": {
             "default": null,
-            "description": "Only this season.",
+            "description": "The season to search for, 0 for specials; needs `series_id`.",
             "format": "int32",
             "type": [
               "integer",
@@ -9611,10 +9611,14 @@ expression: tools_list(false).await
             ]
           },
           "series_id": {
-            "description": "The series to search for.",
+            "default": null,
+            "description": "The series whose season to search for; needs `season_number`.",
             "format": "int32",
             "minimum": 1,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "verbose": {
             "default": false,
@@ -9622,9 +9626,7 @@ expression: tools_list(false).await
             "type": "boolean"
           }
         },
-        "required": [
-          "series_id"
-        ],
+        "required": [],
         "type": "object"
       },
       "name": "sonarr_search_releases",
@@ -10393,7 +10395,7 @@ expression: tools_list(false).await
         "readOnlyHint": true,
         "title": "List providers"
       },
-      "description": "List the configured providers of one kind: indexers, download clients, import lists, notifications or metadata. Secret fields are redacted",
+      "description": "List the configured providers of one kind: indexers, download clients, import lists, notifications or metadata",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -10543,7 +10545,7 @@ expression: tools_list(false).await
         "readOnlyHint": true,
         "title": "Get provider"
       },
-      "description": "Get one provider of a kind by id. Secret fields are redacted",
+      "description": "Get one provider of a kind by id",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

@@ -18,7 +18,7 @@ pub use adapters::Adapters;
 pub use adapters::CliFace;
 #[cfg(feature = "mcp")]
 pub use adapters::McpFace;
-pub use operation::{Failure, Operation};
+pub use operation::Operation;
 pub use policy::Policy;
 pub use spec::Spec;
 pub use text::Text;

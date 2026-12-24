@@ -8,7 +8,6 @@ use tokio::sync::OnceCell;
 use super::SonarrClientBuilder;
 #[cfg(feature = "config")]
 use crate::config::Config;
-use crate::redact::Secrets;
 use crate::request_spec::{RequestSpec, spec};
 use crate::transport::Transport;
 use crate::{Error, Result, ServerInfo, models};
@@ -118,14 +117,6 @@ impl SonarrClient {
                 server_info: OnceCell::new(),
             }),
         }
-    }
-
-    /// The literal secrets this client knows, its API key among them, for
-    /// building presentable output with
-    /// [`Redacted::new`](crate::redact::Redacted::new).
-    #[must_use]
-    pub fn secrets(&self) -> &Secrets {
-        self.inner.transport.secrets()
     }
 
     /// The transport every request goes through.

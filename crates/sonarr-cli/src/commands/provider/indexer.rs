@@ -22,7 +22,7 @@ provider_command!(
         " List configured indexers."
     ],
     [
-        " Show one indexer by id (secret fields redacted)."
+        " Show one indexer by id."
     ], " Indexer id.",
     [
         " List available indexer implementations; filter for one full template."

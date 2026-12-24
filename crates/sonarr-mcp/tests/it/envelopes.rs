@@ -1,5 +1,5 @@
 //! The exact `tools/call` results a client receives: a list, a single
-//! resource with its secrets masked, an upstream error, an oversized
+//! resource, an upstream error, an oversized
 //! result, a confirmation request and a read-only refusal.
 
 use serde_json::{Value, json};
@@ -54,7 +54,7 @@ async fn a_list() {
 }
 
 #[tokio::test]
-async fn a_provider_with_its_secrets_masked() {
+async fn a_provider_as_sonarr_sent_it() {
     let upstream = memory();
     upstream.respond(
         Method::GET,

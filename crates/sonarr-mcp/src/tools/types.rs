@@ -1,4 +1,4 @@
-//! The tool error and the redacted success output every tool returns.
+//! The tool error and the success output every tool returns.
 
 mod error;
 mod output;

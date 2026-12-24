@@ -19,10 +19,10 @@ provider_command!(
         " `import-list` subcommands."
     ],
     [
-        " List configured import lists (secret fields redacted)."
+        " List configured import lists."
     ],
     [
-        " Show one import list by id (secret fields redacted)."
+        " Show one import list by id."
     ], " Import list id.",
     [
         " List available import-list implementations; filter for one full template."

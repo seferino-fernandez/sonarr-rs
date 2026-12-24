@@ -9,16 +9,18 @@ and what it needs; these rules hold for every tool.
   with its `id`. A secret shown as `********` keeps the stored value on update
   and is refused on create.
 - Destructive tools (annotated `destructiveHint`) ask the user to confirm when
-  the client supports form elicitation. Arguments are checked first, so a
-  malformed call fails with `invalid_arguments` and no prompt. A declined
-  confirmation can be answered again; a used one cannot be replayed.
+  the client supports form elicitation; a description may limit that to some
+  calls. Arguments are checked first, so a malformed call fails with
+  `invalid_arguments` and no prompt. A declined confirmation can be answered
+  again; a used one cannot be replayed.
 - Queued tools (searches, refreshes, imports, commands) return a command at
   once. The work runs in the background: poll the command by its `id` until
   its status is `completed` or `failed`.
 - Size: every result is capped (64 KiB by default). Lists return compact
   summaries; pass `verbose: true` for whole records. Paged lists take `page`
   (from 1) and `page_size` (1 to 100, default 25) and report `total_records`.
-  When a result is too large, narrow the query or lower `page_size`.
+  When a read is too large, narrow the query or lower `page_size`. A write with
+  `response_omitted` in its result succeeded: do not repeat it.
 - Read-only mode lists only the tools that never change Sonarr; any other tool
   is refused with a `read_only` error.
 - Errors are tool results: read the message, fix the arguments and retry.

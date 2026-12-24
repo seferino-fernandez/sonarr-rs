@@ -131,7 +131,7 @@ async fn v5_history_and_statistics_send_their_filters() {
     )
     .await;
     check::<releases::Decisions>(
-        json!({"series_id": 7, "episode_id": 4, "season_number": 1}),
+        json!({"series_id": 7, "season_number": 1}),
         &[
             v5(),
             (
@@ -140,10 +140,7 @@ async fn v5_history_and_statistics_send_their_filters() {
                 json!([{"release": {"guid": "g"}, "qualityWeight": 3}]),
             ),
         ],
-        &[
-            "GET /api",
-            "GET /api/v5/release?seriesId=7&episodeId=4&seasonNumber=1",
-        ],
+        &["GET /api", "GET /api/v5/release?seriesId=7&seasonNumber=1"],
         json!({"items": [{"release": {"guid": "g"}}], "count": 1}),
     )
     .await;
@@ -184,13 +181,13 @@ async fn blocklist_tools_send_their_filters() {
 #[tokio::test]
 async fn release_tools_send_their_search_and_grab() {
     check::<releases::Search>(
-        json!({"series_id": 7, "episode_id": 4, "season_number": 1, "verbose": true}),
+        json!({"episode_id": 4, "verbose": true}),
         &[(
             Method::GET,
             "/api/v3/release",
             json!([{"guid": "g", "rejections": []}]),
         )],
-        &["GET /api/v3/release?seriesId=7&episodeId=4&seasonNumber=1"],
+        &["GET /api/v3/release?episodeId=4"],
         json!({"items": [{"guid": "g", "rejections": []}], "count": 1}),
     )
     .await;

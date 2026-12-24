@@ -12,7 +12,8 @@ const DEFAULT_LEVEL: LevelFilter = LevelFilter::ERROR;
 
 /// The log level: `-v`/`-q` first, then the configured level, then
 /// [`DEFAULT_LEVEL`]. A configured level that does not parse is reported on
-/// `err` and ignored.
+/// `err` and ignored. The value is not echoed: a mistyped secret could land in
+/// this setting.
 pub(crate) fn level(
     verbosity: Verbosity,
     configured: Option<&str>,
@@ -29,7 +30,7 @@ pub(crate) fn level(
     }
     writeln!(
         err,
-        "sonarr: warning: ignoring log level {configured:?}; expected off, error, warn, info, debug or trace"
+        "sonarr: warning: ignoring the invalid configured log level; expected off, error, warn, info, debug or trace"
     )?;
     Ok(DEFAULT_LEVEL)
 }
@@ -101,7 +102,7 @@ mod tests {
         let (level, warning) = resolve(0, 0, Some("bogus"));
         assert_eq!(level, LevelFilter::ERROR);
         assert_eq!(warning.matches("warning").count(), 1, "{warning}");
-        assert!(warning.contains("\"bogus\""), "{warning}");
+        assert!(!warning.contains("bogus"), "{warning}");
     }
 
     #[test]

@@ -8,12 +8,16 @@ use std::fmt;
 use std::path::PathBuf;
 use std::time::Duration;
 
+use serde_json::Value;
 use serde_json::error::Category;
 use thiserror::Error;
 
 /// Retry-after used for a 429 whose `Retry-After` header is missing or is
 /// neither delta-seconds nor an HTTP date.
 pub(crate) const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
+
+/// The most bytes [`Error::validation_message`] returns.
+const VALIDATION_MESSAGE_LIMIT: usize = 1024;
 
 /// Specializes [`std::result::Result`] with the crate's [`Error`](enum@Error) type.
 pub type Result<T> = std::result::Result<T, Error>;
@@ -179,8 +183,8 @@ const _: fn() = || {
 };
 
 impl Error {
-    /// Builds an [`Error::Api`] from a status and an already redacted and
-    /// capped message.
+    /// Builds an [`Error::Api`] from a status and an already capped
+    /// message.
     pub(crate) fn api(status: u16, message: String) -> Self {
         Self::Api(ApiError { status, message })
     }
@@ -228,9 +232,13 @@ impl Error {
 
     /// True when Sonarr may have acted on the request even though the call
     /// failed: a request or transfer timeout, a transport failure after the
-    /// connection was made, or a bulk delete that already deleted some ids.
-    /// Check the server's state before retrying a non-idempotent call that
-    /// failed this way.
+    /// connection was made, a 5xx answer, a successful answer that could not
+    /// be decoded, or a bulk delete that already deleted some ids. Check the
+    /// server's state before retrying a non-idempotent call that failed this
+    /// way.
+    ///
+    /// The error does not say whether the call would have changed anything, so
+    /// ignore this for a call that only reads.
     ///
     /// # Examples
     ///
@@ -249,15 +257,14 @@ impl Error {
                 TimeoutKind::Request | TimeoutKind::Transfer => true,
             },
             Self::Http(error) => !error.0.is_connect() && !error.0.is_builder(),
-            Self::PartialBulkDelete { .. } => true,
+            Self::Api(api) => api.status >= 500,
+            Self::Deserialization { .. } | Self::PartialBulkDelete { .. } => true,
             Self::Redirected { .. }
             | Self::Authentication
             | Self::Forbidden
             | Self::NotFound { .. }
-            | Self::Api(_)
             | Self::RateLimited { .. }
             | Self::InvalidInput { .. }
-            | Self::Deserialization { .. }
             | Self::Config(_)
             | Self::Io(_)
             | Self::MissingApiKey
@@ -268,13 +275,14 @@ impl Error {
         }
     }
 
-    /// Text that is safe to show to an end user, such as a CLI user or an
-    /// MCP client.
+    /// Text that is safe to log and to show to an end user, such as a CLI user
+    /// or an MCP client.
     ///
     /// It never contains a URL, a response body or decoder text. A transport
     /// failure keeps its cause kind, such as "connection refused", "DNS
     /// lookup failed" or "TLS handshake failed"; an [`Error::Api`] keeps only
-    /// its status. Other variants keep their [`Display`](fmt::Display) text.
+    /// its status, and an [`Error::CommandFailed`] only the command's id. Other
+    /// variants keep their [`Display`](fmt::Display) text.
     ///
     /// # Examples
     ///
@@ -300,6 +308,9 @@ impl Error {
                 "Sonarr returned an unexpected response from {endpoint}"
             )),
             Self::Io(source) => Cow::Owned(format!("I/O error: {}", source.kind())),
+            Self::CommandFailed { command_id, .. } => {
+                Cow::Owned(format!("command {command_id} failed"))
+            }
             Self::PartialBulkDelete {
                 deleted_ids,
                 source,
@@ -317,10 +328,64 @@ impl Error {
             | Self::Config(_)
             | Self::MissingApiKey
             | Self::Unsupported { .. }
-            | Self::CommandFailed { .. }
             | Self::CommandAborted { .. }
             | Self::CommandTimedOut { .. } => Cow::Owned(self.to_string()),
         }
+    }
+}
+
+impl Error {
+    /// The reason Sonarr gave for rejecting the request with 400, 409 or 422,
+    /// to show to an end user next to [`public_message`](Self::public_message).
+    ///
+    /// It is the body's `message`, `detail` or `error`, the `errorMessage`
+    /// of each entry of its `errors` list or of the body itself, or the texts
+    /// of an `errors` object keyed by field. It is as Sonarr wrote it, cut to
+    /// 1024 bytes, and can quote a rejected value, so do not log it. `None`
+    /// when the body holds none of them, and for every other error.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use sonarr_core::testing::api_error;
+    ///
+    /// let error = api_error(400, r#"[{"errorMessage": "Path is invalid"}]"#);
+    /// assert_eq!(error.validation_message().as_deref(), Some("Path is invalid"));
+    /// assert_eq!(api_error(500, "internals").validation_message(), None);
+    /// ```
+    #[must_use]
+    pub fn validation_message(&self) -> Option<String> {
+        let Self::Api(api) = self else {
+            return None;
+        };
+        if !matches!(api.status, 400 | 409 | 422) {
+            return None;
+        }
+        let body: Value = serde_json::from_str(&api.message).ok()?;
+        let message = ["message", "detail", "error"]
+            .into_iter()
+            .find_map(|key| body.get(key).and_then(Value::as_str).map(str::to_owned))
+            .or_else(|| {
+                let errors = body.get("errors");
+                let messages: Vec<&str> = if let Some(Value::Object(by_field)) = errors {
+                    by_field
+                        .values()
+                        .filter_map(Value::as_array)
+                        .flatten()
+                        .filter_map(Value::as_str)
+                        .collect()
+                } else {
+                    errors
+                        .unwrap_or(&body)
+                        .as_array()?
+                        .iter()
+                        .filter_map(|entry| entry.get("errorMessage").and_then(Value::as_str))
+                        .collect()
+                };
+                (!messages.is_empty()).then(|| messages.join("; "))
+            })?;
+        let end = message.floor_char_boundary(VALIDATION_MESSAGE_LIMIT);
+        message.get(..end).map(str::to_owned)
     }
 }
 
@@ -449,13 +514,15 @@ fn transport_cause(error: &(dyn std::error::Error + 'static)) -> TransportCause 
 
 /// A non-success response that no other [`enum@Error`] variant describes.
 ///
-/// Only the client builds one, after masking secrets in the response body
-/// and cutting it to its first 8192 bytes:
+/// It quotes the response body as Sonarr sent it, so its `Display` and
+/// `Debug` text can hold whatever the body held; log
+/// [`Error::public_message`] instead. Only the client builds one, after
+/// cutting the body to its first 8192 bytes:
 ///
 /// ```compile_fail,E0451
 /// let error = sonarr_core::error::ApiError {
 ///     status: 500,
-///     message: String::from("unmasked body"),
+///     message: String::from("body"),
 /// };
 /// ```
 #[derive(Debug, Clone)]
@@ -470,8 +537,8 @@ impl ApiError {
         self.status
     }
 
-    /// The response body as text, with secrets masked, cut to its first 8192
-    /// bytes and marked `… (truncated)` when longer.
+    /// The response body as text, cut to its first 8192 bytes and
+    /// marked `… (truncated)` when longer.
     pub fn message(&self) -> &str {
         &self.message
     }
@@ -484,25 +551,25 @@ impl fmt::Display for ApiError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let status = self.status;
         let body = self.message.as_str();
-        if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body) {
+        if let Ok(parsed) = serde_json::from_str::<Value>(body) {
             if let Some(message) = parsed
                 .get("message")
                 .or_else(|| parsed.get("detail"))
-                .and_then(serde_json::Value::as_str)
+                .and_then(Value::as_str)
             {
                 return write!(f, "API error ({status}): {message}");
             }
             if let Some(message) = parsed
                 .get("error")
                 .and_then(|error| error.get("message"))
-                .and_then(serde_json::Value::as_str)
+                .and_then(Value::as_str)
             {
                 return write!(f, "API error ({status}): {message}");
             }
             // Sonarr's not-found problem+json carries `title` and no `detail`.
             // A 400 validation body keeps its useful `errors` in the raw body.
             if status == 404
-                && let Some(title) = parsed.get("title").and_then(serde_json::Value::as_str)
+                && let Some(title) = parsed.get("title").and_then(Value::as_str)
             {
                 return write!(f, "API error (404): {title}");
             }
@@ -912,6 +979,12 @@ mod tests {
                 deleted_ids: vec![1],
                 source: Box::new(api(500, "")),
             },
+            api(500, ""),
+            api(504, ""),
+            Error::Deserialization {
+                endpoint: "POST /api/v3/command",
+                source: decode_error("7"),
+            },
         ];
         for error in &unknown {
             assert!(error.outcome_unknown(), "{error:?}");
@@ -921,7 +994,8 @@ mod tests {
                 kind: TimeoutKind::Connect,
             },
             http_error(),
-            api(500, ""),
+            api(400, ""),
+            api(499, ""),
             Error::Authentication,
             Error::Forbidden,
             Error::RateLimited {
@@ -1087,5 +1161,28 @@ mod tests {
     fn is_not_found_only_for_404() {
         assert!(api(404, "").is_not_found());
         assert!(!api(500, "").is_not_found());
+    }
+
+    #[test]
+    fn a_validation_message_is_every_reason_a_rejection_gives() {
+        for (body, reason) in [
+            (r#"{"message": "Too short"}"#, Some("Too short")),
+            (
+                r#"[{"errorMessage": "Too short"}, {"errorMessage": "Not a path"}]"#,
+                Some("Too short; Not a path"),
+            ),
+            (
+                r#"{"title": "Invalid", "errors": {"$.id": ["Not a number"]}}"#,
+                Some("Not a number"),
+            ),
+            (r#"{"title": "Invalid", "errors": []}"#, None),
+            ("<html>", None),
+        ] {
+            for status in [400, 409, 422] {
+                assert_eq!(api(status, body).validation_message().as_deref(), reason);
+            }
+            assert_eq!(api(500, body).validation_message(), None);
+        }
+        assert_eq!(Error::Authentication.validation_message(), None);
     }
 }

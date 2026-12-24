@@ -1,4 +1,4 @@
-//! What a tool call answers: budgeted, masked results and errors, compact
+//! What a tool call answers: budgeted results and errors, compact
 //! lists, paging defaults and tools that dispatch on an argument.
 
 use serde_json::{Value, json};
@@ -34,6 +34,52 @@ async fn a_70_kib_success_becomes_response_too_large() {
     assert!(body["bytes"].as_u64().unwrap() > 140 * 1024, "{body}");
     assert!(body["hint"].as_str().unwrap().contains("page_size"));
     assert!(call.0.get("structuredContent").is_none(), "{}", call.0);
+}
+
+#[tokio::test]
+async fn an_oversized_write_is_a_success_that_says_not_to_repeat_it() {
+    let upstream = memory();
+    upstream.respond(
+        Method::POST,
+        "/api/v3/tag",
+        201,
+        json!({"id": 4, "label": "x", "echo": "x".repeat(4096)}),
+    );
+    let mut settings = McpConfig::default();
+    settings.max_response_bytes = 1024;
+    let mut mcp = Mcp::open(&upstream, settings, Client::Eliciting);
+    let call = mcp.call("sonarr_add_tag", json!({"label": "x"})).await;
+    call.assert_ok();
+    let receipt = call.structured();
+    assert_eq!(receipt["id"], 4);
+    let omitted = &receipt["response_omitted"];
+    assert_eq!(omitted["limit"], 1024);
+    assert!(
+        omitted["note"].as_str().unwrap().contains("do not repeat"),
+        "{omitted}"
+    );
+    assert!(receipt.get("echo").is_none(), "{receipt}");
+    assert_eq!(mcp.sent(), ["POST /api/v3/tag"]);
+}
+
+#[tokio::test]
+async fn a_release_search_is_refused_unless_it_names_an_episode_or_a_season() {
+    let mut mcp = Mcp::over(&memory());
+    for arguments in [
+        json!({}),
+        json!({"series_id": 5}),
+        json!({"season_number": 1}),
+        json!({"series_id": 5, "episode_id": 9}),
+        json!({"series_id": 5, "episode_id": 9, "season_number": 1}),
+    ] {
+        let call = mcp.call("sonarr_search_releases", arguments).await;
+        let text = call.error_text();
+        assert!(
+            text.contains("an episode id alone, or a series id with a season number"),
+            "{text}"
+        );
+    }
+    assert_eq!(mcp.sent(), Vec::<String>::new());
 }
 
 #[tokio::test]
@@ -209,17 +255,35 @@ async fn merged_tools_dispatch_on_their_key() {
 }
 
 #[tokio::test]
-async fn provider_secrets_are_masked_in_every_result() {
+async fn every_value_reaches_the_client_as_sonarr_sent_it() {
+    let url = "https://user:pw@indexer.example/api?t=get&apikey=value-api-key";
     let provider = json!({
-        "id": 4, "name": "Newznab", "implementation": "Newznab",
-        "fields": [{"name": "apiKey", "value": "fixture-provider-key", "privacy": "apiKey"}]
+        "id": 4, "name": "Newznab", "implementation": "Newznab", "password": "value-extra",
+        "fields": [
+            {"name": "apiKey", "value": "value-api-key", "privacy": "apiKey"},
+            {"name": "username", "value": "value-user", "privacy": "userName"},
+            {"name": "baseUrl", "value": url, "privacy": "normal"},
+            {"name": "headers", "value": [{"key": "Authorization", "value": "Bearer x"}]}
+        ]
     });
+    let release = json!({"guid": url, "downloadUrl": url, "indexerId": 1, "title": "Show"});
     let upstream = memory();
     upstream.respond(Method::GET, "/api/v3/{kind}/{id}", 200, &provider);
-    let call = Mcp::over(&upstream)
+    upstream.respond(Method::GET, "/api/v3/release", 200, json!([release]));
+    let mut mcp = Mcp::over(&upstream);
+
+    let call = mcp
         .call("sonarr_get_provider", json!({"kind": "indexer", "id": 4}))
         .await;
-    assert_eq!(call.structured()["fields"][0]["value"], "********");
+    assert_eq!(call.structured(), &provider);
     let text = call.0["content"][0]["text"].as_str().unwrap();
-    assert!(!text.contains("fixture-provider-key"), "{text}");
+    assert_eq!(serde_json::from_str::<Value>(text).unwrap(), provider);
+
+    let releases = mcp
+        .call(
+            "sonarr_search_releases",
+            json!({"episode_id": 1, "verbose": true}),
+        )
+        .await;
+    assert_eq!(releases.structured()["items"][0], release);
 }

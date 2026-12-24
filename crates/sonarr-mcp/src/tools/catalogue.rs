@@ -19,9 +19,17 @@ use super::types::{ToolError, ToolOutput};
 /// A tool call whose arguments are decoded and checked, ready to run.
 pub(super) type ToolFuture<'a> = Pin<Box<dyn Future<Output = CallToolResult> + Send + 'a>>;
 
+/// A tool call that passed every check of its arguments.
+pub(super) struct Prepared<'a> {
+    /// Runs the call.
+    pub(super) run: ToolFuture<'a>,
+    /// Whether the caller is asked to confirm it first.
+    pub(super) needs_confirm: bool,
+}
+
 /// Decodes and checks a tool's arguments into the call that runs it, or
 /// returns the `invalid_arguments` refusal.
-pub(super) type Prepare = for<'a> fn(&'a AppTools, Value) -> Result<ToolFuture<'a>, String>;
+pub(super) type Prepare = for<'a> fn(&'a AppTools, Value) -> Result<Prepared<'a>, String>;
 
 /// One tool: its advertised definition and the facts every call checks.
 pub(super) struct Entry {
@@ -29,8 +37,6 @@ pub(super) struct Entry {
     pub(super) tool: Tool,
     /// The argument names its input schema declares.
     pub(super) declared_keys: Box<[Box<str>]>,
-    /// Whether its policy is destructive, so the caller is asked to confirm.
-    pub(super) needs_confirm: bool,
     /// Whether its policy only reads.
     pub(super) read_only: bool,
     /// Decodes its arguments and builds the call.
@@ -69,7 +75,6 @@ fn entry<O: McpOperation>(mut tool: Tool) -> Entry {
     Entry {
         tool,
         declared_keys,
-        needs_confirm: policy.is_destructive(),
         read_only: policy.read_only,
         prepare: prepare::<O>,
     }
@@ -98,22 +103,24 @@ fn tool<O: McpOperation>() -> Option<Tool> {
 }
 
 /// Decodes the arguments of operation `O`, checks them, and builds the call
-/// that runs it and redacts its result once.
-fn prepare<O: McpOperation>(tools: &AppTools, arguments: Value) -> Result<ToolFuture<'_>, String> {
+/// that runs it.
+fn prepare<O: McpOperation>(tools: &AppTools, arguments: Value) -> Result<Prepared<'_>, String> {
     let refuse = |reason: String| format!("invalid_arguments: {reason}");
     let args = decode::<O::Args>(arguments).map_err(refuse)?;
     let (params, shape) = O::params(args).map_err(|invalid| refuse(invalid.0))?;
-    Ok(Box::pin(async move {
+    let needs_confirm = O::needs_confirmation(&params);
+    let run = Box::pin(async move {
         match O::call(&tools.client, params).await {
             Ok(output) => {
                 let result = O::result(output, shape);
-                ToolOutput::new(&result, tools.client.secrets())
+                ToolOutput::new(&result)
                     .into_result()
                     .unwrap_or_else(ToolError::into_result)
             }
-            Err(error) => ToolError::from(error).into_result(),
+            Err(error) => ToolError::of_call(&error, O::SPEC.policy.read_only).into_result(),
         }
-    }))
+    });
+    Ok(Prepared { run, needs_confirm })
 }
 
 #[cfg(test)]
@@ -123,19 +130,13 @@ mod tests {
     use super::entries;
 
     #[test]
-    fn exactly_the_destructive_tools_need_confirmation() {
+    fn every_tool_sets_its_hints_and_no_read_only_tool_is_destructive() {
         for entry in entries() {
             let hints = entry
                 .tool
                 .annotations
                 .as_ref()
                 .expect("every tool has hints");
-            assert_eq!(
-                entry.needs_confirm,
-                hints.destructive_hint == Some(true),
-                "{}",
-                entry.tool.name
-            );
             assert_eq!(entry.read_only, hints.read_only_hint == Some(true));
             assert!(
                 hints.destructive_hint.is_some(),

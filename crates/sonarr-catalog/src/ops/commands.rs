@@ -310,9 +310,9 @@ impl Operation for Rename {
         mcp: (
             "sonarr_rename_files",
             "Rename files",
-            "Rename a series' files to match the naming config"
+            "Rename a series' files to match the naming config; sonarr_preview_series_rename shows the new names first"
         ),
-        policy: EXTERNAL_ACTION,
+        policy: DESTRUCTIVE_EXTERNAL_ACTION,
         view: COMMANDS,
         queued: true,
     };

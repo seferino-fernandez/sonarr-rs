@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// A download client Sonarr sends releases to.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DownloadClientResource {
     /// Sonarr's database id for the download client.

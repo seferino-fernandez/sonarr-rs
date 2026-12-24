@@ -545,14 +545,14 @@ fn rows() -> Vec<Row> {
         ),
         row(
             "sonarr_search_releases",
-            json!({"series_id":1}),
+            json!({"episode_id":1}),
             Method::GET,
             "/api/v3/release",
         ),
         #[cfg(feature = "v5")]
         row(
             "sonarr_list_release_decisions",
-            json!({"series_id":1}),
+            json!({"episode_id":1}),
             Method::GET,
             "/api/v5/release",
         ),
@@ -960,5 +960,42 @@ async fn every_row_reaches_its_route_with_its_arguments() {
             row.arguments,
             call.0
         );
+    }
+}
+
+/// The one destructive tool that decides per call whether to ask: only when
+/// `move_files` is true.
+const ASKS_PER_CALL: &str = "sonarr_update_series";
+
+#[tokio::test]
+async fn every_destructive_tool_is_refused_when_it_cannot_be_confirmed() {
+    let destructive: BTreeSet<String> = Mcp::over(&memory())
+        .tools()
+        .await
+        .iter()
+        .filter(|tool| tool.pointer("/annotations/destructiveHint") == Some(&json!(true)))
+        .filter_map(|tool| tool.get("name")?.as_str().map(str::to_owned))
+        .collect();
+    assert!(destructive.contains(ASKS_PER_CALL) && destructive.contains("sonarr_rename_files"));
+
+    let moving = json!({"resource": {"id": 1}, "move_files": true});
+    let cases = rows()
+        .into_iter()
+        .map(|row| {
+            let asks = row.tool != ASKS_PER_CALL && destructive.contains(row.tool);
+            (row.tool, row.arguments, asks)
+        })
+        .chain([(ASKS_PER_CALL, moving, true)]);
+    for (tool, arguments, asks) in cases {
+        let upstream = upstream();
+        let mut mcp = Mcp::open(
+            &upstream,
+            confirming(ConfirmDestructive::Require),
+            Client::Plain,
+        );
+        let call = mcp.call(tool, arguments.clone()).await;
+        let refused = call.is_error() && call.error_text().starts_with("confirmation_required:");
+        assert_eq!(refused, asks, "{tool} with {arguments}: {}", call.0);
+        assert_eq!(mcp.sent().is_empty(), asks, "{tool} with {arguments}");
     }
 }

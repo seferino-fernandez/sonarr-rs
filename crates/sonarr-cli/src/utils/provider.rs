@@ -1,8 +1,7 @@
 //! Shared rendering helpers for provider resources of every kind.
 //!
 //! Every provider kind renders the same shapes: a summary row per
-//! provider, a `name = value` field listing (with secrets already redacted by
-//! core before this layer sees them), and a case-insensitive schema-template
+//! provider, a `name = value` field listing, and a case-insensitive schema-template
 //! filter by implementation name.
 
 use sonarr_core::client::providers::ProviderTestAllResult;
@@ -12,9 +11,6 @@ use sonarr_core::models::Field;
 use crate::output::{self, OutputFormat};
 
 /// Renders a provider's fields as `name = value` lines.
-///
-/// Secret values must already be redacted by the caller before this is
-/// called; this function does not mask anything.
 pub(crate) fn render_fields(fields: &[Field]) -> String {
     fields
         .iter()
@@ -45,8 +41,6 @@ fn render_value(value: &serde_json::Value) -> String {
 /// is appended when present; fields are sorted by `Field.order` (orderless
 /// fields last); fields with an empty value, or with neither name nor label,
 /// are skipped.
-///
-/// Secret values must already be redacted by the caller before this is called.
 pub(crate) fn field_lines(fields: &[Field]) -> Vec<(String, String)> {
     let mut indexed: Vec<(i32, String, String)> = fields
         .iter()
@@ -212,7 +206,9 @@ impl output::Render for ProviderTestResult {
         result_csv_rows(self)
     }
     fn detail(&self, _color: bool) -> crate::error::Result<Option<String>> {
-        Ok(Some(result_lines(self).join("\n")))
+        Ok(Some(
+            output::visible(&result_lines(self).join("\n")).into_owned(),
+        ))
     }
 }
 impl<Id: std::fmt::Display + serde::Serialize> output::Render for [ProviderTestAllResult<Id>] {

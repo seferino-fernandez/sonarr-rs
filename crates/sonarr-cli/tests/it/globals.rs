@@ -23,8 +23,9 @@ fn an_invalid_configured_level_warns_once_and_the_command_still_runs() {
         .args(["tags", "list"])
         .output();
     assert_eq!(run.code, ExitCode::SUCCESS, "{}", run.err);
-    assert_eq!(run.err.matches("bogus").count(), 1, "{}", run.err);
+    assert_eq!(run.err.matches("warning").count(), 1, "{}", run.err);
     assert!(run.err.starts_with("sonarr: warning: "), "{}", run.err);
+    assert!(!run.err.contains("bogus"), "{}", run.err);
 }
 
 #[test]

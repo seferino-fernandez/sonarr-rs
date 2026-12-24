@@ -5,20 +5,9 @@ use crate::common::{client_for, fixture, id, ids, memory, only_request};
 use sonarr_core::models::{
     ApplyTags, DownloadClientBulkResource, ImportListBulkResource, IndexerBulkResource,
 };
-use sonarr_core::redact::{Redacted, Secrets};
 use sonarr_core::requests::{Ids, ProviderBulkEdit, TagEdit};
 use sonarr_core::testing::{Canned, InMemory, Recorded, RecordedBody};
 use sonarr_core::{Error, Method};
-
-/// Replaces `value` with its presented form, as output shows it.
-#[expect(
-    clippy::unwrap_used,
-    reason = "a fixture the test wrote itself always round-trips through serde"
-)]
-fn present<R: serde::Serialize + serde::de::DeserializeOwned>(value: &mut R) {
-    let redacted = Redacted::new(&*value, &Secrets::default()).unwrap();
-    *value = serde_json::from_value(redacted.to_json_value()).unwrap();
-}
 
 /// Unknown fields holding `value`'s properties, including keys a model types.
 #[expect(clippy::unwrap_used, reason = "the value is a JSON object literal")]
@@ -188,24 +177,13 @@ macro_rules! provider_write_tests {
             }
 
             #[tokio::test]
-            async fn redacted_secret_is_sent_as_the_mask_on_update() {
+            async fn a_secret_masked_by_sonarr_is_sent_back_as_the_mask_on_update() {
                 let memory = memory();
-                memory.respond(
-                    Method::GET,
-                    "/api/v3/{kind}/{id}",
-                    200,
-                    provider_json(5, $secret_name, $privacy),
-                );
-                memory.respond(
-                    Method::PUT,
-                    "/api/v3/{kind}/{id}",
-                    202,
-                    provider_json(5, $secret_name, $privacy),
-                );
+                queue_stored(&memory);
+                queue_put(&memory);
 
                 let client = client_for(&memory);
-                let mut fetched = client.providers::<$marker>().get(id(5)).await.unwrap();
-                present(&mut fetched);
+                let fetched = client.providers::<$marker>().get(id(5)).await.unwrap();
                 client.providers::<$marker>().update(fetched, sonarr_core::models::ForceSave::No).await.unwrap();
                 // Once to fetch it, once by the update to check the kept mask.
                 assert_eq!(
@@ -738,7 +716,7 @@ macro_rules! provider_write_tests {
                 let memory = memory();
 
                 let mut masked = resource(None);
-                present(&mut masked);
+                masked.fields.as_mut().unwrap()[0].value = Some("********".into());
                 let err = client_for(&memory)
                     .providers::<$marker>().create(masked, sonarr_core::models::ForceSave::No)
                     .await
@@ -1104,34 +1082,24 @@ async fn import_list_bulk_delete_sends_only_ids() {
 }
 
 #[tokio::test]
-async fn update_sending_the_mask_for_a_user_name_is_refused() {
+async fn update_sends_every_value_as_given_when_nothing_is_masked_by_sonarr() {
     let memory = memory();
     let mut stored = fixture("v3", "provider_with_secret");
     stored["fields"] = serde_json::json!([
         {"name": "username", "value": "synthetic-user-3f9a", "privacy": "userName"},
-        {"name": "password", "value": "********", "privacy": "password"}
+        {"name": "feedUrl", "value": "https://t.example.test/rss?passkey=synthetic", "privacy": "normal"},
+        {"name": "headers", "value": [{"key": "Authorization", "value": "Bearer synthetic"}]}
     ]);
-    memory.respond(Method::GET, "/api/v3/{kind}/{id}", 200, stored);
-    memory.respond_with(Method::PUT, "/api/v3/{kind}/{id}", Canned::text(202, ""));
+    memory.respond(Method::GET, "/api/v3/{kind}/{id}", 200, stored.clone());
+    memory.respond_with(Method::PUT, "/api/v3/{kind}/{id}", Canned::text(202, "{}"));
 
     let client = client_for(&memory);
     let providers = client.providers::<sonarr_core::client::providers::DownloadClient>();
-    let mut fetched = providers.get(id(5)).await.unwrap();
-    present(&mut fetched);
-    let err = providers
+    let fetched = providers.get(id(5)).await.unwrap();
+    providers
         .update(fetched, sonarr_core::models::ForceSave::No)
         .await
-        .unwrap_err();
-    assert_eq!(
-        calls(&memory),
-        [
-            call(Method::GET, "/api/v3/downloadclient/5"),
-            call(Method::GET, "/api/v3/downloadclient/5")
-        ]
-    );
-    let Error::InvalidInput { field, message } = err else {
-        panic!("unexpected error: {err:?}");
-    };
-    assert_eq!(field, "username");
-    assert!(!message.contains("synthetic-user"), "message: {message}");
+        .unwrap();
+    let put = memory.requests().pop().unwrap();
+    assert_eq!(json_body(&put)["fields"], stored["fields"]);
 }

@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use sonarr_core::client::providers::{
     DownloadClient, Indexer, Notification, ProviderTestAllResult, ProviderValidationFailure,
 };
-use sonarr_core::client::settings;
+use sonarr_core::client::{ReleaseSearch, settings};
 use sonarr_core::models;
 use sonarr_core::requests::{Ids, Paging, SeriesBulkDelete, SeriesBulkEdit, SeriesEdits, TagEdit};
 use sonarr_core::testing::{Canned, InMemory, Recorded, RecordedBody};
@@ -926,23 +926,64 @@ async fn command_post_non_success_maps_to_api_error() {
 }
 
 #[tokio::test]
-async fn release_search_queries_and_parses() {
-    let memory = memory();
-    memory.respond(
-        Method::GET,
-        "/api/v3/release",
-        200,
-        json!([fixture("v3", "release")]),
-    );
+async fn release_search_sends_an_episode_or_a_season() {
+    let season = ReleaseSearch::Season {
+        series_id: id(5),
+        season_number: 0,
+    };
+    for (search, sent) in [
+        (ReleaseSearch::Episode(id(9)), &[("episodeId", "9")][..]),
+        (season, &[("seriesId", "5"), ("seasonNumber", "0")]),
+    ] {
+        let memory = memory();
+        memory.respond(
+            Method::GET,
+            "/api/v3/release",
+            200,
+            json!([fixture("v3", "release")]),
+        );
 
-    let releases = client_for(&memory)
-        .releases()
-        .search(id(5), None, None)
-        .await
-        .unwrap();
-    assert_eq!(releases.len(), 1);
-    assert_eq!(releases[0].guid, Some("g1".to_string()));
-    assert_eq!(query(&only_request(&memory), "seriesId"), Some("5"));
+        let releases = client_for(&memory).releases().search(search).await.unwrap();
+        assert_eq!(releases.len(), 1);
+        assert_eq!(releases[0].guid, Some("g1".to_string()));
+        let request = only_request(&memory);
+        let pairs: Vec<(&str, &str)> = request
+            .query
+            .iter()
+            .map(|(key, value)| (key.as_str(), value.as_str()))
+            .collect();
+        assert_eq!(pairs, sent, "{search:?}");
+    }
+}
+
+#[test]
+fn release_search_filters_name_an_episode_or_a_season_and_nothing_else() {
+    let (series, episode) = (Some(id(5)), Some(id(9)));
+    assert_eq!(
+        ReleaseSearch::from_filters(None, episode, None).unwrap(),
+        ReleaseSearch::Episode(id(9))
+    );
+    assert_eq!(
+        ReleaseSearch::from_filters(series, None, Some(0)).unwrap(),
+        ReleaseSearch::Season {
+            series_id: id(5),
+            season_number: 0
+        }
+    );
+    for (series_id, episode_id, season_number) in [
+        (None, None, None),
+        (series, None, None),
+        (None, None, Some(1)),
+        (series, episode, None),
+        (None, episode, Some(1)),
+        (series, episode, Some(1)),
+    ] {
+        let error = ReleaseSearch::from_filters(series_id, episode_id, season_number).unwrap_err();
+        assert!(
+            matches!(&error, Error::InvalidInput { field, .. } if field == "search"),
+            "{error:?}"
+        );
+    }
 }
 
 #[tokio::test]
@@ -1038,7 +1079,7 @@ async fn indexer_get_parses_fields() {
         .get(id(1))
         .await
         .unwrap();
-    // Core stays faithful: the raw secret is present, and redaction happens at display.
+    // Values are returned as Sonarr sent them.
     let fields = indexer.fields.unwrap();
     assert_eq!(fields[0].value, Some(json!("synthetic-secret-3f9a")));
     assert_eq!(only_request(&memory).path, "/api/v3/indexer/1");

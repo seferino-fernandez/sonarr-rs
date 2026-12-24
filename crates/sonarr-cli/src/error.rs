@@ -5,6 +5,8 @@ use std::io::{self, Write};
 
 use sonarr_core::models::CommandId;
 
+use crate::output::visible;
+
 /// Specializes [`std::result::Result`] with [`CliError`].
 pub(crate) type Result<T, E = CliError> = std::result::Result<T, E>;
 
@@ -71,25 +73,32 @@ impl CliError {
     }
 
     /// Writes `sonarr: <message>`, then each distinct cause on its own line,
-    /// then a hint when Sonarr may have acted on a failed request.
-    pub(crate) fn report(&self, err: &mut dyn Write) -> io::Result<()> {
+    /// then, unless the command is `read_only`, a hint when Sonarr may have
+    /// acted on a failed request.
+    pub(crate) fn report(&self, read_only: bool, err: &mut dyn Write) -> io::Result<()> {
         let mut previous = self.to_string();
-        writeln!(err, "sonarr: {previous}")?;
+        writeln!(err, "sonarr: {}", visible(&previous))?;
         let mut next = std::error::Error::source(self);
         while let Some(cause) = next {
-            let text = match cause.downcast_ref::<sonarr_core::Error>() {
+            // The cause of a partial bulk delete is boxed.
+            let core = cause.downcast_ref::<sonarr_core::Error>().or_else(|| {
+                cause
+                    .downcast_ref::<Box<sonarr_core::Error>>()
+                    .map(AsRef::as_ref)
+            });
+            let text = match core {
                 // A core error's own text can quote a response body.
-                Some(core) => core.public_message().into_owned(),
+                Some(core) => core_text(core),
                 None => cause.to_string(),
             };
             // A message that already embeds its cause's text is not repeated.
             if !previous.contains(&text) {
-                writeln!(err, "  caused by: {text}")?;
+                writeln!(err, "  caused by: {}", visible(&text))?;
             }
             previous = text;
             next = cause.source();
         }
-        if matches!(self, Self::Core(error) if error.outcome_unknown()) {
+        if !read_only && matches!(self, Self::Core(error) if error.outcome_unknown()) {
             writeln!(
                 err,
                 "  hint: Sonarr may have applied the change; check its state before retrying"
@@ -99,11 +108,22 @@ impl CliError {
     }
 }
 
+/// The public message of `error`, then why Sonarr rejected the request when it
+/// said so.
+fn core_text(error: &sonarr_core::Error) -> String {
+    let mut text = error.public_message().into_owned();
+    if let Some(reason) = error.validation_message() {
+        text.push_str(": ");
+        text.push_str(&reason);
+    }
+    text
+}
+
 impl fmt::Display for CliError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Usage(message) | Self::CheckFailed { summary: message } => f.write_str(message),
-            Self::Core(error) => f.write_str(&error.public_message()),
+            Self::Core(error) => f.write_str(&core_text(error)),
             Self::Input {
                 source_name,
                 reason,
@@ -168,15 +188,6 @@ impl From<serde_json::Error> for CliError {
     }
 }
 
-impl From<sonarr_catalog::Failure> for CliError {
-    fn from(failure: sonarr_catalog::Failure) -> Self {
-        match failure {
-            sonarr_catalog::Failure::Core(error) => Self::Core(error),
-            sonarr_catalog::Failure::Serialize(error) => Self::from(error),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -184,8 +195,25 @@ mod tests {
 
     fn reported(error: &CliError) -> String {
         let mut err = Vec::new();
-        error.report(&mut err).unwrap();
+        error.report(false, &mut err).unwrap();
         String::from_utf8(err).unwrap()
+    }
+
+    #[test]
+    fn only_a_command_that_writes_hints_that_it_may_have_applied() {
+        for error in [
+            sonarr_core::testing::api_error(500, ""),
+            sonarr_core::Error::Timeout {
+                kind: sonarr_core::error::TimeoutKind::Request,
+            },
+        ] {
+            let error = CliError::Core(error);
+            assert!(reported(&error).contains("  hint: "), "{error}");
+            let mut err = Vec::new();
+            error.report(true, &mut err).unwrap();
+            let read = String::from_utf8(err).unwrap();
+            assert!(!read.contains("hint"), "{read}");
+        }
     }
 
     #[test]
@@ -222,6 +250,35 @@ mod tests {
         assert_eq!(
             reported(&error),
             "sonarr: I/O error: other error\n  caused by: wrapped write failed\n  caused by: disk says no\n"
+        );
+    }
+
+    #[test]
+    fn a_rejection_shows_sonarrs_reason_and_nothing_else_of_the_body() {
+        let body = r#"[{"propertyName": "Path", "errorMessage": "Path is invalid at http://x/?apikey=hunter2", "attemptedValue": "SENTINEL"}]"#;
+        let rejected = || sonarr_core::testing::api_error(400, body);
+        let reason = "Sonarr API request failed with status 400: Path is invalid at http://x/?apikey=hunter2";
+        assert_eq!(
+            reported(&CliError::Core(rejected())),
+            format!("sonarr: {reason}\n")
+        );
+        let partial = CliError::Core(sonarr_core::Error::PartialBulkDelete {
+            deleted_ids: vec![1],
+            source: Box::new(rejected()),
+        });
+        let partial = reported(&partial);
+        assert!(
+            partial.contains(&format!("  caused by: {reason}\n")),
+            "{partial}"
+        );
+    }
+
+    #[test]
+    fn control_characters_in_a_reason_are_shown_as_escapes() {
+        let error = sonarr_core::testing::api_error(400, r#"{"message": "bad \u001b]0;x\u0007"}"#);
+        assert_eq!(
+            reported(&CliError::Core(error)),
+            "sonarr: Sonarr API request failed with status 400: bad \\u{1b}]0;x\\u{7}\n"
         );
     }
 

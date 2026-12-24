@@ -365,7 +365,7 @@ pub(crate) fn fixture(version: &str, name: &str) -> serde_json::Value {
     serde_json::from_str(&text).expect("the fixture is JSON")
 }
 
-/// A secret no rendered notification output may contain.
+/// The API key of [`notification_with_secret`].
 pub(crate) const NOTIFICATION_SECRET: &str = "notification-secret-marker-7f3a";
 
 /// A notification whose `apiKey`-privacy field holds [`NOTIFICATION_SECRET`].
@@ -382,7 +382,7 @@ pub(crate) fn notification_with_secret() -> serde_json::Value {
     })
 }
 
-/// A secret no rendered import-list output may contain.
+/// The API key of [`import_list_with_secret`].
 pub(crate) const IMPORT_LIST_SECRET: &str = "import-list-secret-marker-5c1e";
 
 /// An import list whose `apiKey`-privacy field holds [`IMPORT_LIST_SECRET`].
@@ -395,13 +395,13 @@ pub(crate) fn import_list_with_secret() -> serde_json::Value {
         "listType": "trakt",
         "fields": [
             {"order": 0, "name": "apiKey", "label": "API Key", "privacy": "apiKey", "value": IMPORT_LIST_SECRET},
-            {"order": 1, "name": "authUser", "label": "Auth User", "privacy": "userName", "value": "masked-auth-user"},
+            {"order": 1, "name": "authUser", "label": "Auth User", "privacy": "userName", "value": "auth-user"},
             {"order": 2, "name": "listName", "label": "List Name", "privacy": "normal", "value": "visible-list-name"}
         ]
     })
 }
 
-/// A secret no rendered indexer output may contain.
+/// The API key of [`indexer_with_secret`].
 pub(crate) const INDEXER_SECRET: &str = "indexer-secret-marker-2b9d";
 
 /// An indexer whose `apiKey`-privacy field holds [`INDEXER_SECRET`].

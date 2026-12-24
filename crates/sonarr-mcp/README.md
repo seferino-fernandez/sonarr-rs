@@ -37,8 +37,10 @@ confirmation from clients that advertise form elicitation: 2026-07-28+ clients
 receive a stateless MRTR confirmation (bound to the tool and a SHA-256 hash of
 its arguments, expiring after 300 seconds and accepted once; a declined one can
 be answered again), and 2025-06-18 clients receive a form elicitation request
-with the same 300-second timeout. `[mcp] confirm_destructive` (or
-`SONARR_MCP_CONFIRM_DESTRUCTIVE`) chooses the policy: `auto` (the default)
+with the same 300-second timeout; cancelling the call while it is pending means
+the tool never runs, whatever the prompt is answered. `sonarr_update_series` is
+marked destructive but asks only when `move_files` is true.
+`[mcp] confirm_destructive` (or `SONARR_MCP_CONFIRM_DESTRUCTIVE`) chooses the policy: `auto` (the default)
 confirms when the client can and otherwise runs the tool, `require` refuses
 destructive tools from clients that cannot confirm, and `off` never asks. Every
 refusal is a tool error.
@@ -98,14 +100,14 @@ the server's version first and, on a server older than v5, returns a
 
 ### Secrets
 
-Every result is masked by `sonarr-core`'s redaction rules: provider fields whose
-privacy is not `normal` or whose name is a sensitive key (such as an OAuth
-`accessToken`), values under sensitive keys, credentials in strings and the
-configured API key. Discord, Slack and Webhook notification URLs match none of
-these rules and reach the client as Sonarr returns them.
+No value in a result is masked: what Sonarr returns is what the client receives.
+Sonarr itself sends `********` in place of a provider's `password` and `apiKey`
+fields, but not of other credentials, such as a user name, a webhook header or a
+key inside a release's download URL. Those reach the MCP client and its model.
+The server never logs tool arguments, results or your API key.
 
 `sonarr_create_provider` and `sonarr_update_provider` take the whole provider in
-`resource`. Secret fields come back as `********`: leave the mask in place on
+`resource`. Where Sonarr sent `********`, leave it in place on
 update to keep the stored secret, but supply the real value on create, where a
 `********` field is rejected before anything is sent. `force_save` saves despite
 validation warnings or a failing connection test.
@@ -133,10 +135,12 @@ an `[mcp]` table:
 | `mcp.read_only`           | `SONARR_MCP_READ_ONLY`           | `false` | Allow only explicitly read-only tools; `--read-only` turns it on. |
 
 `SONARR_MCP_READ_ONLY` accepts `true` or `false`; other values are rejected
-without echoing them. A result larger than `max_response_bytes` becomes a
-`response_too_large` tool error with its size, the limit and a hint to narrow
-the call. A configuration error is printed as `sonarr-mcp: <message>` and the
-server exits with status 1.
+without echoing them. A read-only tool's result larger than `max_response_bytes`
+becomes a `response_too_large` tool error with its size, the limit and a hint to
+narrow the call. Any other tool's success stays a success: it becomes a receipt
+with the record's id, name and status, or a list's count, ids and test outcomes,
+and a `response_omitted` note not to repeat the call. A configuration error is
+printed as `sonarr-mcp: <message>` and the server exits with status 1.
 Read-only mode lists and resolves only tools whose advertised `read_only_hint`
 is `true`. Other known tools return a `read_only:` tool error before argument
 validation, confirmation, or any request to Sonarr. Missing hints fail closed.

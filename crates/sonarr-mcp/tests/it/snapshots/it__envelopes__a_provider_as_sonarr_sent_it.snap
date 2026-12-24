@@ -1,0 +1,5 @@
+---
+source: crates/sonarr-mcp/tests/it/envelopes.rs
+expression: "envelope(&upstream, McpConfig::default(), \"sonarr_get_provider\",\njson!({\"kind\": \"indexer\", \"id\": 4}),).await"
+---
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","content":[{"type":"text","text":"{\"extraUrl\":\"https://tracker.example/PaSsKeY/fixture-path/announce\",\"fields\":[{\"name\":\"apiKey\",\"privacy\":\"apiKey\",\"value\":\"fixture-provider-key\"},{\"name\":\"baseUrl\",\"value\":\"https://indexer.example/api?ApIKey=fixture-query&limit=20#feed\"}],\"id\":4,\"implementation\":\"Newznab\",\"name\":\"Newznab\",\"password\":\"fixture-password\"}"}],"structuredContent":{"extraUrl":"https://tracker.example/PaSsKeY/fixture-path/announce","fields":[{"name":"apiKey","privacy":"apiKey","value":"fixture-provider-key"},{"name":"baseUrl","value":"https://indexer.example/api?ApIKey=fixture-query&limit=20#feed"}],"id":4,"implementation":"Newznab","name":"Newznab","password":"fixture-password"},"isError":false}}

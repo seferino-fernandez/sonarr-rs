@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// A notification connection (e.g. Discord, Slack, a webhook) and which
 /// events it is triggered for.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationResource {
     /// Sonarr's database id for the notification.

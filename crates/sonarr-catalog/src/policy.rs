@@ -1,12 +1,14 @@
-//! Safety policies: the one source of MCP annotations and the CLI's
-//! destructive gate.
+//! Safety policies: the one source of MCP annotations and of which operations
+//! are destructive.
 
 /// An operation's safety policy.
 ///
 /// Every preset sets `destructive` explicitly (`Some(false)` for reads and
 /// non-destructive writes, `Some(true)` for destructive operations). An
 /// operation is destructive when `destructive` is `Some(true)`; the CLI asks
-/// before running it and the MCP server asks for confirmation.
+/// before running it and the MCP server asks for confirmation, for the calls
+/// [`Operation::needs_confirmation`](crate::Operation::needs_confirmation)
+/// names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Policy {
     /// The operation only reads.
@@ -83,7 +85,7 @@ impl Policy {
         open_world: false,
     };
 
-    /// Whether the operation needs confirmation before it runs.
+    /// Whether the operation may destroy data or interrupt service.
     #[must_use]
     pub const fn is_destructive(&self) -> bool {
         matches!(self.destructive, Some(true))

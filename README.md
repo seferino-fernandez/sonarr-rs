@@ -156,14 +156,18 @@ sonarr indexers update indexer.json   # "********" keeps the stored apiKey
 | `4`  | Sonarr queued the work as a command that runs in the background (for example `commands series-search` or `manual-import commit`). The receipt says `"queued": true` and lists the command under `commandIds`; follow it with `sonarr commands get <id>`. |
 
 A failure is reported on stderr as `sonarr: <message>`, followed by one
-`  caused by: <cause>` line per underlying cause. Messages never include a
-URL or a response body. When Sonarr may have applied a change even though
-the request failed, a `  hint:` line says to check before retrying.
+`  caused by: <cause>` line per underlying cause. When Sonarr rejects a request
+(400, 409 or 422), the message ends with the reason it gave; no other part of a
+response body is shown. When Sonarr may have applied a change even though the
+request failed, a `  hint:` line says to check before retrying.
 
 A write that queues a command or returns no resource, such as a delete, prints a
 [receipt](crates/sonarr-cli/README.md#mutation-receipts); any other write prints
 what Sonarr returned, usually the saved resource. Tables fit the terminal
 when stdout is one and never wrap when it is piped; a long cell ends in `…`.
+Control characters other than line breaks in tables, cards and error messages are
+shown as escapes such as `\u{1b}`; JSON, CSV and the text of a log file are not
+changed.
 Colour follows `NO_COLOR`, `CLICOLOR` and `CLICOLOR_FORCE`, and `TZ=UTC`
 shows times in UTC.
 
@@ -250,8 +254,8 @@ checked or a request is sent. A tool without the annotation counts as not
 read-only.
 
 **Confirmation**: destructive tools (deletes, bulk deletes, backup restore,
-restart, shutdown, running arbitrary commands) ask the user to confirm through
-form elicitation when the client supports it (stateless MRTR confirmation for
+restart, shutdown, file moves and renames, running arbitrary commands) ask the
+user to confirm through form elicitation when the client supports it (stateless MRTR confirmation for
 MCP 2026-07-28+ clients, or form elicitation for MCP 2025-06-18 clients). With
 the default `[mcp] confirm_destructive = "auto"`, clients without that
 capability run them directly; `"require"` refuses them instead and `"off"`
@@ -310,7 +314,8 @@ warning and is ignored. With neither, `sonarr` reports only errors and
 `sonarr-mcp` reports `info`. `sonarr` logs only its own crates
 (`sonarr_core`, `sonarr_cli`). Setting
 `RUST_LOG` overrides all of these, for example
-`RUST_LOG=sonarr_core=trace,reqwest=debug`.
+`RUST_LOG=sonarr_core=trace,reqwest=debug`. `sonarr-mcp` never logs the MCP
+library below `info`, because its messages hold tool arguments and results.
 
 ## Contributing and security
 

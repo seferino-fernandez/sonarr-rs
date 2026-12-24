@@ -16,7 +16,7 @@ use tokio::io::{
     AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines, ReadHalf, WriteHalf,
 };
 
-/// The API key every test client sends, and so the one redaction masks.
+/// The API key every test client sends.
 pub(crate) const API_KEY: &str = "test-key";
 
 /// The first protocol version whose requests carry their own client
@@ -422,6 +422,30 @@ impl LegacyMcp {
                 return (Call(message["result"].clone()), elicited);
             }
         }
+    }
+
+    /// Calls `name` with `arguments`, cancels the call once the server asks to
+    /// confirm it, then answers the leftover prompt with `answer`.
+    pub(crate) async fn cancel_then_answer(&mut self, name: &str, arguments: Value, answer: Value) {
+        let call_id = self.next_id;
+        self.next_id = self.next_id.saturating_add(1);
+        self.send(&json!({
+            "jsonrpc": "2.0",
+            "id": call_id,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": arguments},
+        }))
+        .await;
+        let prompt = self.read_json().await;
+        assert_eq!(prompt["method"], "elicitation/create", "{prompt}");
+        self.send(&json!({
+            "jsonrpc": "2.0",
+            "method": "notifications/cancelled",
+            "params": {"requestId": call_id, "reason": "the user stopped"},
+        }))
+        .await;
+        self.send(&json!({"jsonrpc": "2.0", "id": prompt["id"], "result": answer}))
+            .await;
     }
 
     /// Each request Sonarr received, as `METHOD path`, oldest first.

@@ -5,7 +5,10 @@ use std::process::ExitCode;
 
 use clap::{CommandFactory, Parser};
 use clap_complete::CompleteEnv;
-use tracing_subscriber::filter::LevelFilter;
+use tracing::{Level, Metadata};
+use tracing_subscriber::filter::{EnvFilter, LevelFilter, filter_fn};
+use tracing_subscriber::layer::SubscriberExt as _;
+use tracing_subscriber::util::SubscriberInitExt as _;
 
 use crate::commands::{completions, man};
 use crate::config::ServerConfig;
@@ -51,7 +54,7 @@ pub async fn run() -> anyhow::Result<ExitCode> {
     };
 
     // Level precedence: `RUST_LOG` > `-v`/`-q` > configured level > info.
-    let env_filter = tracing_subscriber::EnvFilter::try_from_default_env().ok();
+    let env_filter = EnvFilter::try_from_default_env().ok();
     let level = if env_filter.is_some() {
         None
     } else if args.verbosity.is_present() {
@@ -63,13 +66,11 @@ pub async fn run() -> anyhow::Result<ExitCode> {
         Some(Ok(level) | Err(level)) => level,
         None => DEFAULT_LOG_LEVEL,
     };
-    tracing_subscriber::fmt()
-        .with_writer(stderr)
-        .with_env_filter(
-            env_filter.unwrap_or_else(|| {
-                tracing_subscriber::EnvFilter::new(filter_directives(level_filter))
-            }),
-        )
+    let filter = env_filter.unwrap_or_else(|| EnvFilter::new(filter_directives(level_filter)));
+    tracing_subscriber::registry()
+        .with(filter)
+        .with(filter_fn(is_loggable))
+        .with(tracing_subscriber::fmt::layer().with_writer(stderr))
         .try_init()
         .map_err(|error| anyhow::anyhow!("cannot install the log subscriber: {error}"))?;
     if let Some(Err(_)) = level {
@@ -97,6 +98,13 @@ const INVALID_LEVEL_WARNING: &str =
 /// The filter directives for `level`: this crate and the core client only.
 fn filter_directives(level: LevelFilter) -> String {
     format!("sonarr_core={level},sonarr_mcp={level}")
+}
+
+/// Whether an event may be logged at all, whatever `RUST_LOG` asks for. Below
+/// `info` the MCP library logs whole messages, and tool arguments and results
+/// can hold credentials.
+fn is_loggable(metadata: &Metadata<'_>) -> bool {
+    !metadata.target().starts_with("rmcp") || *metadata.level() <= Level::INFO
 }
 
 /// Reports a configuration failure as one `sonarr-mcp: <public message>` line

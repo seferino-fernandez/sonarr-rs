@@ -1,7 +1,7 @@
 //! What every command of the catalogue prints, as a table, CSV and JSON,
 //! against a Sonarr with nothing in it and one with a record of everything.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::process::ExitCode;
 
 use serde_json::{Value, json};
@@ -9,10 +9,10 @@ use sonarr_catalog::{Operation, Visitor, visit};
 use sonarr_cli::Stdio;
 use sonarr_core::Method;
 use sonarr_core::env::MapEnv;
-use sonarr_core::testing::Canned;
+use sonarr_core::testing::{Canned, InMemory};
 
 use crate::common::memory;
-use crate::common::{Stdin, client_for, fixture};
+use crate::common::{Stdin, client_for, fixture, run as common_run};
 
 /// One command run in every format.
 struct Row {
@@ -141,7 +141,7 @@ const ROWS: &[Row] = &[
     row("commands rss-sync", &[]),
     row("commands rename", &["--series-id", "1"]),
     row("commands run", &["RssSync"]),
-    row("releases search", &["--series-id", "1"]),
+    row("releases search", &["--episode-id", "1"]),
     row(
         "releases grab",
         &["--guid", "release-guid", "--indexer-id", "1"],
@@ -316,7 +316,7 @@ const ROWS: &[Row] = &[
     #[cfg(feature = "v5")]
     row("statistics get", &[]),
     #[cfg(feature = "v5")]
-    row("releases decisions", &["--series-id", "1"]),
+    row("releases decisions", &["--episode-id", "1"]),
 ];
 
 /// What Sonarr holds.
@@ -1069,17 +1069,18 @@ fn render(row: &Row) -> String {
     sections.concat()
 }
 
-/// The full CLI path of every operation the catalogue gives a command.
-fn catalogued_paths() -> BTreeSet<String> {
-    struct Paths(BTreeSet<String>);
+/// The full CLI path of every operation the catalogue gives a command, and
+/// whether its policy is destructive.
+fn catalogued_paths() -> BTreeMap<String, bool> {
+    struct Paths(BTreeMap<String, bool>);
     impl Visitor for Paths {
         fn operation<O: Operation>(&mut self) {
             if let Some(cli) = O::SPEC.adapters.cli {
-                self.0.insert(cli.path());
+                self.0.insert(cli.path(), O::SPEC.policy.is_destructive());
             }
         }
     }
-    let mut paths = Paths(BTreeSet::new());
+    let mut paths = Paths(BTreeMap::new());
     visit(&mut paths);
     paths.0
 }
@@ -1089,7 +1090,80 @@ fn every_catalogued_command_has_one_row() {
     let rows: Vec<String> = ROWS.iter().map(|row| row.path.to_owned()).collect();
     let unique: BTreeSet<String> = rows.iter().cloned().collect();
     assert_eq!(rows.len(), unique.len(), "a command has two rows");
-    assert_eq!(unique, catalogued_paths());
+    assert_eq!(unique, catalogued_paths().into_keys().collect());
+}
+
+#[test]
+fn exactly_the_destructive_commands_are_refused_without_yes() {
+    let destructive = catalogued_paths();
+    for row in ROWS {
+        let memory = memory();
+        for (method, route, body) in answers(row.path, Library::Populated) {
+            memory.respond_with(method, route, body.canned());
+        }
+        let mut argv = vec!["sonarr"];
+        argv.extend(row.path.split(' '));
+        argv.extend(row.args);
+        let stdin = row.stdin.map_or_default(|name| input(name).to_string());
+        let run = common_run(&memory, &argv, &mut Stdin::piped(&stdin));
+        let asks = destructive.get(row.path) == Some(&true);
+        assert_eq!(
+            run.err.contains("pass --yes"),
+            asks,
+            "{argv:?}: {}",
+            run.err
+        );
+        assert_eq!(memory.requests().is_empty(), asks, "{argv:?}");
+        if asks {
+            assert_eq!(run.code, ExitCode::from(2), "{argv:?}");
+            assert_eq!(run.out, "", "{argv:?}");
+        }
+    }
+}
+
+/// `value` with a terminal control sequence at the end of every string that is
+/// free text rather than a date.
+fn with_control_sequences(value: Value) -> Value {
+    match value {
+        Value::String(text) if !text.starts_with(|first: char| first.is_ascii_digit()) => {
+            Value::String(format!("{text}\u{1b}]0;x\u{7}"))
+        }
+        Value::Array(items) => items.into_iter().map(with_control_sequences).collect(),
+        Value::Object(fields) => fields
+            .into_iter()
+            .map(|(key, field)| (key, with_control_sequences(field)))
+            .collect(),
+        other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_)) => other,
+    }
+}
+
+#[test]
+fn no_table_or_card_passes_on_a_control_character() {
+    let mut escaped = 0_usize;
+    for row in ROWS.iter().filter(|row| !RAW_TEXT.contains(&row.path)) {
+        let memory = InMemory::new();
+        for (method, route, body) in answers(row.path, Library::Populated) {
+            let body = match body {
+                Body::Json(body) => Body::Json(with_control_sequences(body)),
+                Body::Failures(body) => Body::Failures(with_control_sequences(body)),
+                other @ (Body::Nothing | Body::Text(_) | Body::Root) => other,
+            };
+            memory.respond_with(method, route, body.canned());
+        }
+        let mut argv = vec!["sonarr", "--yes", "--output", "table"];
+        argv.extend(row.path.split(' '));
+        argv.extend(row.args);
+        let stdin = row.stdin.map_or_default(|name| input(name).to_string());
+        let run = common_run(&memory, &argv, &mut Stdin::piped(&stdin));
+        for text in [&run.out, &run.err] {
+            assert!(
+                !text.contains(|ch: char| ch.is_control() && ch != '\n'),
+                "{argv:?}: {text:?}"
+            );
+        }
+        escaped = escaped.saturating_add(usize::from(run.out.contains(r"\u{1b}]0;x\u{7}")));
+    }
+    assert!(escaped > 60, "only {escaped} commands showed the sequence");
 }
 
 #[test]

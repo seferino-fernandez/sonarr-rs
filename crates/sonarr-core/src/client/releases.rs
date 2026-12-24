@@ -4,6 +4,62 @@ use super::{Query, SonarrClient};
 use crate::request_spec::spec;
 use crate::{Error, Result, models};
 
+/// What [`Releases::search`] searches indexers for. Sonarr searches for one
+/// episode or for one season, never for a whole series.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReleaseSearch {
+    /// Releases of one episode.
+    Episode(models::EpisodeId),
+    /// Releases of one season of a series.
+    Season {
+        /// The series.
+        series_id: models::SeriesId,
+        /// The season; 0 is the specials.
+        season_number: i32,
+    },
+}
+
+impl ReleaseSearch {
+    /// The search three optional filters describe: an episode alone, or a
+    /// series with a season.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidInput`] for every other combination. Sonarr
+    /// ignores the series and season next to an episode, and rejects a series
+    /// without a season.
+    pub fn from_filters(
+        series_id: Option<models::SeriesId>,
+        episode_id: Option<models::EpisodeId>,
+        season_number: Option<i32>,
+    ) -> Result<Self> {
+        match (series_id, episode_id, season_number) {
+            (None, Some(episode_id), None) => Ok(Self::Episode(episode_id)),
+            (Some(series_id), None, Some(season_number)) => Ok(Self::Season {
+                series_id,
+                season_number,
+            }),
+            _ => Err(Error::invalid_input(
+                "search",
+                "a release search takes an episode id alone, or a series id with a season number",
+            )),
+        }
+    }
+
+    /// The search as query pairs under their wire names.
+    fn query(self) -> Query {
+        match self {
+            Self::Episode(episode_id) => Query::default().opt("episodeId", Some(episode_id)),
+            Self::Season {
+                series_id,
+                season_number,
+            } => Query::default()
+                .opt("seriesId", Some(series_id))
+                .opt("seasonNumber", Some(season_number)),
+        }
+    }
+}
+
 /// Releases, borrowed from [`SonarrClient::releases`].
 #[derive(Clone, Copy, Debug)]
 pub struct Releases<'a> {
@@ -19,24 +75,15 @@ impl SonarrClient {
 }
 
 impl Releases<'_> {
-    /// Interactive release search for a series, optionally narrowed to an
-    /// episode or season. This queries indexers live and may be slow.
+    /// Interactive release search for an episode or a season. This queries
+    /// indexers live and may be slow.
     ///
     /// # Errors
     ///
     /// See [errors](crate#errors).
-    pub async fn search(
-        &self,
-        series_id: models::SeriesId,
-        episode_id: Option<models::EpisodeId>,
-        season_number: Option<i32>,
-    ) -> Result<Vec<models::ReleaseResource>> {
-        let query = Query::default()
-            .opt("seriesId", Some(series_id))
-            .opt("episodeId", episode_id)
-            .opt("seasonNumber", season_number);
+    pub async fn search(&self, search: ReleaseSearch) -> Result<Vec<models::ReleaseResource>> {
         self.client
-            .call(spec!(GET V3 "release").query(&query.pairs()))
+            .call(spec!(GET V3 "release").query(&search.query().pairs()))
             .await
     }
 
@@ -96,11 +143,9 @@ impl Releases<'_> {
             .await
     }
 
-    /// `GET /api/v5/release`: interactive release search for a series
-    /// (`series_id`), optionally narrowed to an episode (`episode_id`) or a
-    /// season (`season_number`), with the same arguments as
-    /// [`search`](Self::search). This queries indexers live
-    /// and may be slow. Each release carries Sonarr's decision on it and the
+    /// `GET /api/v5/release`: interactive release search for an episode or a
+    /// season, like [`search`](Self::search). This queries indexers live and
+    /// may be slow. Each release carries Sonarr's decision on it and the
     /// typed reasons for any rejection
     /// ([`DownloadRejectionReason`](models::v5::DownloadRejectionReason)).
     ///
@@ -116,17 +161,11 @@ impl Releases<'_> {
     #[cfg(feature = "v5")]
     pub async fn decisions(
         &self,
-        series_id: models::SeriesId,
-        episode_id: Option<models::EpisodeId>,
-        season_number: Option<i32>,
+        search: ReleaseSearch,
     ) -> Result<Vec<models::v5::ReleaseResource>> {
         self.client.require_v5().await?;
-        let query = Query::default()
-            .opt("seriesId", Some(series_id))
-            .opt("episodeId", episode_id)
-            .opt("seasonNumber", season_number);
         self.client
-            .call(spec!(GET V5 "release").query(&query.pairs()))
+            .call(spec!(GET V5 "release").query(&search.query().pairs()))
             .await
     }
 }

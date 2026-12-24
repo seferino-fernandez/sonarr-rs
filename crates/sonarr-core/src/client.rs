@@ -59,13 +59,13 @@ pub use quality_definitions::QualityDefinitions;
 pub(crate) use query::Query;
 pub use queue::{Queue, QueueQuery, QueueRemoval};
 pub use reference_lists::{IndexerFlags, LanguageProfiles, Languages};
-pub use releases::Releases;
+pub use releases::{ReleaseSearch, Releases};
 pub use request::Request;
 pub use resources::{Resource, Resources, UpdatableResource};
 pub use series::{Series, SeriesRange};
 pub use sonarr_client::SonarrClient;
 #[cfg(feature = "v5")]
 pub use statistics::{Statistics, StatisticsQuery};
-pub(crate) use support::{reject_masked_fields, require_id, resource_not_found};
+pub(crate) use support::{require_id, resource_not_found};
 pub use system::System;
 pub use wanted::{Wanted, WantedCutoffQuery, WantedMissingQuery};

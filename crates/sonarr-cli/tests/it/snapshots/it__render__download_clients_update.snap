@@ -11,7 +11,7 @@ sab   id 1   Sabnzbd   Usenet   Enabled
 Fields
   Host      sabnzbd
   Port      8080
-  API Key   ********
+  API Key   client-key-9b41
   Category  tv
 ␄
 --- stderr
@@ -24,7 +24,7 @@ $ sonarr --yes --output csv download-clients update -
 exit 0
 --- stdout
 ID,Name,Implementation,Protocol,Priority,Enabled,host,port,apiKey,tvCategory
-1,sab,Sabnzbd,Usenet,1,true,sabnzbd,8080,********,tv
+1,sab,Sabnzbd,Usenet,1,true,sabnzbd,8080,client-key-9b41,tv
 ␄
 --- stderr
 ␄
@@ -63,7 +63,7 @@ exit 0
       "order": 2,
       "name": "apiKey",
       "label": "API Key",
-      "value": "********",
+      "value": "client-key-9b41",
       "type": "textbox",
       "advanced": false,
       "privacy": "apiKey",

@@ -61,18 +61,19 @@ async fn a_completed_command_is_returned() {
 }
 
 #[tokio::test]
-async fn a_failed_command_is_command_failed_with_the_api_key_masked() {
+async fn a_failed_command_is_command_failed_with_its_message_as_sent() {
     let error = wait_against(
         200,
-        serde_json::json!({"id": 7, "status": "failed", "message": format!("bad key {KEY}")}),
+        serde_json::json!({"id": 7, "status": "failed", "message": "bad apikey=a1b2"}),
     )
     .await
     .unwrap_err();
     assert!(
         matches!(&error, Error::CommandFailed { command_id: id, message }
-            if *id == command_id() && message == "bad key ********"),
+            if *id == command_id() && message == "bad apikey=a1b2"),
         "{error:?}"
     );
+    assert_eq!(error.public_message(), "command 7 failed");
 }
 
 #[tokio::test]

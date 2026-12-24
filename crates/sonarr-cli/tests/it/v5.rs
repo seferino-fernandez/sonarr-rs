@@ -590,8 +590,6 @@ fn releases_decisions_sends_its_options_and_renders_the_csv_columns() {
             "decisions",
             "--series-id",
             "7",
-            "--episode-id",
-            "11",
             "--season",
             "0",
             "--output",
@@ -615,11 +613,7 @@ fn releases_decisions_sends_its_options_and_renders_the_csv_columns() {
     assert_eq!(sent(&memory), ["GET /api", "GET /api/v5/release"]);
     assert_eq!(
         last_query(&memory),
-        pairs(&[
-            ("seriesId", "7"),
-            ("episodeId", "11"),
-            ("seasonNumber", "0")
-        ])
+        pairs(&[("seriesId", "7"), ("seasonNumber", "0")])
     );
 }
 
@@ -640,8 +634,8 @@ fn releases_decisions_json_is_the_body() {
             "json",
             "releases",
             "decisions",
-            "--series-id",
-            "7",
+            "--episode-id",
+            "11",
         ],
     )
     .success();
@@ -649,7 +643,7 @@ fn releases_decisions_json_is_the_body() {
     assert_eq!(stdout, without_nulls(release_decisions_body()));
 
     assert_eq!(sent(&memory), ["GET /api", "GET /api/v5/release"]);
-    assert_eq!(last_query(&memory), pairs(&[("seriesId", "7")]));
+    assert_eq!(last_query(&memory), pairs(&[("episodeId", "11")]));
 }
 
 #[test]
@@ -662,7 +656,7 @@ fn releases_decisions_on_a_v4_server_fails_with_the_unsupported_message() {
         release_decisions_body(),
     );
 
-    sonarr_against(&memory, &["releases", "decisions", "--series-id", "7"])
+    sonarr_against(&memory, &["releases", "decisions", "--episode-id", "11"])
         .code(1)
         .stdout(diff(""))
         .stderr(diff(UNSUPPORTED));

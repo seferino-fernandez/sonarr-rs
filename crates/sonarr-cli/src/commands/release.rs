@@ -1,6 +1,6 @@
 //! `sonarr releases`: interactive indexer search and grab, and title parsing.
 
-use clap::Subcommand;
+use clap::{Args, Subcommand};
 use sonarr_catalog::Operation as _;
 use sonarr_catalog::ops::releases;
 use sonarr_core::SonarrClient;
@@ -14,31 +14,11 @@ use crate::output::{self, Outcome, OutputFormat, flag, flat, format, opt};
 /// `releases` subcommands.
 #[derive(Subcommand)]
 pub(crate) enum ReleaseCommand {
-    /// Search indexers for releases of a series (optionally an episode/season).
-    Search {
-        /// Series id.
-        #[arg(long)]
-        series_id: sonarr_core::models::SeriesId,
-        /// Narrow to a single episode id.
-        #[arg(long)]
-        episode_id: Option<sonarr_core::models::EpisodeId>,
-        /// Narrow to a single season number.
-        #[arg(long)]
-        season: Option<i32>,
-    },
+    /// Search indexers for releases of an episode or a season.
+    Search(SearchArgs),
     /// Search indexers like `search`, with Sonarr's decision and rejection reasons per release (Sonarr v5).
     #[cfg(feature = "v5")]
-    Decisions {
-        /// Series id.
-        #[arg(long)]
-        series_id: sonarr_core::models::SeriesId,
-        /// Narrow to a single episode id.
-        #[arg(long)]
-        episode_id: Option<sonarr_core::models::EpisodeId>,
-        /// Narrow to a single season number.
-        #[arg(long)]
-        season: Option<i32>,
-    },
+    Decisions(SearchArgs),
     /// Grab a release (guid + indexer-id from a search row).
     Grab {
         /// Release guid.
@@ -60,37 +40,39 @@ pub(crate) enum ReleaseCommand {
     },
 }
 
+/// What to search for: `--episode-id` alone, or `--series-id` with `--season`.
+#[derive(Args)]
+pub(crate) struct SearchArgs {
+    /// Series id; needs --season.
+    #[arg(long, requires = "season", required_unless_present = "episode_id")]
+    series_id: Option<sonarr_core::models::SeriesId>,
+    /// Episode id, instead of --series-id and --season.
+    #[arg(long, conflicts_with_all = ["series_id", "season"])]
+    episode_id: Option<sonarr_core::models::EpisodeId>,
+    /// Season number of the series (0 is the specials).
+    #[arg(long, requires = "series_id")]
+    season: Option<i32>,
+}
+
+impl SearchArgs {
+    fn search(&self) -> sonarr_core::Result<releases::ReleaseSearch> {
+        releases::ReleaseSearch::from_filters(self.series_id, self.episode_id, self.season)
+    }
+}
+
 /// Runs a `releases` subcommand.
 pub(crate) async fn run<'a>(
     command: &'a ReleaseCommand,
     client: &SonarrClient,
 ) -> crate::error::Result<Outcome<'a>> {
     Ok(match command {
-        ReleaseCommand::Search {
-            series_id,
-            episode_id,
-            season,
-        } => {
-            let search = releases::ReleaseSearch {
-                series_id: *series_id,
-                episode_id: *episode_id,
-                season_number: *season,
-            };
-            let found = releases::Search::call(client, search).await?;
+        ReleaseCommand::Search(args) => {
+            let found = releases::Search::call(client, args.search()?).await?;
             Outcome::list(move |format, out| render(&found, format, out))
         }
         #[cfg(feature = "v5")]
-        ReleaseCommand::Decisions {
-            series_id,
-            episode_id,
-            season,
-        } => {
-            let search = releases::ReleaseSearch {
-                series_id: *series_id,
-                episode_id: *episode_id,
-                season_number: *season,
-            };
-            let found = releases::Decisions::call(client, search).await?;
+        ReleaseCommand::Decisions(args) => {
+            let found = releases::Decisions::call(client, args.search()?).await?;
             Outcome::list(move |format, out| render_decisions(&found, format, out))
         }
         ReleaseCommand::Grab { guid, indexer_id } => {
@@ -358,17 +340,11 @@ mod decision_tests {
     }
 
     #[test]
-    fn decisions_rejects_zero_series_id() {
-        assert!(
-            crate::cli::Cli::try_parse_from([
-                "sonarr",
-                "releases",
-                "decisions",
-                "--series-id",
-                "0"
-            ])
-            .is_err()
-        );
+    fn decisions_rejects_zero_episode_id() {
+        let argv = ["sonarr", "releases", "decisions", "--episode-id"];
+        let parse = |id| crate::cli::Cli::try_parse_from(argv.into_iter().chain([id]));
+        assert_eq!(parse("1").err().map(|error| error.to_string()), None);
+        assert!(parse("0").is_err());
     }
 }
 
@@ -382,26 +358,31 @@ mod id_validation_tests {
     }
 
     #[test]
-    fn release_search_rejects_zero_series_id() {
-        assert!(
-            crate::cli::Cli::try_parse_from(["sonarr", "releases", "search", "--series-id", "0"])
-                .is_err()
-        );
-    }
-
-    #[test]
-    fn release_search_accepts_season_zero() {
+    fn release_search_takes_an_episode_or_a_series_and_season() {
+        let parse = |flags: &str| {
+            let argv = ["sonarr", "releases", "search"];
+            crate::cli::Cli::try_parse_from(argv.into_iter().chain(flags.split_whitespace()))
+        };
         // Season 0 (Specials) is excluded from the positive-id rule.
-        crate::cli::Cli::try_parse_from([
-            "sonarr",
-            "releases",
-            "search",
-            "--series-id",
-            "1",
-            "--season",
-            "0",
-        ])
-        .expect("releases search --season 0 must remain valid");
+        for flags in ["--episode-id 9", "--series-id 1 --season 0"] {
+            assert_eq!(
+                parse(flags).err().map(|error| error.to_string()),
+                None,
+                "{flags}"
+            );
+        }
+        for flags in [
+            "",
+            "--series-id 1",
+            "--season 1",
+            "--series-id 1 --episode-id 9",
+            "--episode-id 9 --season 1",
+            "--series-id 1 --episode-id 9 --season 1",
+            "--series-id 0 --season 1",
+            "--episode-id 0",
+        ] {
+            assert!(parse(flags).is_err(), "{flags}");
+        }
     }
 
     #[test]

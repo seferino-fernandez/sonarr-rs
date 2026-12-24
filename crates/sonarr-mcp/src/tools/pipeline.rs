@@ -9,7 +9,7 @@ use rmcp::service::RequestContext;
 use serde_json::Value;
 
 use super::arguments::undeclared_key;
-use super::catalogue::{Entry, ToolFuture};
+use super::catalogue::{Entry, Prepared, ToolFuture};
 use super::confirm::{ConfirmationSupport, client_confirmation_support};
 use super::handler::AppTools;
 use crate::config::ConfirmDestructive;
@@ -55,9 +55,9 @@ impl AppTools {
         if let Some(refusal) = undeclared_key(&arguments, &entry.declared_keys) {
             return Err(refusal);
         }
-        let run = (entry.prepare)(self, arguments.clone())?;
+        let Prepared { run, needs_confirm } = (entry.prepare)(self, arguments.clone())?;
         match gate(
-            entry.needs_confirm,
+            needs_confirm,
             self.settings.confirm_destructive,
             client_confirmation_support(context),
         ) {

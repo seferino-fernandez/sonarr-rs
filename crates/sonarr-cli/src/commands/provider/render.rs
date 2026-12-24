@@ -1,7 +1,6 @@
-//! Provider redaction and rendering.
+//! Provider rendering.
 
 use sonarr_core::client::providers::ProviderResource;
-use sonarr_core::redact::{Redacted, Secrets};
 use std::borrow::Cow;
 
 use super::dispatch::CliProvider;
@@ -9,53 +8,28 @@ use crate::output::detail::DetailView;
 use crate::output::{self, Out, OutputFormat};
 use crate::utils::provider::{field_lines, find_implementation, render_fields};
 
-/// The single redaction boundary for every provider resource rendered by the
-/// CLI: the resource as core's [`Redacted`] presents it.
-fn redacted<R: ProviderResource>(value: &R, secrets: &Secrets) -> crate::error::Result<R> {
-    let redacted = Redacted::new(value, secrets)?;
-    Ok(serde_json::from_value(redacted.to_json_value())?)
-}
-
 pub(crate) fn render_summary<K: CliProvider>(
     values: &[K::Resource],
-    secrets: &Secrets,
     output: OutputFormat,
     out: &mut Out<'_>,
 ) -> crate::error::Result<()> {
-    let values = values
-        .iter()
-        .map(|value| redacted(value, secrets))
-        .collect::<crate::error::Result<Vec<_>>>()?;
-    output::emit(&SummaryView::<K> { values: &values }, output, None, out)
+    output::emit(&SummaryView::<K> { values }, output, None, out)
 }
 
 pub(crate) fn render_get<K: CliProvider>(
     value: &K::Resource,
-    secrets: &Secrets,
     output: OutputFormat,
     out: &mut Out<'_>,
 ) -> crate::error::Result<()> {
-    output::emit(
-        &ProviderDetail::<K> {
-            value: &redacted(value, secrets)?,
-        },
-        output,
-        None,
-        out,
-    )
+    output::emit(&ProviderDetail::<K> { value }, output, None, out)
 }
 
 pub(crate) fn render_schema<K: CliProvider>(
     templates: &[K::Resource],
     implementation: Option<&str>,
-    secrets: &Secrets,
     output: OutputFormat,
     out: &mut Out<'_>,
 ) -> crate::error::Result<()> {
-    let templates = templates
-        .iter()
-        .map(|value| redacted(value, secrets))
-        .collect::<crate::error::Result<Vec<_>>>()?;
     if let Some(wanted) = implementation {
         let impls: Vec<_> = templates
             .iter()
@@ -71,14 +45,7 @@ pub(crate) fn render_schema<K: CliProvider>(
             })?;
         output::emit(&SchemaDetail::<K> { template }, output, None, out)
     } else {
-        output::emit(
-            &SchemaListView::<K> {
-                templates: &templates,
-            },
-            output,
-            None,
-            out,
-        )
+        output::emit(&SchemaListView::<K> { templates }, output, None, out)
     }
 }
 
@@ -236,6 +203,8 @@ impl<K: CliProvider> output::Render for SchemaDetail<'_, K> {
         ]
     }
     fn detail(&self, _color: bool) -> crate::error::Result<Option<String>> {
-        Ok(Some(schema_card::<K>(self.template)))
+        Ok(Some(
+            output::visible(&schema_card::<K>(self.template)).into_owned(),
+        ))
     }
 }

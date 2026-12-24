@@ -3,6 +3,7 @@
 mod backups;
 mod catalogue;
 mod common;
+mod confirmation;
 mod inventory;
 mod logs;
 mod requests;

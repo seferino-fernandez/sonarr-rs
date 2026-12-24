@@ -4,6 +4,7 @@ use std::ffi::OsString;
 use std::io::{BufWriter, Read, Write};
 use std::process::ExitCode;
 
+use sonarr_catalog::Operation as _;
 use sonarr_core::SonarrClient;
 use sonarr_core::env::{Env, SystemEnv};
 
@@ -194,8 +195,10 @@ where
         // The reader went away (`... | head`): stop quietly, as a pipeline expects.
         Err(error) if error.is_broken_pipe() => ExitCode::SUCCESS,
         Err(error) => {
+            let read_only =
+                crate::tree::operation(&cli.path).is_some_and(|found| found.policy.read_only);
             // Nothing is left to report a failure to write stderr to.
-            if let Err(_unreported) = error.report(err) {}
+            if let Err(_unreported) = error.report(read_only, err) {}
             ExitCode::from(error.exit_code())
         }
     }
@@ -288,13 +291,15 @@ fn execute(
     // Input is read and validated, and a destructive command confirmed,
     // before configuration is read, so neither touches config or Sonarr.
     let prepared = prepare(&cli.command, stdin)?;
-    confirm::confirm(
-        &cli.path,
-        cli.globals.yes,
-        backend.streams.stdin_is_terminal,
-        stdin,
-        err,
-    )?;
+    if prepared.needs_confirmation() {
+        confirm::confirm(
+            &cli.path,
+            cli.globals.yes,
+            backend.streams.stdin_is_terminal,
+            stdin,
+            err,
+        )?;
+    }
     let (client, configured_level) = match backend.client {
         Some(client) => (client, None),
         None => client::load(
@@ -371,6 +376,18 @@ enum Prepared<'a> {
     QualityDefinitions(quality_definition::Request<'a>),
     /// A command whose module reads no JSON input.
     Other(&'a Command),
+}
+
+impl Prepared<'_> {
+    /// Whether a destructive command asks before this run of it. Only
+    /// `series update` decides that per run; every other one always asks.
+    fn needs_confirmation(&self) -> bool {
+        if let Self::Series(series::Request::Update(params)) = self {
+            sonarr_catalog::ops::series::Update::needs_confirmation(params)
+        } else {
+            true
+        }
+    }
 }
 
 /// Reads and validates input for `command`, from `stdin` when its source is `-`.

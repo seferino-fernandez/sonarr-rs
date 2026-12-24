@@ -6,7 +6,7 @@ use serde_json::json;
 use sonarr_core::Method;
 
 use crate::common::memory;
-use crate::common::{Stdin, run};
+use crate::common::{Stdin, fixture, run};
 
 #[test]
 fn without_a_terminal_or_yes_a_delete_is_refused_before_any_request() {
@@ -97,19 +97,25 @@ fn a_read_never_asks() {
 }
 
 #[test]
-fn every_destructive_operation_is_refused_without_yes() {
-    for argv in [
-        &["sonarr", "system", "restart"][..],
-        &["sonarr", "system", "shutdown"],
-        &["sonarr", "queue", "delete", "5"],
-        &["sonarr", "indexers", "delete", "3"],
-        &["sonarr", "backups", "restore", "4"],
-        &["sonarr", "episode-files", "delete", "9"],
-        &["sonarr", "series", "bulk-delete", "--ids", "1,2"],
-    ] {
+fn a_series_update_asks_only_when_it_may_move_files() {
+    let series = fixture("v3", "series").to_string();
+    let moving = ["sonarr", "series", "update", "-", "--move-files"];
+    for (argv, asks) in [(&moving[..4], false), (&moving[..], true)] {
         let memory = memory();
-        let run = run(&memory, argv, &mut Stdin::piped(""));
-        assert_eq!(run.code, ExitCode::from(2), "{argv:?}: {}", run.err);
-        assert_eq!(memory.requests(), [], "{argv:?}");
+        memory.respond(
+            Method::PUT,
+            "/api/v3/series/{id}",
+            200,
+            fixture("v3", "series"),
+        );
+        let run = run(&memory, argv, &mut Stdin::piped(&series));
+        let code = if asks {
+            ExitCode::from(2)
+        } else {
+            ExitCode::SUCCESS
+        };
+        assert_eq!(run.code, code, "{argv:?}: {}", run.err);
+        assert_eq!(run.err.contains("--yes"), asks, "{argv:?}: {}", run.err);
+        assert_eq!(memory.requests().is_empty(), asks, "{argv:?}");
     }
 }

@@ -13,7 +13,7 @@ provider_command!(
     Metadata,
     [" `metadata` subcommands."],
     [" List configured metadata providers."],
-    [" Show one metadata provider by id (secret fields redacted)."],
+    [" Show one metadata provider by id."],
     " Metadata provider id.",
     [" List available metadata provider implementations; filter for one full template."],
     [

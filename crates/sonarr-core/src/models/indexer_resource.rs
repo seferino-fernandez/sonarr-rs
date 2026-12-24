@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// A configured indexer Sonarr searches for releases.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IndexerResource {
     /// Sonarr's database id for the indexer.

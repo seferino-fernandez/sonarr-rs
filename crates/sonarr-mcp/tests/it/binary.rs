@@ -93,3 +93,54 @@ fn input_that_ends_before_initialize_is_a_server_failure() {
         .failure()
         .stdout("");
 }
+
+#[test]
+fn a_first_message_that_is_not_initialize_is_refused_without_repeating_it() {
+    binary()
+        .env("SONARR_API_KEY", "test-key")
+        .write_stdin("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"token\":\"SENTINEL\"}}\n")
+        .assert()
+        .failure()
+        .stdout("")
+        .stderr(
+            contains("did not start with an initialize request").and(contains("SENTINEL").not()),
+        );
+}
+
+/// Tool arguments and results can hold credentials, and the MCP library logs
+/// whole messages at `trace`.
+#[test]
+fn no_log_level_writes_a_tool_message_to_the_log() {
+    let call = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"sonarr_add_tag","arguments":{"label":"sentinel-argument"}}}"#;
+    let input = format!(
+        "{INITIALIZE}{}\n{call}\n",
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#
+    );
+    for filter in ["trace", "rmcp=trace,rmcp::service=trace,sonarr_mcp=info"] {
+        binary()
+            .env("SONARR_API_KEY", "sentinel-key")
+            .env("SONARR_BASE_URL", "http://127.0.0.1:9")
+            .env("RUST_LOG", filter)
+            .write_stdin(input.clone())
+            .assert()
+            .success()
+            .stdout(contains("cannot reach Sonarr"))
+            .stderr(contains("call_tool").and(contains("sentinel").not()));
+    }
+}
+
+#[test]
+fn a_debug_level_still_logs_the_servers_own_requests() {
+    let call = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"sonarr_list_tags","arguments":{}}}"#;
+    binary()
+        .env("SONARR_API_KEY", "test-key")
+        .env("SONARR_BASE_URL", "http://127.0.0.1:9")
+        .env("RUST_LOG", "sonarr_core=trace")
+        .write_stdin(format!(
+            "{INITIALIZE}{}\n{call}\n",
+            r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#
+        ))
+        .assert()
+        .success()
+        .stderr(contains("sonarr_core"));
+}

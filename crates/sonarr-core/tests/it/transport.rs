@@ -4,6 +4,7 @@
 
 use std::future::Future;
 
+use sonarr_core::client::ReleaseSearch;
 use sonarr_core::client::settings::NamingExamplesQuery;
 use sonarr_core::env::MapEnv;
 use sonarr_core::error::ConfigError;
@@ -299,7 +300,7 @@ async fn release_search_429_reports_the_retry_after_header_as_rate_limited() {
 
     let err = client_for_url(&server.uri())
         .releases()
-        .search(id(1), None, None)
+        .search(ReleaseSearch::Episode(id(1)))
         .await
         .unwrap_err();
     assert!(
@@ -1405,22 +1406,17 @@ async fn truncated_multibyte_body_stays_valid_utf8() {
 }
 
 #[tokio::test]
-async fn error_body_secrets_are_redacted_from_display_and_debug() {
-    let api_key = "0123456789abcdef0123456789abcdef";
-    let body = format!(
-        "request failed: {api_key} GET /api/v3/series?apikey=SECRET&page=1 \
-         {{\"password\":\"SECRET\"}} {{\"apiKey\": \"SECRET\"}}"
+async fn an_error_body_is_kept_as_sonarr_sent_it() {
+    let body = r#"request failed: GET /api/v3/series?apikey=abc&page=1 {"password":"p"}"#;
+    let error = api_error_for(400, body.as_bytes().to_vec(), "test-key").await;
+    let Error::Api(api) = &error else {
+        panic!("expected Error::Api, got {error:?}");
+    };
+    assert_eq!(api.message(), body);
+    assert_eq!(
+        error.public_message(),
+        "Sonarr API request failed with status 400"
     );
-    let error = api_error_for(400, body.into_bytes(), api_key).await;
-    assert!(
-        matches!(error, Error::Api(ref api) if api.status() == 400),
-        "{error:?}"
-    );
-    for rendered in [error.to_string(), format!("{error:?}")] {
-        assert!(!rendered.contains("SECRET"), "{rendered}");
-        assert!(!rendered.contains(api_key), "{rendered}");
-        assert!(rendered.contains("page=1"), "{rendered}");
-    }
 }
 
 /// Returns the byte offset of the first occurrence of `needle` in `haystack`.

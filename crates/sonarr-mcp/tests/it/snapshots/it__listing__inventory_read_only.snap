@@ -44,7 +44,7 @@ sonarr_list_history_by_series | history series | List history by series | ro,no-
 sonarr_list_blocklist | blocklist list | List blocklist | ro,no-destr,idem,no-open | page,page_size,protocols,series_ids,sort_direction,sort_key,verbose | -
 sonarr_list_commands | commands list | List commands | ro,no-destr,idem,no-open | verbose | -
 sonarr_get_command | commands get | Get command | ro,no-destr,idem,no-open | id | id
-sonarr_search_releases | releases search | Search releases | ro,no-destr,idem,open | episode_id,season_number,series_id,verbose | series_id
+sonarr_search_releases | releases search | Search releases | ro,no-destr,idem,open | episode_id,season_number,series_id,verbose | -
 sonarr_parse_title | releases parse | Parse release title | ro,no-destr,idem,no-open | path,title | title
 sonarr_list_manual_import | manual-import list | List manual import | ro,no-destr,idem,no-open | download_id,filter_existing_files,folder,season_number,series_id,verbose | -
 sonarr_reprocess_manual_import | manual-import reprocess | Reprocess manual import | ro,no-destr,idem,no-open | files | files

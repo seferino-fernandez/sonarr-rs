@@ -48,7 +48,7 @@ pub(crate) enum CommandCommand {
     /// Search for specific episodes.
     EpisodeSearch {
         /// Episode ids (comma-separated).
-        #[arg(long, value_delimiter = ',', num_args = 1..)]
+        #[arg(long, required = true, value_delimiter = ',', num_args = 1..)]
         episode_ids: Vec<sonarr_core::models::EpisodeId>,
     },
     /// Search for all monitored episodes of one season.
@@ -593,6 +593,21 @@ mod id_validation_tests {
         assert!(
             crate::cli::Cli::try_parse_from(["sonarr", "episodes", "list", "--series-id", "0"])
                 .is_err()
+        );
+    }
+
+    #[test]
+    fn episode_search_needs_an_id() {
+        let argv = ["sonarr", "commands", "episode-search"];
+        let kind = |rest: &[&str]| {
+            crate::cli::Cli::try_parse_from(argv.iter().chain(rest))
+                .err()
+                .map(|error| error.kind())
+        };
+        assert_eq!(kind(&["--episode-ids", "1,2"]), None);
+        assert_eq!(
+            kind(&[]),
+            Some(clap::error::ErrorKind::MissingRequiredArgument)
         );
     }
 
