@@ -104,7 +104,7 @@ No value in a result is masked: what Sonarr returns is what the client receives.
 Sonarr itself sends `********` in place of a provider's `password` and `apiKey`
 fields, but not of other credentials, such as a user name, a webhook header or a
 key inside a release's download URL. Those reach the MCP client and its model.
-The server never logs a result or your API key.
+The server never logs tool arguments, results or your API key.
 
 `sonarr_create_provider` and `sonarr_update_provider` take the whole provider in
 `resource`. Where Sonarr sent `********`, leave it in place on

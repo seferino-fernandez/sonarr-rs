@@ -313,7 +313,8 @@ warning and is ignored. With neither, `sonarr` reports only errors and
 `sonarr-mcp` reports `info`. `sonarr` logs only its own crates
 (`sonarr_core`, `sonarr_cli`). Setting
 `RUST_LOG` overrides all of these, for example
-`RUST_LOG=sonarr_core=trace,reqwest=debug`.
+`RUST_LOG=sonarr_core=trace,reqwest=debug`. `sonarr-mcp` never logs the MCP
+library below `info`, because its messages hold tool arguments and results.
 
 ## Contributing and security
 
