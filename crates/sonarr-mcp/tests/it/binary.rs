@@ -94,6 +94,19 @@ fn input_that_ends_before_initialize_is_a_server_failure() {
         .stdout("");
 }
 
+#[test]
+fn a_first_message_that_is_not_initialize_is_refused_without_repeating_it() {
+    binary()
+        .env("SONARR_API_KEY", "test-key")
+        .write_stdin("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"token\":\"SENTINEL\"}}\n")
+        .assert()
+        .failure()
+        .stdout("")
+        .stderr(
+            contains("did not start with an initialize request").and(contains("SENTINEL").not()),
+        );
+}
+
 /// Tool arguments and results can hold credentials, and the MCP library logs
 /// whole messages at `trace`.
 #[test]
