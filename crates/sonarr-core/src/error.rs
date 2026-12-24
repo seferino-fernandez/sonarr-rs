@@ -333,12 +333,13 @@ impl Error {
 
 impl Error {
     /// The reason Sonarr gave for rejecting the request with 400, 409 or 422,
-    /// safe to show to an end user next to [`public_message`](Self::public_message).
+    /// to show to an end user next to [`public_message`](Self::public_message).
     ///
-    /// It is the body's `message`, `detail` or `error`, or the
-    /// `errorMessage` of each entry of its `errors` list or of the body
-    /// itself, as Sonarr wrote it, cut to 1024 bytes. `None` when the
-    /// body holds none of them, and for every other error.
+    /// It is the body's `message`, `detail` or `error`, the `errorMessage`
+    /// of each entry of its `errors` list or of the body itself, or the texts
+    /// of an `errors` object keyed by field. It is as Sonarr wrote it, cut to
+    /// 1024 bytes, and can quote a rejected value, so do not log it. `None`
+    /// when the body holds none of them, and for every other error.
     ///
     /// # Examples
     ///
@@ -362,11 +363,22 @@ impl Error {
             .into_iter()
             .find_map(|key| body.get(key).and_then(Value::as_str).map(str::to_owned))
             .or_else(|| {
-                let errors = body.get("errors").unwrap_or(&body).as_array()?;
-                let messages: Vec<&str> = errors
-                    .iter()
-                    .filter_map(|entry| entry.get("errorMessage").and_then(Value::as_str))
-                    .collect();
+                let errors = body.get("errors");
+                let messages: Vec<&str> = if let Some(Value::Object(by_field)) = errors {
+                    by_field
+                        .values()
+                        .filter_map(Value::as_array)
+                        .flatten()
+                        .filter_map(Value::as_str)
+                        .collect()
+                } else {
+                    errors
+                        .unwrap_or(&body)
+                        .as_array()?
+                        .iter()
+                        .filter_map(|entry| entry.get("errorMessage").and_then(Value::as_str))
+                        .collect()
+                };
                 (!messages.is_empty()).then(|| messages.join("; "))
             })?;
         let end = message.floor_char_boundary(VALIDATION_MESSAGE_LIMIT);

@@ -152,6 +152,10 @@ mod tests {
                 "Path is invalid; Too short",
             ),
             (
+                json!({"title": SENTINEL, "errors": {"$.id": ["Not a number"], "$.tags": ["Too long", "Not a list"]}}),
+                "Not a number; Too long; Not a list",
+            ),
+            (
                 json!([{"propertyName": "Path", "errorMessage": "Path is invalid", "attemptedValue": SENTINEL}]),
                 "Path is invalid",
             ),
@@ -161,10 +165,17 @@ mod tests {
                 format!("Sonarr API request failed with status 400: {expected}")
             );
         }
-        assert_eq!(
-            text(&api_error(409, json!({"errors": []}).to_string())),
-            "Sonarr API request failed with status 409"
-        );
+        for body in [
+            json!({"errors": []}),
+            json!({"errors": {}}),
+            json!({"errors": SENTINEL}),
+            json!({"attempted": [SENTINEL]}),
+        ] {
+            assert_eq!(
+                text(&api_error(409, body.to_string())),
+                "Sonarr API request failed with status 409"
+            );
+        }
     }
 
     #[test]
