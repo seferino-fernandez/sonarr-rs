@@ -30,9 +30,10 @@ log, let an MCP client run a
 destructive tool that read-only mode or confirmation should have blocked, or
 send requests somewhere other than the configured Sonarr server.
 
-Output, MCP tool results and the reason Sonarr gives for rejecting a request show
-Sonarr's data unchanged, including any credential Sonarr returns, such as an
-indexer key inside a download URL. That is by design.
+Output, MCP tool results and error messages show what Sonarr sent unchanged,
+including any credential it returns, such as an indexer key inside a download
+URL. A provider update is sent as given, so Sonarr may use a secret it kept with a
+new host. Both are by design.
 
 Vulnerabilities in Sonarr itself belong to the
 [Sonarr project](https://github.com/Sonarr/Sonarr).

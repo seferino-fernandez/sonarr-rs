@@ -7,7 +7,8 @@ and what it needs; these rules hold for every tool.
   are positive integers; a TVDB id comes from a series lookup.
 - Writes: send whole objects. Fetch the record, edit it and send it all back
   with its `id`. A secret shown as `********` keeps the stored value on update
-  and is refused on create.
+  and is refused on create. Sonarr uses a kept secret with the new settings, so
+  a changed host or URL receives it.
 - Destructive tools (annotated `destructiveHint`) ask the user to confirm when
   the client supports form elicitation; a description may limit that to some
   calls. Arguments are checked first, so a malformed call fails with
@@ -23,5 +24,6 @@ and what it needs; these rules hold for every tool.
   `response_omitted` in its result succeeded: do not repeat it.
 - Read-only mode lists only the tools that never change Sonarr; any other tool
   is refused with a `read_only` error.
-- Errors are tool results: read the message, fix the arguments and retry.
+- Errors are tool results: read the message, which includes what Sonarr said
+  when Sonarr answered, fix the arguments and retry.
   Nothing reaches Sonarr when arguments are refused.

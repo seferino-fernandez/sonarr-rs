@@ -128,20 +128,13 @@ Sonarr's `********` decides the flow:
   because a new provider has no stored secret to keep.
 - Update: edit `get --output json` output (it carries the `id`) and leave `********`
   in place. Sonarr keeps the stored secret for a masked field; put in a new value to
-  change it. Keeping a secret `********` locks every other `fields[]` value,
-  `implementation` and `configContract`: if any of them differs from the stored
-  provider, the update is refused before it is sent, naming the masked secret and
-  the changed keys, so a stored secret is never sent to a changed destination. To
-  change them, send the real secret value in place of `********`. Top-level settings
-  such as `name`, `enable`, `priority` and `tags` may change alongside a masked
-  secret. Updates must use Sonarr's exact camelCase key spelling (`id`, `fields`,
-  `implementation`, `configContract`, and a field's `name`, `value` and `privacy`);
-  a case variant of these keys is refused before any request.
+  change it. The update is sent as given, and Sonarr uses a kept secret together
+  with every other setting in it, so changing a provider's host or URL sends the
+  stored secret to the new address.
 
 `--force-save` saves even when Sonarr reports validation warnings or the provider's
 connection test fails. When Sonarr rejects a save (HTTP 400), the error shows the
-message of each validation failure and no other part of the answer,
-such as an `attemptedValue`.
+message of each validation failure.
 
 ```shell
 sonarr --output json indexers schema --implementation Newznab > newznab.json

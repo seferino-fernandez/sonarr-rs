@@ -104,6 +104,8 @@ No value in a result is masked: what Sonarr returns is what the client receives.
 Sonarr itself sends `********` in place of a provider's `password` and `apiKey`
 fields, but not of other credentials, such as a user name, a webhook header or a
 key inside a release's download URL. Those reach the MCP client and its model.
+A failed call's error includes what Sonarr said: its message, or the first
+8192 bytes of its answer when that holds no message.
 The server never logs tool arguments, results or your API key.
 
 `sonarr_create_provider` and `sonarr_update_provider` take the whole provider in
@@ -112,13 +114,9 @@ update to keep the stored secret, but supply the real value on create, where a
 `********` field is rejected before anything is sent. `force_save` saves despite
 validation warnings or a failing connection test.
 
-Keeping a secret `********` on update locks every other `fields[]` value,
-`implementation` and `configContract`: if any of them differs from the stored
-provider, the update is refused before it is sent, naming the masked secret and
-the changed keys, so a stored secret is never sent to a changed destination. To
-change them, send the real secret value in place of `********`. Top-level settings
-such as `name`, `enable`, `priority` and `tags` may change alongside a masked
-secret. A `CustomScript` notification makes Sonarr run the executable at its
+An update is sent as given. Sonarr uses a secret kept with `********` together
+with every other setting in the update, so changing a provider's host or URL
+sends the stored secret to the new address. A `CustomScript` notification makes Sonarr run the executable at its
 `path` on the Sonarr host whenever a selected event fires, so creating or
 updating one configures host-side execution.
 
