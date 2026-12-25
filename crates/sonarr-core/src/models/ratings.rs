@@ -11,6 +11,7 @@ pub struct Ratings {
     /// The number of votes the rating is based on.
     pub votes: Option<i32>,
     /// The average rating value.
+    #[serde(serialize_with = "models::serialize_rating")]
     pub value: Option<f64>,
     /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.

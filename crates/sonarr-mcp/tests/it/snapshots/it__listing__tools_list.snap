@@ -134,7 +134,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the episode belongs to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -1780,7 +1780,7 @@ expression: tools_list(false).await
               "episodeFileId": {
                 "description": "Id of the episode file that would be renamed.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -2016,7 +2016,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the episode belongs to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -2163,7 +2163,7 @@ expression: tools_list(false).await
           "seriesId": {
             "description": "Id of the series the episode belongs to.",
             "format": "int32",
-            "minimum": 1,
+            "minimum": 0,
             "type": [
               "integer",
               "null"
@@ -2272,7 +2272,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the episode belongs to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -6039,7 +6039,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the episode belongs to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -6265,7 +6265,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the episode belongs to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -6630,7 +6630,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the download is for.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -7305,7 +7305,7 @@ expression: tools_list(false).await
               "episodeId": {
                 "description": "Id of the episode the event relates to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -7334,7 +7334,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the event relates to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -7578,7 +7578,7 @@ expression: tools_list(false).await
               "episodeId": {
                 "description": "Id of the episode the event relates to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -7607,7 +7607,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the event relates to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -7884,7 +7884,7 @@ expression: tools_list(false).await
               "seriesId": {
                 "description": "Id of the series the blocklisted release was for.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -9680,7 +9680,7 @@ expression: tools_list(false).await
               "indexerId": {
                 "description": "Id of the indexer that returned this release.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -9857,7 +9857,7 @@ expression: tools_list(false).await
           "indexerId": {
             "description": "Id of the indexer that returned this release.",
             "format": "int32",
-            "minimum": 1,
+            "minimum": 0,
             "type": [
               "integer",
               "null"
@@ -14605,7 +14605,7 @@ expression: tools_list(false).await
               "indexerId": {
                 "description": "Id of the indexer this release profile applies to.",
                 "format": "int32",
-                "minimum": 1,
+                "minimum": 0,
                 "type": [
                   "integer",
                   "null"
@@ -14734,7 +14734,7 @@ expression: tools_list(false).await
           "indexerId": {
             "description": "Id of the indexer this release profile applies to.",
             "format": "int32",
-            "minimum": 1,
+            "minimum": 0,
             "type": [
               "integer",
               "null"
@@ -14810,7 +14810,7 @@ expression: tools_list(false).await
           "indexerId": {
             "description": "Id of the indexer this release profile applies to.",
             "format": "int32",
-            "minimum": 1,
+            "minimum": 0,
             "type": [
               "integer",
               "null"
@@ -14886,7 +14886,7 @@ expression: tools_list(false).await
           "indexerId": {
             "description": "Id of the indexer this release profile applies to.",
             "format": "int32",
-            "minimum": 1,
+            "minimum": 0,
             "type": [
               "integer",
               "null"

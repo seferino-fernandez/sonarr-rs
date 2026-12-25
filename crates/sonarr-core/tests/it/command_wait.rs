@@ -92,7 +92,7 @@ async fn an_aborted_command_is_command_aborted() {
 async fn an_unknown_command_is_not_found() {
     let error = wait_against(404, serde_json::json!({})).await.unwrap_err();
     assert!(
-        matches!(&error, Error::NotFound { kind: "Command", id } if id == "7"),
+        matches!(&error, Error::NotFound { kind: "Command", id, .. } if id == "7"),
         "{error:?}"
     );
 }

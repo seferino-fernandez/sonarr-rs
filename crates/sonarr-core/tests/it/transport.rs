@@ -41,7 +41,7 @@ async fn a_429_reports_the_retry_after_header() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -55,7 +55,7 @@ async fn a_429_without_retry_after_uses_the_documented_default() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(60)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(60)
         ),
         "{err:?}"
     );
@@ -68,7 +68,7 @@ async fn a_429_whose_retry_after_is_a_future_http_date_waits_until_that_date() {
     )
     .await
     .unwrap_err();
-    let Error::RateLimited { retry_after } = err else {
+    let Error::RateLimited { retry_after, .. } = err else {
         panic!("expected RateLimited, got {err:?}");
     };
     // Decades away, whenever the test runs before 2099.
@@ -88,7 +88,7 @@ async fn a_429_whose_retry_after_is_garbage_uses_the_documented_default() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(60)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(60)
         ),
         "{err:?}"
     );
@@ -137,7 +137,7 @@ async fn every_migrated_path_reports_the_retry_after_header() {
         assert!(
             matches!(
                 err,
-                Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+                Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
             ),
             "path {index}: {err:?}"
         );
@@ -162,7 +162,7 @@ async fn quality_profiles_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -186,7 +186,7 @@ async fn system_status_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -210,7 +210,7 @@ async fn root_folders_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -234,7 +234,7 @@ async fn series_list_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -258,7 +258,7 @@ async fn tags_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -282,7 +282,7 @@ async fn queue_status_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -306,7 +306,7 @@ async fn release_search_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -664,7 +664,7 @@ async fn send_bytes_reports_the_retry_after_header() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -1250,16 +1250,29 @@ async fn status_error(status: u16) -> Error {
 }
 
 #[tokio::test]
+async fn every_error_status_keeps_what_the_server_said() {
+    for status in [400, 401, 403, 404, 409, 429, 500, 503] {
+        let error = status_error(status).await;
+        assert_eq!(
+            error.sonarr_message().as_deref(),
+            Some("server body"),
+            "{status}"
+        );
+        assert!(!error.public_message().contains("server body"), "{status}");
+    }
+}
+
+#[tokio::test]
 async fn a_401_is_an_authentication_error() {
     let error = status_error(401).await;
-    assert!(matches!(error, Error::Authentication), "{error:?}");
+    assert!(matches!(error, Error::Authentication(_)), "{error:?}");
     assert!(!error.outcome_unknown());
 }
 
 #[tokio::test]
 async fn a_403_is_a_forbidden_error() {
     let error = status_error(403).await;
-    assert!(matches!(error, Error::Forbidden), "{error:?}");
+    assert!(matches!(error, Error::Forbidden(_)), "{error:?}");
 }
 
 #[tokio::test]

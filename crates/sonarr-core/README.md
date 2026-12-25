@@ -80,8 +80,8 @@ Set the API key via `SONARR_API_KEY`, `SONARR_API_KEY_FILE`, or `api_key` in
 - `test-util`: `testing::InMemory`, a transport that answers from queued
   responses and records every request, for tests that run a client without a
   server (`SonarrClientBuilder::in_memory`), and `testing::api_error`, which
-  builds an `Error::Api` for tests of code that handles errors. Not covered by
-  semver.
+  builds the error for a status and body, for tests of code that handles errors.
+  Not covered by semver.
 - `v5`: see [The `v5` feature](#the-v5-feature).
 
 Enums Sonarr sends keep a value this crate does not know in `Other`, so a
@@ -94,7 +94,11 @@ accepts `asc`/`desc` aliases and serializes them as `ascending`/`descending`.
 Model fields are single `Option`s: a missing field and an explicit `null` both
 read as `None`, and `None` is never written. Each resource keeps the properties
 it does not model in `extra` (`UnknownFields`), so a fetched resource saved back
-keeps them.
+keeps them. Sonarr sends `0` for an id that points at nothing, such as the
+`episodeFileId` of an episode without a file; a `LinkedId` field reads it as
+`LinkedId::Unset` and writes it back as `0`. An `f64` field writes a whole number
+without a decimal point, as Sonarr does; only a percentage that Sonarr sends as
+`50.0` comes back as `50`.
 
 ## Errors
 
@@ -102,10 +106,12 @@ Methods whose `# Errors` section links here, and raw requests from
 `SonarrClient::request`, send their request through one seam that maps
 failures the same way:
 
-- HTTP 401 is `Error::Authentication` and HTTP 403 is `Error::Forbidden`.
+- HTTP 401 is `Error::Authentication` and HTTP 403 is `Error::Forbidden`, each
+  holding an `ApiError`.
 - HTTP 429 is `Error::RateLimited`. `retry_after` is a `Duration` from the
   response's `Retry-After`, as delta-seconds or as the time left until an HTTP
-  date, or 60 seconds when the header is missing or unparsable.
+  date, or 60 seconds when the header is missing or unparsable; `response` is the
+  `ApiError`.
 - A 3xx is `Error::Redirected` and is never followed, so the API key never
   reaches the redirect target. `location` keeps only the scheme, host and port
   of the `Location` header.
@@ -128,21 +134,21 @@ failures the same way:
   error.
 
 By-id methods, including provider tests and series rename previews, map a 404
-to `Error::NotFound` with the resource noun and id. Config singletons, bulk
+to `Error::NotFound` with the resource noun, id and Sonarr's response. Config singletons, bulk
 methods and other query-filtered methods retain `Error::Api`; `is_not_found`
-is true for both. Local validation and masked-secret guards return
-`Error::InvalidInput`, whose `field` names the refused field or key paths and
-whose message never holds a secret value. These checks run before the refused
-request; the changed-settings guard first fetches the stored provider and
-sends no update when it refuses. The `v5` feature's methods return
+is true for both. Local validation returns `Error::InvalidInput` before the
+request is sent; its `field` names the refused fields and its message never holds
+a secret value. A provider create is refused this way when a field still holds
+Sonarr's `********`. The `v5` feature's methods return
 `Error::Unsupported` without sending their request when the server is older
 than Sonarr v5. Configuration errors are `Error::Config` with a typed
 `ConfigError` that never quotes a configured value.
 
 Each variant shows its cause in its message or returns it from `source()`,
 never both, so `{:#}` with `anyhow` prints each cause once.
-`Error::public_message` gives text that is safe to log or show an end user: no
-URL, response body or decoder text. `Error::outcome_unknown` is true when Sonarr
+`Error::public_message` gives text that is safe to log: no URL, response body or
+decoder text. `Error::sonarr_message` gives what Sonarr said, for any variant that
+holds an answer, and `Error::user_message` joins the two to show to a user. `Error::outcome_unknown` is true when Sonarr
 may have acted on a request that failed, such as after a request timeout, a
 5xx answer, a success that could not be decoded or a partial bulk delete; it
 means nothing for a call that only reads. `Error` is non-exhaustive, so callers must allow
@@ -224,7 +230,7 @@ fields, unknown members and most of a release, history record or host config.
 Free text such as a command or log message is printed as Sonarr sent it, and a
 `CommandRequest` prints its body, so do not log those. `Error::Api` quotes the
 response body and `Error::CommandFailed` quotes Sonarr's message, so log an
-error's `public_message()` rather than the error itself.
+error's `public_message()` rather than the error itself or its `user_message()`.
 
 `backups().restore` and `backups().upload_restore` never restart Sonarr: they
 return `restartRequired`, and the restored backup takes effect after

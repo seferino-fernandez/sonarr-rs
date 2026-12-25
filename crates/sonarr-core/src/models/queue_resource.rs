@@ -12,11 +12,9 @@ pub struct QueueResource {
     #[serde(default, deserialize_with = "models::deserialize_optional_id")]
     pub id: Option<models::QueueItemId>,
     /// Id of the series the download is for.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// Id of the episode the download is for.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub episode_id: Option<models::EpisodeId>,
+    pub episode_id: Option<models::LinkedId<models::EpisodeId>>,
     /// The season number the download is for.
     pub season_number: Option<i32>,
     /// The series the download is for.
@@ -32,6 +30,7 @@ pub struct QueueResource {
     /// The download's total custom format score.
     pub custom_format_score: Option<i32>,
     /// The download's total size, in bytes.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub size: Option<f64>,
     /// The download's title.
     pub title: Option<String>,
@@ -65,6 +64,7 @@ pub struct QueueResource {
     /// Whether the episode already has a file on disk.
     pub episode_has_file: Option<bool>,
     /// The number of bytes still left to download.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub sizeleft: Option<f64>,
     /// How much time remains, as reported by the download client.
     pub timeleft: Option<String>,

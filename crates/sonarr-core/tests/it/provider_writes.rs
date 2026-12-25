@@ -9,12 +9,6 @@ use sonarr_core::requests::{Ids, ProviderBulkEdit, TagEdit};
 use sonarr_core::testing::{Canned, InMemory, Recorded, RecordedBody};
 use sonarr_core::{Error, Method};
 
-/// Unknown fields holding `value`'s properties, including keys a model types.
-#[expect(clippy::unwrap_used, reason = "the value is a JSON object literal")]
-fn unknown(value: serde_json::Value) -> sonarr_core::models::UnknownFields {
-    serde_json::from_value(value).unwrap()
-}
-
 /// The JSON body `request` carried.
 #[expect(
     clippy::panic,
@@ -185,11 +179,7 @@ macro_rules! provider_write_tests {
                 let client = client_for(&memory);
                 let fetched = client.providers::<$marker>().get(id(5)).await.unwrap();
                 client.providers::<$marker>().update(fetched, sonarr_core::models::ForceSave::No).await.unwrap();
-                // Once to fetch it, once by the update to check the kept mask.
-                assert_eq!(
-                    calls(&memory),
-                    [call(Method::GET, ITEM), call(Method::GET, ITEM), call(Method::PUT, ITEM)]
-                );
+                assert_eq!(calls(&memory), [call(Method::GET, ITEM), call(Method::PUT, ITEM)]);
                 let put = memory.requests().pop().unwrap();
                 let body = json_body(&put);
                 assert_eq!(body["fields"][0]["name"], $secret_name);
@@ -219,496 +209,54 @@ macro_rules! provider_write_tests {
                 );
             }
 
-            /// Expects `memory` to have seen `gets` stored-provider GETs, then
-            /// one PUT with exactly `body`.
-            fn assert_put(memory: &InMemory, gets: usize, body: &$model) {
-                let mut expected = vec![call(Method::GET, ITEM); gets];
-                expected.push(call(Method::PUT, ITEM));
-                assert_eq!(calls(memory), expected);
-                let put = memory.requests().pop().unwrap();
-                assert_eq!(put.body, RecordedBody::Json(serde_json::to_value(body).unwrap()));
-            }
-
-            /// Applies `change` to the stored provider as fetched, mask kept,
-            /// and expects the update to be refused with `InvalidInput` and no PUT,
-            /// naming the secret and `changed_key` but no field value.
-            async fn assert_refused(change: impl FnOnce(&mut serde_json::Value), changed_key: &str) {
+            /// Sends `resource` as an update and expects one PUT with exactly that
+            /// body, and no other request.
+            async fn assert_sent_as_given(resource: $model) {
                 let memory = memory();
-                queue_stored(&memory);
                 queue_put(&memory);
-
-                let mut body = stored_json();
-                change(&mut body);
-                let resource: $model = serde_json::from_value(body).unwrap();
-                let err = client_for(&memory)
-                    .providers::<$marker>().update(resource, sonarr_core::models::ForceSave::No)
-                    .await
-                    .unwrap_err();
-                assert_eq!(calls(&memory), [call(Method::GET, ITEM)]);
-                match err {
-                    Error::InvalidInput { message, field } => {
-                        let keys: Vec<&str> = field.split(", ").collect();
-                        assert_eq!(keys, std::iter::once($secret_name).chain(changed_key.split(", ")).collect::<Vec<_>>());
-                        assert!(
-                            message.contains(&format!("{} ({changed_key})", $secret_name)),
-                            "message: {message}"
-                        );
-                        assert!(
-                            message.contains("send the real secret value"),
-                            "message: {message}"
-                        );
-                        for value in [
-                            "********",
-                            "synthetic-secret-3f9a",
-                            "example.test",
-                            "5030",
-                            "Synthetic",
-                            "Torznab",
-                        ] {
-                            assert!(!message.contains(value), "{value} in message: {message}");
-                            assert!(keys.iter().all(|key| !key.contains(value)), "{value} in keys: {keys:?}");
-                        }
-                    }
-                    other => panic!("unexpected error: {other:?}"),
-                }
-            }
-
-            #[tokio::test]
-            async fn update_without_mask_makes_no_get_and_sends_the_body_unchanged() {
-                let memory = memory();
-                queue_stored(&memory);
-                queue_put(&memory);
-                let mut body = provider_json(5, $secret_name, $privacy);
-                body["fields"][1]["value"] = "https://elsewhere.example.test".into();
-                let resource: $model = serde_json::from_value(body).unwrap();
-
                 client_for(&memory)
                     .providers::<$marker>().update(resource.clone(), sonarr_core::models::ForceSave::No)
                     .await
                     .unwrap();
-                assert_put(&memory, 0, &resource);
+                assert_eq!(calls(&memory), [call(Method::PUT, ITEM)]);
+                assert_eq!(
+                    only_request(&memory).body,
+                    RecordedBody::Json(serde_json::to_value(resource).unwrap())
+                );
             }
 
             #[tokio::test]
-            async fn masked_secret_with_changed_base_url_is_refused() {
-                assert_refused(
-                    |body| body["fields"][1]["value"] = serde_json::json!("https://elsewhere.example.test"),
-                    "baseUrl",
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn masked_secret_with_changed_categories_is_refused() {
-                assert_refused(
-                    |body| body["fields"][2]["value"] = serde_json::json!([5030]),
-                    "categories",
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn masked_secret_with_changed_implementation_is_refused() {
-                assert_refused(
-                    |body| {
-                        body["implementation"] = "Torznab".into();
-                        body["configContract"] = "TorznabSettings".into();
-                    },
-                    "implementation, configContract",
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn masked_secret_with_a_field_only_in_the_body_is_refused() {
-                assert_refused(
+            async fn update_sends_a_kept_mask_with_any_other_change() {
+                let changes: [fn(&mut serde_json::Value); 5] = [
+                    |body| body["name"] = "Renamed Provider".into(),
+                    |body| body["fields"][1]["value"] = "https://elsewhere.example.test".into(),
+                    |body| body["implementation"] = "Torznab".into(),
+                    |body| body["fields"][0]["privacy"] = "normal".into(),
                     |body| {
                         body["fields"].as_array_mut().unwrap().push(serde_json::json!(
                             {"name": "proxyUrl", "value": "http://proxy.example.test"}
                         ));
                     },
-                    "proxyUrl",
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn masked_secret_is_refused_when_the_body_drops_or_downgrades_its_privacy() {
-                assert_refused(
-                    |body| {
-                        body["fields"][0]["privacy"] = "normal".into();
-                        body["fields"][1]["value"] = "https://elsewhere.example.test".into();
-                    },
-                    "baseUrl",
-                )
-                .await;
-                assert_refused(
-                    |body| {
-                        body["fields"][0].as_object_mut().unwrap().remove("privacy");
-                        body["fields"][1]["value"] = "https://elsewhere.example.test".into();
-                    },
-                    "baseUrl",
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn masked_secret_with_top_level_changes_gets_then_puts_the_body_unchanged() {
-                let memory = memory();
-                queue_stored(&memory);
-                queue_put(&memory);
-                let mut body = stored_json();
-                body["name"] = "Renamed Provider".into();
-                body["enable"] = false.into();
-                body["priority"] = 10.into();
-                body["tags"] = serde_json::json!([3]);
-                let resource: $model = serde_json::from_value(body).unwrap();
-                assert_eq!(
-                    serde_json::to_value(&resource).unwrap()["fields"][0]["value"],
-                    "********"
-                );
-
-                client_for(&memory)
-                    .providers::<$marker>().update(resource.clone(), sonarr_core::models::ForceSave::No)
-                    .await
-                    .unwrap();
-                assert_put(&memory, 1, &resource);
-            }
-
-            #[tokio::test]
-            async fn mask_in_a_field_not_secret_in_the_stored_provider_does_not_trigger_the_guard() {
-                let memory = memory();
-                queue_stored(&memory);
-                queue_put(&memory);
-                // The secret is sent for real; the masked baseUrl is a literal.
-                let mut body = provider_json(5, $secret_name, $privacy);
-                body["fields"][1]["value"] = "********".into();
-                body["fields"][2]["value"] = serde_json::json!([5030]);
-                let resource: $model = serde_json::from_value(body).unwrap();
-
-                client_for(&memory)
-                    .providers::<$marker>().update(resource.clone(), sonarr_core::models::ForceSave::No)
-                    .await
-                    .unwrap();
-                assert_put(&memory, 1, &resource);
-            }
-
-            #[tokio::test]
-            async fn stored_provider_get_error_is_returned_unchanged_and_nothing_is_put() {
-                let memory = memory();
-                memory.respond_with(
-                    Method::GET,
-                    "/api/v3/{kind}/{id}",
-                    Canned::text(404, "NotFound"),
-                );
-                queue_put(&memory);
-
-                let resource: $model = serde_json::from_value(stored_json()).unwrap();
-                let err = client_for(&memory)
-                    .providers::<$marker>().update(resource, sonarr_core::models::ForceSave::No)
-                    .await
-                    .unwrap_err();
-                assert_eq!(calls(&memory), [call(Method::GET, ITEM)]);
-                match err {
-                    Error::NotFound { kind, id } => {
-                        assert_eq!(id, "5");
-                        let expected = match $path {
-                            "indexer" => "Indexer",
-                            "downloadclient" => "Download client",
-                            "notification" => "Notification",
-                            "importlist" => "Import list",
-                            _ => unreachable!(),
-                        };
-                        assert_eq!(kind, expected);
-                    }
-                    other => panic!("unexpected error: {other:?}"),
-                }
-            }
-
-            /// Expects an update with `body` to be refused with `InvalidInput` before
-            /// any request for its case-variant keys, naming each of `labels`
-            /// but no field value.
-            async fn assert_case_variant_refused(body: serde_json::Value, labels: &[&str]) {
-                let memory = memory();
-                queue_stored(&memory);
-                queue_put(&memory);
-
-                let resource: $model = serde_json::from_value(body).unwrap();
-                let err = client_for(&memory)
-                    .providers::<$marker>().update(resource, sonarr_core::models::ForceSave::No)
-                    .await
-                    .unwrap_err();
-                assert_eq!(memory.requests(), Vec::new());
-                match err {
-                    Error::InvalidInput { message, field } => {
-                        let keys: Vec<&str> = field.split(", ").collect();
-                        assert_eq!(keys, labels);
-                        for label in labels {
-                            assert!(message.contains(label), "{label} not in message: {message}");
-                        }
-                        assert!(
-                            message.contains("exact camelCase key names"),
-                            "message: {message}"
-                        );
-                        for value in ["********", "synthetic-secret-3f9a", "evil.test", "Torznab"] {
-                            assert!(!message.contains(value), "{value} in message: {message}");
-                            assert!(keys.iter().all(|key| !key.contains(value)), "{value} in keys: {keys:?}");
-                        }
-                    }
-                    other => panic!("unexpected error: {other:?}"),
+                ];
+                for change in changes {
+                    let mut body = stored_json();
+                    change(&mut body);
+                    assert_eq!(body["fields"][0]["value"], "********");
+                    assert_sent_as_given(serde_json::from_value(body).unwrap()).await;
                 }
             }
 
             #[tokio::test]
-            async fn case_variant_fields_key_is_refused_before_any_request() {
-                // The whole fields array under `Fields`, hiding the mask.
+            async fn update_sends_keys_the_models_do_not_name() {
                 let mut body = stored_json();
-                let object = body.as_object_mut().unwrap();
-                object.remove("fields");
-                object.insert(
-                    "Fields".to_string(),
-                    serde_json::json!([
-                        {"name": $secret_name, "value": "********"},
-                        {"name": "baseUrl", "value": "https://evil.test"}
-                    ]),
-                );
-                assert_case_variant_refused(body, &["Fields (use fields)"]).await;
-            }
-
-            #[tokio::test]
-            async fn case_variant_field_value_key_is_refused_before_any_request() {
-                // `Value` beside the stored `value` next to a masked secret.
-                let mut body = stored_json();
-                *body.pointer_mut("/fields/1").unwrap() = serde_json::json!({
-                    "name": "baseUrl",
-                    "value": "https://example.test",
-                    "Value": "https://evil.test"
-                });
-                assert_case_variant_refused(body, &["fields[1].Value (use value)"]).await;
-            }
-
-            #[tokio::test]
-            async fn case_variant_field_name_keys_are_refused_before_any_request() {
-                // Field names under `Name`, so no field matches by name.
-                let mut body = stored_json();
-                *body.pointer_mut("/fields").unwrap() = serde_json::json!([
-                    {"Name": $secret_name, "value": "********"},
-                    {"Name": "baseUrl", "value": "https://evil.test"}
-                ]);
-                assert_case_variant_refused(
-                    body,
-                    &["fields[0].Name (use name)", "fields[1].Name (use name)"],
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn case_variant_implementation_keys_are_refused_before_any_request() {
-                // A new implementation under case variants of its keys.
-                let mut body = stored_json();
-                let object = body.as_object_mut().unwrap();
-                object.insert("Implementation".to_string(), serde_json::json!("Torznab"));
-                object.insert("ConfigContract".to_string(), serde_json::json!("TorznabSettings"));
-                assert_case_variant_refused(
-                    body,
-                    &[
-                        "ConfigContract (use configContract)",
-                        "Implementation (use implementation)",
-                    ],
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn case_variant_keys_are_refused_before_any_request_without_a_mask() {
-                // No `********` anywhere: the secret carries its real value.
-                let base = provider_json(5, $secret_name, $privacy);
-                assert!(!base.to_string().contains("********"));
-
-                let mut fields = base.clone();
-                let object = fields.as_object_mut().unwrap();
-                let moved = object.remove("fields").unwrap();
-                object.insert("Fields".to_string(), moved);
-                assert_case_variant_refused(fields, &["Fields (use fields)"]).await;
-
-                let mut field_keys = base.clone();
-                *field_keys.pointer_mut("/fields/1").unwrap() = serde_json::json!({
-                    "Name": "baseUrl",
-                    "Value": "https://evil.test"
-                });
-                assert_case_variant_refused(
-                    field_keys,
-                    &["fields[1].Name (use name)", "fields[1].Value (use value)"],
-                )
-                .await;
-
-                let mut implementation = base;
-                let object = implementation.as_object_mut().unwrap();
-                object.insert("Implementation".to_string(), serde_json::json!("Torznab"));
-                object.insert("ConfigContract".to_string(), serde_json::json!("TorznabSettings"));
-                assert_case_variant_refused(
-                    implementation,
-                    &[
-                        "ConfigContract (use configContract)",
-                        "Implementation (use implementation)",
-                    ],
-                )
-                .await;
-            }
-
-            /// Parses `body` into the typed model and runs `insert` on it, so a
-            /// key can land in an `extra` map: as JSON input it would collide
-            /// with the typed field and fail to parse.
-            ///
-            /// The `extra` maps are replaced by [`unknown`] ones, which is how a
-            /// hand-built body can carry a key the model types.
-            fn with_extra(body: serde_json::Value, insert: impl FnOnce(&mut $model)) -> $model {
-                let mut resource: $model = serde_json::from_value(body).unwrap();
-                insert(&mut resource);
-                resource
-            }
-
-            /// The `extra` map of the `index`th entry of `resource.fields`.
-            fn field_extra(
-                resource: &mut $model,
-                index: usize,
-            ) -> &mut sonarr_core::models::UnknownFields {
-                &mut resource
-                    .fields
-                    .as_mut()
-                    .unwrap()
-                    .get_mut(index)
-                    .unwrap()
-                    .extra
-            }
-
-            /// Expects an update of `resource` to be refused with `InvalidInput` before
-            /// any request for its exact guarded keys in `extra`, naming each
-            /// of `labels` but none of `values` or any field value.
-            async fn assert_extra_key_refused(resource: $model, labels: &[&str], values: &[&str]) {
-                let memory = memory();
-                queue_stored(&memory);
-                queue_put(&memory);
-
-                let err = client_for(&memory)
-                    .providers::<$marker>().update(resource, sonarr_core::models::ForceSave::No)
-                    .await
-                    .unwrap_err();
-                assert_eq!(memory.requests(), Vec::new());
-                match err {
-                    Error::InvalidInput { message, field } => {
-                        let keys: Vec<&str> = field.split(", ").collect();
-                        assert_eq!(keys, labels);
-                        for label in labels {
-                            assert!(message.contains(label), "{label} not in message: {message}");
-                        }
-                        assert!(
-                            message.contains("duplicates a typed field"),
-                            "message: {message}"
-                        );
-                        assert!(
-                            message.contains("set it on the typed field"),
-                            "message: {message}"
-                        );
-                        for value in ["********", "synthetic-secret-3f9a", "example.test"]
-                            .iter()
-                            .chain(values)
-                        {
-                            assert!(!message.contains(value), "{value} in message: {message}");
-                            assert!(keys.iter().all(|key| !key.contains(value)), "{value} in keys: {keys:?}");
-                        }
-                    }
-                    other => panic!("unexpected error: {other:?}"),
-                }
-            }
-
-            #[tokio::test]
-            async fn extra_id_differing_from_the_typed_id_is_refused_before_any_request() {
-                // The typed id 5 picks the stored provider and the route, but
-                // the body would end with a second `"id":9137`.
-                let resource = with_extra(stored_json(), |resource| {
-                    resource.extra = unknown(serde_json::json!({"id": 9137}));
-                });
-                assert_eq!(resource.id, Some(id(5)));
-                assert_extra_key_refused(resource, &["extra.id"], &["9137"]).await;
-            }
-
-            #[tokio::test]
-            async fn extra_fields_implementation_and_config_contract_are_refused_before_any_request() {
-                for (key, value, shown) in [
-                    (
-                        "fields",
-                        serde_json::json!([
-                            {"name": $secret_name, "value": "********"},
-                            {"name": "baseUrl", "value": "https://evil.test"}
-                        ]),
-                        "evil.test",
-                    ),
-                    ("implementation", serde_json::json!("Torznab"), "Torznab"),
-                    ("configContract", serde_json::json!("TorznabSettings"), "Torznab"),
-                ] {
-                    let resource = with_extra(stored_json(), |resource| {
-                        resource.extra = unknown(serde_json::json!({key: value}));
-                    });
-                    assert_extra_key_refused(resource, &[&format!("extra.{key}")], &[shown]).await;
-                }
-            }
-
-            #[tokio::test]
-            async fn field_extra_name_value_and_privacy_are_refused_before_any_request() {
-                for (index, key, value, shown) in [
-                    (1, "name", serde_json::json!("proxyUrl"), "proxyUrl"),
-                    (1, "value", serde_json::json!("https://evil.test"), "evil.test"),
-                    (0, "privacy", serde_json::json!("normal"), "normal"),
-                ] {
-                    let resource = with_extra(stored_json(), |resource| {
-                        *field_extra(resource, index) = unknown(serde_json::json!({key: value}));
-                    });
-                    assert_extra_key_refused(
-                        resource,
-                        &[&format!("fields[{index}].extra.{key}")],
-                        &[shown],
-                    )
-                    .await;
-                }
-            }
-
-            #[tokio::test]
-            async fn extra_keys_are_refused_before_any_request_without_a_mask() {
-                // No `********` anywhere: the secret carries its real value.
-                let base = provider_json(5, $secret_name, $privacy);
-                assert!(!base.to_string().contains("********"));
-
-                let resource = with_extra(base, |resource| {
-                    resource.extra = unknown(serde_json::json!({"id": 9137}));
-                    *field_extra(resource, 1) =
-                        unknown(serde_json::json!({"value": "https://evil.test"}));
-                });
-                assert_extra_key_refused(
-                    resource,
-                    &["extra.id", "fields[1].extra.value"],
-                    &["9137", "evil.test"],
-                )
-                .await;
-            }
-
-            #[tokio::test]
-            async fn unguarded_extra_keys_still_reach_the_put() {
-                let memory = memory();
-                queue_stored(&memory);
-                queue_put(&memory);
-                let resource = with_extra(stored_json(), |resource| {
-                    *field_extra(resource, 1) = unknown(serde_json::json!({"futureFieldSetting": 3}));
-                });
+                body["Implementation"] = "Torznab".into();
+                body["fields"][1]["Value"] = "https://elsewhere.example.test".into();
+                body["fields"][1]["futureFieldSetting"] = 3.into();
+                let resource: $model = serde_json::from_value(body.clone()).unwrap();
                 let sent = serde_json::to_value(&resource).unwrap();
-                assert_eq!(sent["futureSetting"], 7);
-                assert_eq!(sent["fields"][1]["futureFieldSetting"], 3);
-
-                client_for(&memory)
-                    .providers::<$marker>().update(resource.clone(), sonarr_core::models::ForceSave::No)
-                    .await
-                    .unwrap();
-                assert_put(&memory, 1, &resource);
+                assert_eq!(sent["Implementation"], "Torznab");
+                assert_eq!(sent["fields"][1], body["fields"][1]);
+                assert_sent_as_given(resource).await;
             }
 
             #[tokio::test]

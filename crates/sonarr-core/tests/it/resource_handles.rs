@@ -162,7 +162,7 @@ async fn a_missing_resource_is_not_found_with_its_title() {
         paths(&[(Method::GET, "/api/v3/remotepathmapping/9")])
     );
     assert!(
-        matches!(&error, Error::NotFound { kind: "Remote path mapping", id } if id == "9"),
+        matches!(&error, Error::NotFound { kind: "Remote path mapping", id, .. } if id == "9"),
         "{error:?}"
     );
 }

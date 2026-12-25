@@ -109,12 +109,12 @@ async fn non_2xx_answers_map_to_errors_like_a_server_would() {
     let client = client_for(&memory);
     let missing = client.series().get(id::<SeriesId>(7)).await.unwrap_err();
     assert!(
-        matches!(&missing, Error::NotFound { kind: "Series", id } if id == "7"),
+        matches!(&missing, Error::NotFound { kind: "Series", id, .. } if id == "7"),
         "{missing:?}"
     );
     let limited = client.system().status().await.unwrap_err();
     assert!(
-        matches!(limited, Error::RateLimited { retry_after } if retry_after == Duration::from_secs(7)),
+        matches!(limited, Error::RateLimited { retry_after, .. } if retry_after == Duration::from_secs(7)),
         "{limited:?}"
     );
     let redirected = client.system().health().await.unwrap_err();

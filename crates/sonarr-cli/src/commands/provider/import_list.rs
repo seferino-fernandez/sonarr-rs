@@ -213,7 +213,7 @@ mod tests {
             enable_automatic_add: Some(true),
             should_monitor: Some(MonitorTypes::FirstSeason),
             root_folder_path: Some("/tv".to_string()),
-            quality_profile_id: Some(crate::utils::test_ids::id(1)),
+            quality_profile_id: Some(crate::utils::test_ids::linked(1)),
             fields: Some(vec![Field {
                 order: Some(1),
                 name: Some("authUser".to_string()),

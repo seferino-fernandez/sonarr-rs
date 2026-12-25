@@ -108,7 +108,7 @@ impl Releases<'_> {
     ) -> Result<models::ReleaseResource> {
         let resource = models::ReleaseResource {
             guid: Some(guid),
-            indexer_id: Some(indexer_id),
+            indexer_id: Some(indexer_id.into()),
             ..models::ReleaseResource::default()
         };
         self.client

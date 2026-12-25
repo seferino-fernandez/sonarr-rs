@@ -11,15 +11,13 @@ pub struct RenameEpisodeResource {
     /// Sonarr's database id for the episode file.
     pub id: Option<i32>,
     /// Id of the series the episode belongs to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// The season number the episode belongs to.
     pub season_number: Option<i32>,
     /// The episode numbers covered by the file.
     pub episode_numbers: Option<Vec<i32>>,
     /// Id of the episode file that would be renamed.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub episode_file_id: Option<models::EpisodeFileId>,
+    pub episode_file_id: Option<models::LinkedId<models::EpisodeFileId>>,
     /// The file's current path.
     pub existing_path: Option<String>,
     /// The path the file would be renamed to.

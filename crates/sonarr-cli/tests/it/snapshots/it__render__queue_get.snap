@@ -78,7 +78,7 @@ exit 0
   },
   "customFormats": [],
   "customFormatScore": 0,
-  "size": 1563801324.0,
+  "size": 1563801324,
   "title": "S01E01",
   "estimatedCompletionTime": "2026-10-21T10:15:00Z",
   "added": "2026-10-21T10:00:00Z",
@@ -93,7 +93,7 @@ exit 0
   "indexer": "Newznab",
   "outputPath": "/downloads/incomplete/The.Wire.S01E01.1080p.WEB-DL",
   "episodeHasFile": false,
-  "sizeleft": 781900662.0,
+  "sizeleft": 781900662,
   "timeleft": "00:15:00"
 }
 ␄

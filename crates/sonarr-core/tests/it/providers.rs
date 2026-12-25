@@ -42,7 +42,7 @@ async fn metadata_get_and_not_found() {
     let result = client.providers::<Metadata>().get(id(5)).await.unwrap();
     assert_eq!(serde_json::to_value(result).unwrap(), metadata());
     assert!(matches!(client.providers::<Metadata>().get(id(99)).await,
-        Err(Error::NotFound { kind: "Metadata", id }) if id == "99"));
+        Err(Error::NotFound { kind: "Metadata", id, .. }) if id == "99"));
     let paths: Vec<_> = memory.requests().into_iter().map(|r| r.path).collect();
     assert_eq!(paths, ["/api/v3/metadata/5", "/api/v3/metadata/99"]);
 }
@@ -279,29 +279,23 @@ async fn metadata_round_trip_preserves_unknown_keys() {
 }
 
 #[tokio::test]
-async fn metadata_refuses_masked_secret_with_changed_implementation() {
+async fn metadata_update_sends_a_kept_mask_with_a_changed_implementation() {
     let memory = memory();
-    let mut stored = metadata();
-    stored["fields"].as_array_mut().unwrap().push(json!({
+    let mut outgoing = metadata();
+    outgoing["fields"].as_array_mut().unwrap().push(json!({
         "name": "apiKey", "value": "********", "privacy": "apiKey"
     }));
-    memory.respond(Method::GET, "/api/v3/{kind}/{id}", 200, stored.clone());
-    let mut outgoing = stored;
     outgoing["implementation"] = "RoksboxMetadata".into();
-    let error = client_for(&memory)
+    memory.respond(Method::PUT, "/api/v3/{kind}/{id}", 202, outgoing.clone());
+    client_for(&memory)
         .providers::<Metadata>()
         .update(
-            serde_json::from_value(outgoing).unwrap(),
+            serde_json::from_value(outgoing.clone()).unwrap(),
             sonarr_core::models::ForceSave::No,
         )
         .await
-        .unwrap_err();
-    assert!(matches!(error, Error::InvalidInput { message, field }
-        if field == "apiKey, implementation" && message ==
-        "masked secret kept from the server would be sent with changed provider settings: apiKey (implementation); send the real secret value to use it with the changed settings"));
+        .unwrap();
     let request = only_request(&memory);
-    assert_eq!(
-        (request.method, request.path.as_str()),
-        (Method::GET, "/api/v3/metadata/5")
-    );
+    assert_eq!(request.path, "/api/v3/metadata/5");
+    assert_eq!(request.body, RecordedBody::Json(outgoing));
 }

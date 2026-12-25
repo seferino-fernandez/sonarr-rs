@@ -12,8 +12,7 @@ pub struct EpisodeFileResource {
     #[serde(default, deserialize_with = "models::deserialize_optional_id")]
     pub id: Option<models::EpisodeFileId>,
     /// Id of the series the file belongs to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// The season number the file belongs to.
     pub season_number: Option<i32>,
     /// The file's path relative to the series folder.

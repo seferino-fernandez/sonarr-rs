@@ -87,13 +87,13 @@ fn quality_profile_body() -> Value {
         json!({ "mode": "strict", "threshold": 3 }),
     );
     for (pointer, min, max, preferred) in [
-        ("/items/0", 1.0, 100.0, 95.0),
-        ("/items/1", 2.5, 400.0, 350.5),
-        ("/items/1/items/0", 4.0, 1000.0, 900.0),
+        ("/items/0", json!(1), json!(100), json!(95)),
+        ("/items/1", json!(2.5), json!(400), json!(350.5)),
+        ("/items/1/items/0", json!(4), json!(1000), json!(900)),
     ] {
-        insert_at(&mut body, pointer, "minSize", json!(min));
-        insert_at(&mut body, pointer, "maxSize", json!(max));
-        insert_at(&mut body, pointer, "preferredSize", json!(preferred));
+        insert_at(&mut body, pointer, "minSize", min);
+        insert_at(&mut body, pointer, "maxSize", max);
+        insert_at(&mut body, pointer, "preferredSize", preferred);
     }
     insert_at(
         &mut body,
@@ -117,8 +117,7 @@ const QUALITY_PROFILE_UNKNOWN: &[&str] = &[
 fn media_management_body() -> Value {
     let mut body: Value = serde_json::from_str(MEDIA_MANAGEMENT_TYPED).unwrap();
     insert_at(&mut body, "", "seasonPackUpgrade", json!("threshold"));
-    // The field is typed `f64`, so an integral `75` from Sonarr re-serializes as `75.0`, which Sonarr's `double` accepts.
-    insert_at(&mut body, "", "seasonPackUpgradeThreshold", json!(75.0));
+    insert_at(&mut body, "", "seasonPackUpgradeThreshold", json!(75));
     insert_at(&mut body, "", "skipFreeSpaceCheckWhenGrabbing", json!(true));
     insert_at(&mut body, "", "userRejectedExtensions", json!(".exe,.lnk"));
     insert_at(&mut body, "", "futureSetting", json!({ "enabled": true }));

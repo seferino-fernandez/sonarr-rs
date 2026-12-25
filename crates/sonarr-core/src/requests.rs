@@ -121,8 +121,8 @@ impl SeriesAdd {
         language_profile_id: Option<models::LanguageProfileId>,
         monitored: bool,
     ) -> Self {
-        lookup.quality_profile_id = Some(quality_profile_id);
-        lookup.language_profile_id = language_profile_id;
+        lookup.quality_profile_id = Some(quality_profile_id.into());
+        lookup.language_profile_id = language_profile_id.map(Into::into);
         lookup.root_folder_path = Some(root_folder_path);
         lookup.monitored = Some(monitored);
         Self(lookup)

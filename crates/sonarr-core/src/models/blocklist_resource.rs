@@ -12,8 +12,7 @@ pub struct BlocklistResource {
     #[serde(default, deserialize_with = "models::deserialize_optional_id")]
     pub id: Option<models::BlocklistId>,
     /// Id of the series the blocklisted release was for.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// Ids of the episodes the blocklisted release was for.
     pub episode_ids: Option<Vec<models::EpisodeId>>,
     /// The release's title.

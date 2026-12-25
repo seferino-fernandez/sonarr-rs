@@ -12,6 +12,9 @@ mod wire_enum;
 #[cfg(feature = "v5")]
 pub mod v5;
 
+mod decimal;
+pub use self::decimal::serialize_decimal;
+pub(crate) use self::decimal::{serialize_decimals, serialize_rating};
 mod flags;
 pub use self::flags::{
     AddImportListExclusion, Blocklist, DeleteFiles, ForceSave, ForceTest, RemoveFromClient,
@@ -22,7 +25,7 @@ pub(crate) use self::id::deserialize_optional_id;
 pub use self::id::{
     AutoTaggingId, BackupId, BlocklistId, CommandId, CustomFormatId, DelayProfileId,
     DownloadClientId, EpisodeFileId, EpisodeId, HistoryId, ImportListExclusionId, ImportListId,
-    IndexerId, LanguageProfileId, MetadataId, NotificationId, QualityDefinitionId,
+    IndexerId, LanguageProfileId, LinkedId, MetadataId, NotificationId, QualityDefinitionId,
     QualityProfileId, QueueItemId, ReleaseProfileId, RemotePathMappingId, RootFolderId, SeriesId,
     TagId, TaskId, TvdbId,
 };

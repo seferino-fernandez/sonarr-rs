@@ -46,8 +46,7 @@ pub struct SeriesResource {
     /// The series' filesystem path.
     pub path: Option<String>,
     /// Id of the quality profile applied to the series.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub quality_profile_id: Option<models::QualityProfileId>,
+    pub quality_profile_id: Option<models::LinkedId<models::QualityProfileId>>,
     /// Whether each season is stored in its own subfolder.
     pub season_folder: Option<bool>,
     /// Whether the series is monitored for downloading.
@@ -102,8 +101,7 @@ pub struct SeriesResource {
     /// refreshed.
     pub episodes_changed: Option<bool>,
     /// Id of the language profile applied to the series.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub language_profile_id: Option<models::LanguageProfileId>,
+    pub language_profile_id: Option<models::LinkedId<models::LanguageProfileId>>,
     /// The series' language.
     pub language: Option<models::Language>,
     /// The series' title in its original language.

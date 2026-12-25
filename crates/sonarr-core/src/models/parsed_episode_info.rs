@@ -24,6 +24,7 @@ pub struct ParsedEpisodeInfo {
     /// The absolute episode numbers parsed from the release.
     pub absolute_episode_numbers: Option<Vec<i32>>,
     /// The special episode's absolute numbers parsed from the release.
+    #[serde(serialize_with = "models::serialize_decimals")]
     pub special_absolute_episode_numbers: Option<Vec<f64>>,
     /// The air date parsed from the release.
     pub air_date: Option<String>,

@@ -21,14 +21,15 @@ pub struct ReleaseResource {
     /// The release's age, in days since it was published.
     pub age: Option<i32>,
     /// The release's age, in hours since it was published.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub age_hours: Option<f64>,
     /// The release's age, in minutes since it was published.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub age_minutes: Option<f64>,
     /// The release's size, in bytes.
     pub size: Option<i64>,
     /// Id of the indexer that returned this release.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub indexer_id: Option<models::IndexerId>,
+    pub indexer_id: Option<models::LinkedId<models::IndexerId>>,
     /// The indexer's display name.
     pub indexer: Option<String>,
     /// The release group parsed from the release title.
@@ -65,8 +66,7 @@ pub struct ReleaseResource {
     /// The absolute episode numbers after scene mapping is applied.
     pub mapped_absolute_episode_numbers: Option<Vec<i32>>,
     /// Id of the series this release maps to after scene mapping is applied.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub mapped_series_id: Option<models::SeriesId>,
+    pub mapped_series_id: Option<models::LinkedId<models::SeriesId>>,
     /// The episodes this release maps to after scene mapping is applied.
     pub mapped_episode_info: Option<Vec<models::ReleaseEpisodeResource>>,
     /// Whether the release passed all rejection checks.
@@ -125,16 +125,13 @@ pub struct ReleaseResource {
     /// Whether the release is a special episode.
     pub special: Option<bool>,
     /// Id of the series this release was searched for.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// Id of the episode this release was searched for.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub episode_id: Option<models::EpisodeId>,
+    pub episode_id: Option<models::LinkedId<models::EpisodeId>>,
     /// Ids of the episodes this release was searched for.
     pub episode_ids: Option<Vec<models::EpisodeId>>,
     /// Id of the download client this release was grabbed with, if any.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub download_client_id: Option<models::DownloadClientId>,
+    pub download_client_id: Option<models::LinkedId<models::DownloadClientId>>,
     /// Name of the download client this release was grabbed with, if any.
     pub download_client: Option<String>,
     /// Whether grabbing this release should override normal quality/rejection

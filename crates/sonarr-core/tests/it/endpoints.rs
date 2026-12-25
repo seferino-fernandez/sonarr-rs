@@ -11,7 +11,9 @@ use sonarr_core::requests::{Ids, Paging, SeriesBulkDelete, SeriesBulkEdit, Serie
 use sonarr_core::testing::{Canned, InMemory, Recorded, RecordedBody};
 use sonarr_core::{Error, Method};
 
-use crate::common::{client_for, fixture, id, ids, memory, off_schema_memory, only_request};
+use crate::common::{
+    client_for, fixture, id, ids, linked, memory, off_schema_memory, only_request,
+};
 
 /// A `status` response with no body.
 fn empty(status: u16) -> Canned {
@@ -305,7 +307,7 @@ async fn api_error_body_is_surfaced() {
 
     let err = client_for(&memory).series().get(id(9)).await.unwrap_err();
     assert_eq!(err.to_string(), "Series 9 not found.");
-    assert!(matches!(err, Error::NotFound { kind: "Series", ref id } if id == "9"));
+    assert!(matches!(err, Error::NotFound { kind: "Series", ref id, .. } if id == "9"));
 }
 
 #[tokio::test]
@@ -1004,7 +1006,7 @@ async fn release_grab_posts_guid_and_indexer() {
         .await
         .unwrap();
     assert_eq!(release.guid, Some("abc".to_string()));
-    assert_eq!(release.indexer_id, Some(id(3)));
+    assert_eq!(release.indexer_id, Some(linked(3)));
     assert_eq!(release.approved, Some(false));
     assert_eq!(release.protocol, Some(models::DownloadProtocol::Unknown));
     assert_eq!(release.title, None);
@@ -1561,7 +1563,7 @@ async fn test_all_429_maps_to_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "expected RateLimited, got {err:?}"
     );

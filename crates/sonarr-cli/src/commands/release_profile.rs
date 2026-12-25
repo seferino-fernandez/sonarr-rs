@@ -158,10 +158,8 @@ impl output::Render for ReleaseProfileView<'_> {
                     opt(p.id.as_ref()),
                     flat(p.name.as_ref()),
                     flag(p.enabled.as_ref(), mode.is_table()),
-                    // No indexer means every indexer, which Sonarr writes as 0.
-                    p.indexer_id
-                        .map_or(0, sonarr_core::models::IndexerId::get)
-                        .to_string(),
+                    // Sonarr writes 0 for every indexer.
+                    opt(p.indexer_id.as_ref()),
                 ]
             })
             .collect()

@@ -14,14 +14,15 @@ pub struct ReleaseInfoResource {
     /// The release's age, in days since it was published.
     pub age: Option<i32>,
     /// The release's age, in hours since it was published.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub age_hours: Option<f64>,
     /// The release's age, in minutes since it was published.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub age_minutes: Option<f64>,
     /// The release's size, in bytes.
     pub size: Option<i64>,
     /// Id of the indexer that returned this release.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub indexer_id: Option<models::IndexerId>,
+    pub indexer_id: Option<models::LinkedId<models::IndexerId>>,
     /// The indexer's display name.
     pub indexer: Option<String>,
     /// The release's title, as reported by the indexer.

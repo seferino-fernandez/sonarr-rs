@@ -6,12 +6,14 @@ use crate::{Error, Result};
 
 /// Attributes only a real HTTP 404 to the resource addressed by this method.
 pub(crate) fn resource_not_found(error: Error, kind: &'static str, id: &impl Display) -> Error {
-    if let Error::Api(api) = &error
-        && api.status() == 404
-    {
+    if let Error::Api(response) = error {
+        if response.status() != 404 {
+            return Error::Api(response);
+        }
         return Error::NotFound {
             kind,
             id: id.to_string(),
+            response: Some(response),
         };
     }
     error

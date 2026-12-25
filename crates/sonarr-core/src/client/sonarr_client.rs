@@ -201,7 +201,7 @@ impl SonarrClient {
                     api_deprecated: info.deprecated.unwrap_or_default(),
                 })
             }
-            Err(error @ (Error::Authentication | Error::RateLimited { .. })) => {
+            Err(error @ (Error::Authentication(_) | Error::RateLimited { .. })) => {
                 Err(Undetected::Fatal(error))
             }
             Err(_) => Err(Undetected::Degraded(ServerInfo {

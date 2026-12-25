@@ -520,6 +520,7 @@ mod tests {
                     Err(_) => Err(Error::NotFound {
                         kind: "Command",
                         id: "7".to_owned(),
+                        response: None,
                     }),
                 }
             };
@@ -642,6 +643,7 @@ mod tests {
                 Err(Error::NotFound {
                     kind: "Command",
                     id: "7".to_owned(),
+                    response: None,
                 }),
             ],
             options(60, 1),

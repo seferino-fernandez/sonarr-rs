@@ -48,8 +48,7 @@ pub struct IndexerResource {
     /// season search to still include it.
     pub season_search_maximum_single_episode_age: Option<i32>,
     /// The download client releases from this indexer are sent to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub download_client_id: Option<models::DownloadClientId>,
+    pub download_client_id: Option<models::LinkedId<models::DownloadClientId>>,
     /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.
     #[serde(flatten, default)]

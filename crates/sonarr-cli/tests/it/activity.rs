@@ -588,10 +588,9 @@ fn episodes_list_without_a_filter_returns_sonarrs_error() {
         .args(["episodes", "list"])
         .assert()
         .failure()
-        .stderr(
-            contains("Sonarr API request failed with status 400")
-                .and(contains("seriesId or episodeIds must be provided").not()),
-        );
+        .stderr(contains(
+            "Sonarr API request failed with status 400: seriesId or episodeIds must be provided",
+        ));
     let request = only_request(&memory);
     assert_eq!(request.path, "/api/v3/episode");
     assert_eq!(values(&request, "seriesId"), Vec::<&str>::new());

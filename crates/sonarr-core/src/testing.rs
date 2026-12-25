@@ -314,7 +314,9 @@ fn incoming(canned: Canned, url: Url) -> Incoming {
     }
 }
 
-/// An [`Error::Api`] with `status` and the response body `message`.
+/// The error for a `status` answered with the body `message`:
+/// [`Error::Authentication`] for 401, [`Error::Forbidden`] for 403, and
+/// [`Error::Api`] for any other.
 ///
 /// # Examples
 ///

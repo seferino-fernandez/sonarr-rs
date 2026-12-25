@@ -20,10 +20,13 @@ pub struct QualityProfileQualityItemResource {
     /// Whether this quality (or group) is allowed by the profile.
     pub allowed: Option<bool>,
     /// The minimum release size allowed for this quality.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub min_size: Option<f64>,
     /// The maximum release size allowed for this quality.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub max_size: Option<f64>,
     /// The preferred release size for this quality.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub preferred_size: Option<f64>,
     /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.

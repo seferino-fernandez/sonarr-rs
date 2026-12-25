@@ -37,8 +37,7 @@ pub struct ReleaseResource {
     /// The absolute episode numbers after scene mapping is applied.
     pub mapped_absolute_episode_numbers: Option<Vec<i32>>,
     /// Id of the series the release was mapped to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub mapped_series_id: Option<models::SeriesId>,
+    pub mapped_series_id: Option<models::LinkedId<models::SeriesId>>,
     /// The episodes the release was mapped to.
     pub mapped_episode_info: Option<Vec<models::ReleaseEpisodeResource>>,
     /// Whether the release matches an episode Sonarr has requested.

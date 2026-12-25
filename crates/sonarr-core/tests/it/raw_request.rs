@@ -48,7 +48,7 @@ async fn raw_v5_request_429_reports_the_retry_after_header_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "{err:?}"
     );

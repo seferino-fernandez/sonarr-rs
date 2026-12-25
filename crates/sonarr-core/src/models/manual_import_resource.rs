@@ -28,8 +28,7 @@ pub struct ManualImportResource {
     /// The episodes Sonarr matched the file to.
     pub episodes: Option<Vec<models::EpisodeResource>>,
     /// Id of the episode file this import would replace, if any.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub episode_file_id: Option<models::EpisodeFileId>,
+    pub episode_file_id: Option<models::LinkedId<models::EpisodeFileId>>,
     /// The release group parsed from the file name.
     pub release_group: Option<String>,
     /// The file's quality.

@@ -9,7 +9,7 @@ exit 0
 +----+-------------+---------+-----------+
 | ID | Name        | Enabled | IndexerID |
 +========================================+
-| 1  | Prefer x265 | Yes     | 0         |
+| 1  | Prefer x265 | Yes     |           |
 +----+-------------+---------+-----------+
 ␄
 --- stderr
@@ -22,7 +22,7 @@ exit 0
 +----+------+---------+-----------+
 | ID | Name | Enabled | IndexerID |
 +=================================+
-|    |      |         | 0         |
+|    |      |         |           |
 +----+------+---------+-----------+
 ␄
 --- stderr
@@ -33,7 +33,7 @@ $ sonarr --yes --output csv release-profiles get 1
 exit 0
 --- stdout
 ID,Name,Enabled,IndexerID
-1,Prefer x265,true,0
+1,Prefer x265,true,
 ␄
 --- stderr
 ␄
@@ -43,7 +43,7 @@ $ sonarr --yes --output csv release-profiles get 1
 exit 0
 --- stdout
 ID,Name,Enabled,IndexerID
-,,,0
+,,,
 ␄
 --- stderr
 ␄

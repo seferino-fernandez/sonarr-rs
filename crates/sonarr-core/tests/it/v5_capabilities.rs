@@ -13,7 +13,7 @@ use sonarr_core::models::{
 use sonarr_core::testing::{Canned, InMemory, RecordedBody};
 use sonarr_core::{Error, Method};
 
-use crate::common::{client_for, fixture, id, ids, memory, off_schema_memory};
+use crate::common::{client_for, fixture, id, ids, linked, memory, off_schema_memory};
 
 /// `memory` with `GET /api` answering as a server with `app_version` and
 /// the API description `body`.
@@ -378,7 +378,7 @@ async fn history_episode_sends_every_filter_under_v5_and_parses_the_records() {
         ],
     );
     assert_eq!(records.len(), 1);
-    assert_eq!(records[0].episode_id, Some(id(4)));
+    assert_eq!(records[0].episode_id, Some(linked(4)));
     assert_eq!(
         records[0].event_type,
         Some(EpisodeHistoryEventType::DownloadFolderImported)
@@ -582,7 +582,7 @@ async fn season_update_maps_a_404_to_series_not_found() {
         .unwrap_err();
 
     assert!(
-        matches!(&error, Error::NotFound { kind: "Series", id } if id == "7"),
+        matches!(&error, Error::NotFound { kind: "Series", id, .. } if id == "7"),
         "{error:?}"
     );
 }
@@ -617,7 +617,7 @@ fn approved_release() -> serde_json::Value {
             "size": 1_500_000_000_i64,
             "age": 2,
             "ageHours": 50.5,
-            "ageMinutes": 3030.0,
+            "ageMinutes": 3030,
             "seeders": 42,
             "leechers": null,
             "publishDate": "2026-11-04T10:00:00Z",
@@ -661,7 +661,7 @@ fn rejected_release() -> serde_json::Value {
             "size": 700_000_000_i64,
             "age": 0,
             "ageHours": 1.25,
-            "ageMinutes": 75.0,
+            "ageMinutes": 75,
             "seeders": null,
             "publishDate": "2026-11-06T08:45:00Z",
             "indexerFlags": 0
@@ -735,7 +735,7 @@ async fn release_decisions_sends_a_season_under_v5_and_parses_typed_decisions() 
     assert_eq!(decision.rejections, Some(vec![]));
     let release = approved.release.as_ref().unwrap();
     assert_eq!(release.guid, Some("guid-approved".to_owned()));
-    assert_eq!(release.indexer_id, Some(id(3)));
+    assert_eq!(release.indexer_id, Some(linked(3)));
     assert_eq!(release.protocol, Some(DownloadProtocol::Torrent));
     assert_eq!(release.size, Some(1_500_000_000));
     assert_eq!(release.seeders, Some(42));
@@ -832,7 +832,7 @@ async fn a_401_from_detection_is_returned_instead_of_unsupported() {
         .await
         .unwrap_err();
 
-    assert!(matches!(error, Error::Authentication), "{error:?}");
+    assert!(matches!(error, Error::Authentication(_)), "{error:?}");
     assert_eq!(paths(&memory), ["/api"]);
 }
 

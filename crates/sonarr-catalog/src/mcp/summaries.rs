@@ -205,7 +205,7 @@ summary! {
 summary! {
     RenamePreviewSummary(RENAME_PREVIEW) from models::RenameEpisodeResource {
         /// Id of the episode file that would be renamed.
-        episode_file_id: models::EpisodeFileId,
+        episode_file_id: models::LinkedId<models::EpisodeFileId>,
         /// The season number the episode belongs to.
         season_number: i32,
         /// The episode numbers covered by the file.
@@ -222,7 +222,7 @@ summary! {
         /// Sonarr's database id for the episode.
         id: models::EpisodeId,
         /// Id of the series the episode belongs to.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// The season number the episode belongs to.
         season_number: i32,
         /// The episode's number within its season.
@@ -263,10 +263,12 @@ summary! {
         /// The download's current status.
         status: models::QueueStatus,
         /// Id of the series the download is for.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// The download's total size, in bytes.
+        #[serde(serialize_with = "models::serialize_decimal")]
         size: f64,
         /// The number of bytes still left to download.
+        #[serde(serialize_with = "models::serialize_decimal")]
         sizeleft: f64,
         /// How much time remains, as reported by the download client.
         timeleft: String,
@@ -297,9 +299,9 @@ summary! {
         /// The kind of history event this record represents.
         event_type: models::EpisodeHistoryEventType,
         /// Id of the series the event relates to.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// Id of the episode the event relates to.
-        episode_id: models::EpisodeId,
+        episode_id: models::LinkedId<models::EpisodeId>,
         /// The release's title.
         source_title: String,
         /// When the event occurred.
@@ -313,7 +315,7 @@ summary! {
         /// Sonarr's database id for the blocklist entry.
         id: models::BlocklistId,
         /// Id of the series the blocklisted release was for.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// The release's title.
         source_title: String,
         /// When the release was blocklisted.
@@ -331,12 +333,13 @@ summary! {
         /// The release's title, as reported by the indexer.
         title: String,
         /// Id of the indexer that returned this release.
-        indexer_id: models::IndexerId,
+        indexer_id: models::LinkedId<models::IndexerId>,
         /// The protocol used to download the release.
         protocol: models::DownloadProtocol,
         /// The release's size, in bytes.
         size: i64,
         /// The release's age, in hours since it was published.
+        #[serde(serialize_with = "models::serialize_decimal")]
         age_hours: f64,
         /// The number of torrent seeders, if known.
         seeders: i32,
@@ -514,10 +517,13 @@ summary! {
         /// The quality's weight, used to order qualities from worst to best.
         weight: i32,
         /// The minimum file size allowed for this quality.
+        #[serde(serialize_with = "models::serialize_decimal")]
         min_size: f64,
         /// The maximum file size allowed for this quality.
+        #[serde(serialize_with = "models::serialize_decimal")]
         max_size: f64,
         /// The preferred file size for this quality.
+        #[serde(serialize_with = "models::serialize_decimal")]
         preferred_size: f64,
     }
 }
@@ -561,7 +567,7 @@ summary! {
         /// Whether the release profile is enabled.
         enabled: bool,
         /// Id of the indexer this release profile applies to.
-        indexer_id: models::IndexerId,
+        indexer_id: models::LinkedId<models::IndexerId>,
         /// Tag ids this release profile is restricted to.
         tags: Vec<models::TagId>,
     }

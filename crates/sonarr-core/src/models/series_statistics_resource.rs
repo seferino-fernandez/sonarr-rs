@@ -21,6 +21,7 @@ pub struct SeriesStatisticsResource {
     /// The release groups the series' files were downloaded from.
     pub release_groups: Option<Vec<String>>,
     /// The percentage of the series' episodes that have a file.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub percent_of_episodes: Option<f64>,
     /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.

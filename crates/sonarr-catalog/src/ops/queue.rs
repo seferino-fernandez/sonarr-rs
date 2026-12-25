@@ -96,6 +96,7 @@ impl Operation for Get {
             .ok_or_else(|| Error::NotFound {
                 kind: "Queue item",
                 id: id.to_string(),
+                response: None,
             })
     }
 }

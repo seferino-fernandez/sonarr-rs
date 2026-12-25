@@ -1,7 +1,7 @@
 //! Offline integration tests for series history and the paged-history episode
 //! filter on [`SonarrClient`](sonarr_core::SonarrClient).
 
-use crate::common::{client_for, fixture, id, memory, only_request};
+use crate::common::{client_for, fixture, id, linked, memory, only_request};
 use sonarr_core::Method;
 use sonarr_core::client::HistoryQuery;
 use sonarr_core::models::EpisodeHistoryEventType;
@@ -77,7 +77,7 @@ async fn history_series_sends_every_filter_and_returns_all_records() {
         records[0].event_type,
         Some(EpisodeHistoryEventType::DownloadFolderImported)
     );
-    assert_eq!(records[2].episode_id, Some(id(3003)));
+    assert_eq!(records[2].episode_id, Some(linked(3003)));
 }
 
 #[tokio::test]
@@ -151,7 +151,7 @@ async fn history_sends_episode_id_when_set() {
     );
     let records = page.records.unwrap_or_default();
     assert_eq!(records.len(), 1);
-    assert_eq!(records[0].episode_id, Some(id(3001)));
+    assert_eq!(records[0].episode_id, Some(linked(3001)));
 }
 
 #[tokio::test]
