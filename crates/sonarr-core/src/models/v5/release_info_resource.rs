@@ -20,8 +20,7 @@ pub struct ReleaseInfoResource {
     /// The release's size, in bytes.
     pub size: Option<i64>,
     /// Id of the indexer that returned this release.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub indexer_id: Option<models::IndexerId>,
+    pub indexer_id: Option<models::LinkedId<models::IndexerId>>,
     /// The indexer's display name.
     pub indexer: Option<String>,
     /// The release's title, as reported by the indexer.

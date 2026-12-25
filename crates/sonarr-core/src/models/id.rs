@@ -1,8 +1,10 @@
 //! Validated ids for the resources Sonarr addresses by id.
 //!
-//! Stored records always have a positive id. Sonarr writes `0` for "none" or
-//! "not saved yet" in optional id fields, so those fields read `0` as absent;
-//! ids inside lists must be positive.
+//! Stored records always have a positive id, and ids inside lists must be
+//! positive. Sonarr writes `0` in a field that points at another record when it
+//! points at none, such as the `episodeFileId` of an episode without a file; a
+//! [`LinkedId`] keeps that `0`. A record's own `id`, which Sonarr leaves out
+//! when it is `0`, and the ids of a request read `0` as absent.
 //!
 //! An `i32` is not an id:
 //!
@@ -16,7 +18,10 @@
 //! let id = sonarr_core::models::SeriesId(-1);
 //! ```
 
-use serde::{Deserialize, Deserializer, Serialize};
+use std::fmt;
+
+use serde::de::value::I32Deserializer;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Reads an optional id field, treating `null` and `0` as absent.
 pub(crate) fn deserialize_optional_id<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
@@ -26,9 +31,96 @@ where
 {
     match Option::<i32>::deserialize(deserializer)? {
         None | Some(0) => Ok(None),
-        Some(value) => {
-            T::deserialize(serde::de::value::I32Deserializer::<D::Error>::new(value)).map(Some)
+        Some(value) => T::deserialize(I32Deserializer::<D::Error>::new(value)).map(Some),
+    }
+}
+
+/// An id field that points at another record, or at none.
+///
+/// Sonarr writes `0` for "none". This keeps it apart from a field Sonarr left
+/// out, which is a `None` around the `LinkedId`, so the field serializes back as
+/// it was received. Use [`id`](Self::id) for the record's id, if there is one.
+///
+/// # Examples
+///
+/// ```
+/// use sonarr_core::models::{EpisodeFileId, EpisodeResource, LinkedId};
+///
+/// let episode: EpisodeResource = serde_json::from_str(r#"{"episodeFileId":0}"#)?;
+/// assert_eq!(episode.episode_file_id, Some(LinkedId::Unset));
+/// assert_eq!(episode.episode_file_id.and_then(LinkedId::id), None);
+/// assert_eq!(serde_json::to_string(&episode)?, r#"{"episodeFileId":0}"#);
+///
+/// let id = EpisodeFileId::try_from(7)?;
+/// assert_eq!(LinkedId::from(id).id(), Some(id));
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum LinkedId<T> {
+    /// No record: Sonarr's `0`.
+    #[default]
+    Unset,
+    /// The record with this id.
+    Id(T),
+}
+
+impl<T> LinkedId<T> {
+    /// The id of the record, or `None` when the field points at none.
+    #[must_use]
+    pub fn id(self) -> Option<T> {
+        match self {
+            Self::Unset => None,
+            Self::Id(id) => Some(id),
         }
+    }
+}
+
+impl<T> From<T> for LinkedId<T> {
+    fn from(id: T) -> Self {
+        Self::Id(id)
+    }
+}
+
+/// The id as Sonarr writes it, `0` for none.
+impl<T: fmt::Display> fmt::Display for LinkedId<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unset => f.pad("0"),
+            Self::Id(id) => id.fmt(f),
+        }
+    }
+}
+
+impl<T: Serialize> Serialize for LinkedId<T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unset => serializer.serialize_i32(0),
+            Self::Id(id) => id.serialize(serializer),
+        }
+    }
+}
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for LinkedId<T> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        match i32::deserialize(deserializer)? {
+            0 => Ok(Self::Unset),
+            value => T::deserialize(I32Deserializer::<D::Error>::new(value)).map(Self::Id),
+        }
+    }
+}
+
+#[cfg(feature = "schema")]
+impl<T> schemars::JsonSchema for LinkedId<T> {
+    fn inline_schema() -> bool {
+        true
+    }
+
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "LinkedId".into()
+    }
+
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({"type": "integer", "format": "int32", "minimum": 0})
     }
 }
 

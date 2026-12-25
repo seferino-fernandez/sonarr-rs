@@ -95,7 +95,8 @@ exit 0
   "supportsSearch": true,
   "protocol": "usenet",
   "priority": 25,
-  "seasonSearchMaximumSingleEpisodeAge": 0
+  "seasonSearchMaximumSingleEpisodeAge": 0,
+  "downloadClientId": 0
 }
 ␄
 --- stderr

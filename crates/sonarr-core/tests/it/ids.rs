@@ -2,8 +2,8 @@
 
 use serde_json::json;
 use sonarr_core::models::{
-    AddImportListExclusion, Blocklist, DeleteFiles, ForceSave, QualityProfileId, RemoveFromClient,
-    SeriesId, SkipRedownload, TagId,
+    AddImportListExclusion, Blocklist, DeleteFiles, ForceSave, LinkedId, QualityProfileId,
+    RemoveFromClient, SeriesId, SkipRedownload, TagId,
 };
 use sonarr_core::{Error, models};
 
@@ -59,11 +59,12 @@ fn ids_are_transparent_on_the_wire() {
 }
 
 #[test]
-fn unsaved_zero_ids_in_models_read_as_absent() {
-    let series: models::SeriesResource =
-        serde_json::from_value(json!({"id": 3, "qualityProfileId": 0, "tags": [1, 2]})).unwrap();
+fn a_zero_id_of_another_record_is_kept_and_a_records_own_reads_as_absent() {
+    let body = json!({"id": 3, "qualityProfileId": 0, "tags": [1, 2]});
+    let series: models::SeriesResource = serde_json::from_value(body.clone()).unwrap();
     assert_eq!(series.id, Some(SeriesId::try_from(3).unwrap()));
-    assert_eq!(series.quality_profile_id, None::<QualityProfileId>);
+    assert_eq!(series.quality_profile_id, Some(LinkedId::Unset));
+    assert_eq!(serde_json::to_value(&series).unwrap(), body);
     assert_eq!(
         series.tags,
         Some(vec![
@@ -75,6 +76,19 @@ fn unsaved_zero_ids_in_models_read_as_absent() {
         serde_json::from_value(json!({"id": 0, "qualityProfileId": null})).unwrap();
     assert_eq!(unsaved.id, None);
     assert_eq!(unsaved.quality_profile_id, None);
+}
+
+#[test]
+fn a_linked_id_is_an_id_zero_or_refused() {
+    let id = QualityProfileId::try_from(4).unwrap();
+    for (wire, linked, target) in [(0, LinkedId::Unset, None), (4, LinkedId::Id(id), Some(id))] {
+        let read: LinkedId<QualityProfileId> = serde_json::from_value(json!(wire)).unwrap();
+        assert_eq!(read, linked);
+        assert_eq!(read.id(), target);
+        assert_eq!(read.to_string(), wire.to_string());
+        assert_eq!(serde_json::to_value(read).unwrap(), json!(wire));
+    }
+    serde_json::from_value::<LinkedId<QualityProfileId>>(json!(-1)).unwrap_err();
 }
 
 #[test]

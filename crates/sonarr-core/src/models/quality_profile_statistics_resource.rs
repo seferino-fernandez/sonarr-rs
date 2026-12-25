@@ -10,8 +10,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct QualityProfileStatisticsResource {
     /// The quality profile's id.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub quality_profile_id: Option<models::QualityProfileId>,
+    pub quality_profile_id: Option<models::LinkedId<models::QualityProfileId>>,
     /// The quality profile's name.
     pub name: Option<String>,
     /// The number of series using the profile.

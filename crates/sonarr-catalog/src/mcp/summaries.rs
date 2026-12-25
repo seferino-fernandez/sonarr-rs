@@ -205,7 +205,7 @@ summary! {
 summary! {
     RenamePreviewSummary(RENAME_PREVIEW) from models::RenameEpisodeResource {
         /// Id of the episode file that would be renamed.
-        episode_file_id: models::EpisodeFileId,
+        episode_file_id: models::LinkedId<models::EpisodeFileId>,
         /// The season number the episode belongs to.
         season_number: i32,
         /// The episode numbers covered by the file.
@@ -222,7 +222,7 @@ summary! {
         /// Sonarr's database id for the episode.
         id: models::EpisodeId,
         /// Id of the series the episode belongs to.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// The season number the episode belongs to.
         season_number: i32,
         /// The episode's number within its season.
@@ -263,7 +263,7 @@ summary! {
         /// The download's current status.
         status: models::QueueStatus,
         /// Id of the series the download is for.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// The download's total size, in bytes.
         size: f64,
         /// The number of bytes still left to download.
@@ -297,9 +297,9 @@ summary! {
         /// The kind of history event this record represents.
         event_type: models::EpisodeHistoryEventType,
         /// Id of the series the event relates to.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// Id of the episode the event relates to.
-        episode_id: models::EpisodeId,
+        episode_id: models::LinkedId<models::EpisodeId>,
         /// The release's title.
         source_title: String,
         /// When the event occurred.
@@ -313,7 +313,7 @@ summary! {
         /// Sonarr's database id for the blocklist entry.
         id: models::BlocklistId,
         /// Id of the series the blocklisted release was for.
-        series_id: models::SeriesId,
+        series_id: models::LinkedId<models::SeriesId>,
         /// The release's title.
         source_title: String,
         /// When the release was blocklisted.
@@ -331,7 +331,7 @@ summary! {
         /// The release's title, as reported by the indexer.
         title: String,
         /// Id of the indexer that returned this release.
-        indexer_id: models::IndexerId,
+        indexer_id: models::LinkedId<models::IndexerId>,
         /// The protocol used to download the release.
         protocol: models::DownloadProtocol,
         /// The release's size, in bytes.
@@ -561,7 +561,7 @@ summary! {
         /// Whether the release profile is enabled.
         enabled: bool,
         /// Id of the indexer this release profile applies to.
-        indexer_id: models::IndexerId,
+        indexer_id: models::LinkedId<models::IndexerId>,
         /// Tag ids this release profile is restricted to.
         tags: Vec<models::TagId>,
     }

@@ -93,7 +93,7 @@ impl ManualImportFile {
             folder_name: item.folder_name,
             series_id,
             episode_ids,
-            episode_file_id: item.episode_file_id,
+            episode_file_id: item.episode_file_id.and_then(models::LinkedId::id),
             quality: item.quality,
             languages: item.languages,
             release_group: item.release_group,

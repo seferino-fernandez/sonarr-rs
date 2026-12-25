@@ -43,8 +43,7 @@ pub struct ImportListResource {
     /// The root folder new series are added under.
     pub root_folder_path: Option<String>,
     /// The quality profile assigned to series added by this import list.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub quality_profile_id: Option<models::QualityProfileId>,
+    pub quality_profile_id: Option<models::LinkedId<models::QualityProfileId>>,
     /// The series type assigned to series added by this import list.
     pub series_type: Option<models::SeriesTypes>,
     /// Whether new series are given a season folder structure.

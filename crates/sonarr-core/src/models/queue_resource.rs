@@ -12,11 +12,9 @@ pub struct QueueResource {
     #[serde(default, deserialize_with = "models::deserialize_optional_id")]
     pub id: Option<models::QueueItemId>,
     /// Id of the series the download is for.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// Id of the episode the download is for.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub episode_id: Option<models::EpisodeId>,
+    pub episode_id: Option<models::LinkedId<models::EpisodeId>>,
     /// The season number the download is for.
     pub season_number: Option<i32>,
     /// The series the download is for.

@@ -137,6 +137,7 @@ exit 0
       "id": 845,
       "seriesId": 12,
       "tvdbId": 6619553,
+      "episodeFileId": 0,
       "seasonNumber": 3,
       "episodeNumber": 5,
       "title": "Triple Point",

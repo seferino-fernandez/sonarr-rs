@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use sonarr_core::testing::{Canned, RecordedBody};
 use sonarr_core::{Error, Method, models};
 
-use crate::common::{client_for, fixture, id, ids, memory, only_request};
+use crate::common::{client_for, fixture, id, ids, linked, memory, only_request};
 
 /// An `EpisodeFileResource` as Sonarr returns it from `GET /episodefile`.
 #[expect(
@@ -119,7 +119,7 @@ async fn update_puts_to_the_body_id_and_parses_the_202() {
         (&json!(101), &json!("FLUX"))
     );
     assert_eq!(result.id, Some(id(101)));
-    assert_eq!(result.series_id, Some(id(1)));
+    assert_eq!(result.series_id, Some(linked(1)));
     assert_eq!(result.release_group, Some("FLUX".to_owned()));
 }
 
@@ -179,7 +179,7 @@ async fn bulk_update_puts_the_array_and_returns_the_parsed_array() {
     let ids: Vec<_> = updated.iter().map(|file| file.id).collect();
     assert_eq!(ids, [Some(id(101)), Some(id(205))]);
     let series: Vec<_> = updated.iter().map(|file| file.series_id).collect();
-    assert_eq!(series, [Some(id(1)), Some(id(2))]);
+    assert_eq!(series, [Some(linked(1)), Some(linked(2))]);
 }
 
 #[tokio::test]

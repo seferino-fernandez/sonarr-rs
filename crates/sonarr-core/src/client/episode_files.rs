@@ -234,7 +234,7 @@ fn group_ids_by_series(
 ) -> Vec<Vec<models::EpisodeFileId>> {
     let series_of: HashMap<models::EpisodeFileId, models::SeriesId> = files
         .iter()
-        .filter_map(|file| Some((file.id?, file.series_id?)))
+        .filter_map(|file| Some((file.id?, file.series_id?.id()?)))
         .collect();
     let mut groups: Vec<(models::SeriesId, Vec<models::EpisodeFileId>)> = Vec::new();
     for series_id in ids.iter().filter_map(|id| series_of.get(id)) {

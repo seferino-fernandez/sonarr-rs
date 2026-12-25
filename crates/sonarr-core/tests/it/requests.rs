@@ -1,6 +1,6 @@
 //! Constructor and wire contracts for validated requests.
 
-use crate::common::{client_for, id, ids, memory};
+use crate::common::{client_for, id, ids, linked, memory};
 use serde_json::{Value, json};
 use sonarr_core::requests::*;
 use sonarr_core::testing::{Canned, Recorded, RecordedBody};
@@ -134,9 +134,9 @@ fn add_preserves_lookup() {
         let language = language.map(id);
         let add = SeriesAdd::from_lookup(lookup.clone(), id(2), "/tv".into(), language, false);
         let mut expected = lookup.clone();
-        expected.quality_profile_id = Some(id(2));
+        expected.quality_profile_id = Some(linked(2));
         expected.root_folder_path = Some("/tv".into());
-        expected.language_profile_id = language;
+        expected.language_profile_id = language.map(models::LinkedId::Id);
         expected.monitored = Some(false);
         assert_eq!(
             serde_json::to_value(add).unwrap(),

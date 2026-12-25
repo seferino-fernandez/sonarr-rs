@@ -12,11 +12,9 @@ pub struct HistoryResource {
     #[serde(default, deserialize_with = "models::deserialize_optional_id")]
     pub id: Option<models::HistoryId>,
     /// Id of the episode the event relates to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub episode_id: Option<models::EpisodeId>,
+    pub episode_id: Option<models::LinkedId<models::EpisodeId>>,
     /// Id of the series the event relates to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// The release's title.
     pub source_title: Option<String>,
     /// Languages the release was reported in.

@@ -13,7 +13,7 @@ use sonarr_core::models::{
 use sonarr_core::testing::{Canned, InMemory, RecordedBody};
 use sonarr_core::{Error, Method};
 
-use crate::common::{client_for, fixture, id, ids, memory, off_schema_memory};
+use crate::common::{client_for, fixture, id, ids, linked, memory, off_schema_memory};
 
 /// `memory` with `GET /api` answering as a server with `app_version` and
 /// the API description `body`.
@@ -378,7 +378,7 @@ async fn history_episode_sends_every_filter_under_v5_and_parses_the_records() {
         ],
     );
     assert_eq!(records.len(), 1);
-    assert_eq!(records[0].episode_id, Some(id(4)));
+    assert_eq!(records[0].episode_id, Some(linked(4)));
     assert_eq!(
         records[0].event_type,
         Some(EpisodeHistoryEventType::DownloadFolderImported)
@@ -735,7 +735,7 @@ async fn release_decisions_sends_a_season_under_v5_and_parses_typed_decisions() 
     assert_eq!(decision.rejections, Some(vec![]));
     let release = approved.release.as_ref().unwrap();
     assert_eq!(release.guid, Some("guid-approved".to_owned()));
-    assert_eq!(release.indexer_id, Some(id(3)));
+    assert_eq!(release.indexer_id, Some(linked(3)));
     assert_eq!(release.protocol, Some(DownloadProtocol::Torrent));
     assert_eq!(release.size, Some(1_500_000_000));
     assert_eq!(release.seeders, Some(42));

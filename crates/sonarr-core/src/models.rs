@@ -22,7 +22,7 @@ pub(crate) use self::id::deserialize_optional_id;
 pub use self::id::{
     AutoTaggingId, BackupId, BlocklistId, CommandId, CustomFormatId, DelayProfileId,
     DownloadClientId, EpisodeFileId, EpisodeId, HistoryId, ImportListExclusionId, ImportListId,
-    IndexerId, LanguageProfileId, MetadataId, NotificationId, QualityDefinitionId,
+    IndexerId, LanguageProfileId, LinkedId, MetadataId, NotificationId, QualityDefinitionId,
     QualityProfileId, QueueItemId, ReleaseProfileId, RemotePathMappingId, RootFolderId, SeriesId,
     TagId, TaskId, TvdbId,
 };

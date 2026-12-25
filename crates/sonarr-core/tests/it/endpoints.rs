@@ -11,7 +11,9 @@ use sonarr_core::requests::{Ids, Paging, SeriesBulkDelete, SeriesBulkEdit, Serie
 use sonarr_core::testing::{Canned, InMemory, Recorded, RecordedBody};
 use sonarr_core::{Error, Method};
 
-use crate::common::{client_for, fixture, id, ids, memory, off_schema_memory, only_request};
+use crate::common::{
+    client_for, fixture, id, ids, linked, memory, off_schema_memory, only_request,
+};
 
 /// A `status` response with no body.
 fn empty(status: u16) -> Canned {
@@ -1004,7 +1006,7 @@ async fn release_grab_posts_guid_and_indexer() {
         .await
         .unwrap();
     assert_eq!(release.guid, Some("abc".to_string()));
-    assert_eq!(release.indexer_id, Some(id(3)));
+    assert_eq!(release.indexer_id, Some(linked(3)));
     assert_eq!(release.approved, Some(false));
     assert_eq!(release.protocol, Some(models::DownloadProtocol::Unknown));
     assert_eq!(release.title, None);

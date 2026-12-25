@@ -10,8 +10,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct TagStatisticsResource {
     /// The tag's id.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub tag_id: Option<models::TagId>,
+    pub tag_id: Option<models::LinkedId<models::TagId>>,
     /// The tag's label.
     pub label: Option<String>,
     /// The number of series with the tag.

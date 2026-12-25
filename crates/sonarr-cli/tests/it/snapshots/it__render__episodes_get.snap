@@ -56,6 +56,7 @@ exit 0
   "id": 101,
   "seriesId": 12,
   "tvdbId": 349232,
+  "episodeFileId": 0,
   "seasonNumber": 1,
   "episodeNumber": 1,
   "title": "Pilot",

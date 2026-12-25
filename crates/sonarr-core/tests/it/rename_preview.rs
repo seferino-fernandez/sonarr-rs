@@ -6,7 +6,7 @@ use serde_json::json;
 use sonarr_core::testing::{InMemory, RecordedBody};
 use sonarr_core::{Error, Method};
 
-use crate::common::{client_for, fixture, id, memory, only_request};
+use crate::common::{client_for, fixture, id, linked, memory, only_request};
 
 /// Checks the one request `memory` saw was a rename preview with `query`.
 fn assert_previewed(memory: &InMemory, query: &[(&str, &str)]) {
@@ -39,9 +39,9 @@ async fn series_rename_preview_sends_series_and_season_and_parses_rows() {
         .unwrap();
     assert_previewed(&memory, &[("seriesId", "7"), ("seasonNumber", "2")]);
     assert_eq!(rows.len(), 2);
-    assert_eq!(rows[0].series_id, Some(id(7)));
+    assert_eq!(rows[0].series_id, Some(linked(7)));
     assert_eq!(rows[0].season_number, Some(2));
-    assert_eq!(rows[0].episode_file_id, Some(id(512)));
+    assert_eq!(rows[0].episode_file_id, Some(linked(512)));
     assert_eq!(rows[0].episode_numbers, Some(vec![3, 4]));
     assert_eq!(
         rows[0].existing_path,

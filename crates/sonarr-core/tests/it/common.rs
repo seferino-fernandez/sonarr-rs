@@ -1,3 +1,4 @@
+use sonarr_core::models::LinkedId;
 use sonarr_core::testing::{InMemory, Recorded};
 use sonarr_core::{Error, SecretString, SonarrClient};
 use wiremock::{MockServer, Request};
@@ -87,6 +88,11 @@ pub(crate) fn only_request(memory: &InMemory) -> Recorded {
 )]
 pub(crate) fn id<T: TryFrom<i32, Error = Error>>(value: i32) -> T {
     T::try_from(value).expect("a positive test id")
+}
+
+/// A test id in a field that points at another record.
+pub(crate) fn linked<T: TryFrom<i32, Error = Error>>(value: i32) -> LinkedId<T> {
+    LinkedId::Id(id(value))
 }
 
 /// Test ids of whichever id type the call site expects.

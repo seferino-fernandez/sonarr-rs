@@ -12,13 +12,11 @@ pub struct EpisodeResource {
     #[serde(default, deserialize_with = "models::deserialize_optional_id")]
     pub id: Option<models::EpisodeId>,
     /// Id of the series the episode belongs to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub series_id: Option<models::SeriesId>,
+    pub series_id: Option<models::LinkedId<models::SeriesId>>,
     /// The episode's TVDB id.
     pub tvdb_id: Option<i32>,
     /// Id of the episode's file, if it has one.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub episode_file_id: Option<models::EpisodeFileId>,
+    pub episode_file_id: Option<models::LinkedId<models::EpisodeFileId>>,
     /// The season number the episode belongs to.
     pub season_number: Option<i32>,
     /// The episode's number within its season.

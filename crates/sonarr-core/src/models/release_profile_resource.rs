@@ -21,8 +21,7 @@ pub struct ReleaseProfileResource {
     /// Terms that cause a release to be rejected, as an opaque JSON value.
     pub ignored: Option<serde_json::Value>,
     /// Id of the indexer this release profile applies to.
-    #[serde(default, deserialize_with = "models::deserialize_optional_id")]
-    pub indexer_id: Option<models::IndexerId>,
+    pub indexer_id: Option<models::LinkedId<models::IndexerId>>,
     /// Tag ids this release profile is restricted to.
     pub tags: Option<Vec<models::TagId>>,
     /// Tag ids this release profile does not apply to.

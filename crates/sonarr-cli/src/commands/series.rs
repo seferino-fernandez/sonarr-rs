@@ -10,8 +10,8 @@ use sonarr_core::SonarrClient;
 #[cfg(feature = "v5")]
 use sonarr_core::models::SeasonResource;
 use sonarr_core::models::{
-    ApplyTags, NewItemMonitorTypes, RenameEpisodeResource, SeasonPassResource, SeriesResource,
-    SeriesTypes,
+    ApplyTags, LinkedId, NewItemMonitorTypes, RenameEpisodeResource, SeasonPassResource,
+    SeriesResource, SeriesTypes,
 };
 use sonarr_core::requests::{
     Ids, SeasonPass, SeriesBulkDelete, SeriesBulkEdit, SeriesEdits, TagEdit,
@@ -596,7 +596,7 @@ fn render_series_detail(s: &SeriesResource, color: bool) -> String {
             output::bool_label(monitored).to_string(),
         );
     }
-    if let Some(q) = s.quality_profile_id {
+    if let Some(q) = s.quality_profile_id.and_then(LinkedId::id) {
         push_field(&mut fields, "Quality", format!("profile {q}"));
     }
     push_field(&mut fields, "Added", format::date_opt(s.added.as_ref()));
@@ -948,10 +948,10 @@ mod tests {
         new: &str,
     ) -> RenameEpisodeResource {
         RenameEpisodeResource {
-            series_id: Some(crate::utils::test_ids::id(7)),
+            series_id: Some(crate::utils::test_ids::linked(7)),
             season_number: Some(2),
             episode_numbers: Some(episodes),
-            episode_file_id: Some(crate::utils::test_ids::id(file_id)),
+            episode_file_id: Some(crate::utils::test_ids::linked(file_id)),
             existing_path: Some(existing.to_string()),
             new_path: Some(new.to_string()),
             ..RenameEpisodeResource::default()
