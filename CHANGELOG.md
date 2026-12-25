@@ -9,9 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.0](https://github.com/seferino-fernandez/sonarr-rs/compare/v0.2.0...v0.3.0) - 2026-12-25
 
+### Changed
+
+- [**breaking**] Response fields that point at another record are `Option<LinkedId<_>>`, so a `0` from Sonarr is kept. Call `.id()` for the `Option` they had. ([#12](https://github.com/seferino-fernandez/sonarr-rs/pull/12))
+- [**breaking**] The CLI and MCP server show what Sonarr said for every failure. `Error::sonarr_message` replaces `Error::validation_message`, and `Error::user_message` is new. `Authentication` and `Forbidden` hold an `ApiError`; `RateLimited` and `NotFound` have a `response` field. ([#12](https://github.com/seferino-fernandez/sonarr-rs/pull/12))
+- [**breaking**] Provider updates are sent as given. A secret kept as `********` is used with the new settings, including a changed host. ([#12](https://github.com/seferino-fernandez/sonarr-rs/pull/12))
+
 ### Fixed
 
-- [**breaking**] pass what Sonarr sends through unchanged ([#12](https://github.com/seferino-fernandez/sonarr-rs/pull/12))
+- Whole numbers no longer gain a decimal point. ([#12](https://github.com/seferino-fernandez/sonarr-rs/pull/12))
 
 ## [0.2.0](https://github.com/seferino-fernandez/sonarr-rs/compare/v0.1.3...v0.2.0) - 2026-12-24
 
