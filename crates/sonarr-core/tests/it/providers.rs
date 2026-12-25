@@ -42,7 +42,7 @@ async fn metadata_get_and_not_found() {
     let result = client.providers::<Metadata>().get(id(5)).await.unwrap();
     assert_eq!(serde_json::to_value(result).unwrap(), metadata());
     assert!(matches!(client.providers::<Metadata>().get(id(99)).await,
-        Err(Error::NotFound { kind: "Metadata", id }) if id == "99"));
+        Err(Error::NotFound { kind: "Metadata", id, .. }) if id == "99"));
     let paths: Vec<_> = memory.requests().into_iter().map(|r| r.path).collect();
     assert_eq!(paths, ["/api/v3/metadata/5", "/api/v3/metadata/99"]);
 }

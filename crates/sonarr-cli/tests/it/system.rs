@@ -278,7 +278,7 @@ fn system_task_get_404_reports_not_found() {
         .args(["tasks", "get", "999"])
         .assert()
         .failure()
-        .stderr(contains("Task 999 not found."));
+        .stderr(contains("Task 999 not found: not found"));
     assert_eq!(sent(&memory), ["GET /api/v3/system/task/999"]);
 }
 

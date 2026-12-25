@@ -582,7 +582,7 @@ async fn season_update_maps_a_404_to_series_not_found() {
         .unwrap_err();
 
     assert!(
-        matches!(&error, Error::NotFound { kind: "Series", id } if id == "7"),
+        matches!(&error, Error::NotFound { kind: "Series", id, .. } if id == "7"),
         "{error:?}"
     );
 }
@@ -832,7 +832,7 @@ async fn a_401_from_detection_is_returned_instead_of_unsupported() {
         .await
         .unwrap_err();
 
-    assert!(matches!(error, Error::Authentication), "{error:?}");
+    assert!(matches!(error, Error::Authentication(_)), "{error:?}");
     assert_eq!(paths(&memory), ["/api"]);
 }
 

@@ -77,7 +77,7 @@ mod tests {
             Invalid::from(refused).to_string(),
             "ids must contain at least one id"
         );
-        let other = sonarr_core::Error::Authentication;
+        let other = sonarr_core::Error::MissingApiKey;
         let public = other.public_message().into_owned();
         assert_eq!(Invalid::from(other), Invalid::new(public));
     }

@@ -22,7 +22,9 @@ use serde::de::{DeserializeOwned, DeserializeSeed};
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 use url::Url;
 
-use crate::error::{ConfigError, DEFAULT_RETRY_AFTER_SECS, DeserializationError, TimeoutKind};
+use crate::error::{
+    ApiError, ConfigError, DEFAULT_RETRY_AFTER_SECS, DeserializationError, TimeoutKind,
+};
 use crate::request_spec::{Body, RequestSpec};
 use crate::{Error, Result};
 use secrecy::{ExposeSecret, SecretString};
@@ -357,26 +359,25 @@ impl Transport {
     /// The [`Error`] for a non-2xx `response`.
     async fn status_error(&self, response: Response) -> Error {
         let status = response.incoming.status();
-        if status == StatusCode::TOO_MANY_REQUESTS {
-            return Error::RateLimited {
-                retry_after: retry_after(response.headers(), SystemTime::now()),
-            };
-        }
         if status.is_redirection() {
             return Error::Redirected {
                 status: status.as_u16(),
                 location: redirect_origin(&response.incoming),
             };
         }
-        if status == StatusCode::UNAUTHORIZED {
-            return Error::Authentication;
-        }
-        if status == StatusCode::FORBIDDEN {
-            return Error::Forbidden;
-        }
-        match read_capped(response, MAX_ERROR_BODY_BYTES).await {
-            Ok(body) => Error::api(status.as_u16(), error_message(&body)),
-            Err(error) => error,
+        let retry_after = retry_after(response.headers(), SystemTime::now());
+        let body = read_capped(response, MAX_ERROR_BODY_BYTES).await;
+        match (status, body) {
+            // What these statuses mean is known even when the body is not.
+            (StatusCode::TOO_MANY_REQUESTS, body) => Error::RateLimited {
+                retry_after,
+                response: ApiError::new(status.as_u16(), error_message(&body.unwrap_or_default())),
+            },
+            (StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN, Err(_)) => {
+                Error::api(status.as_u16(), String::new())
+            }
+            (_, Ok(body)) => Error::api(status.as_u16(), error_message(&body)),
+            (_, Err(error)) => error,
         }
     }
 }

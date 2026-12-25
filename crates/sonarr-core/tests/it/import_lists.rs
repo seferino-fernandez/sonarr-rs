@@ -265,7 +265,7 @@ async fn import_list_delete_404_maps_to_api_error() {
         .await
         .unwrap_err();
     assert!(
-        matches!(error, Error::NotFound { kind: "Import list", ref id } if id == "99"),
+        matches!(error, Error::NotFound { kind: "Import list", ref id, .. } if id == "99"),
         "expected NotFound, got {error:?}"
     );
     assert_eq!(only_request(&memory).path, "/api/v3/importlist/99");

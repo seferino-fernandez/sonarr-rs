@@ -16,9 +16,6 @@ use thiserror::Error;
 /// neither delta-seconds nor an HTTP date.
 pub(crate) const DEFAULT_RETRY_AFTER_SECS: u64 = 60;
 
-/// The most bytes [`Error::validation_message`] returns.
-const VALIDATION_MESSAGE_LIMIT: usize = 1024;
-
 /// Specializes [`std::result::Result`] with the crate's [`Error`](enum@Error) type.
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -59,11 +56,11 @@ pub enum Error {
         "authentication failed (401); check SONARR_API_KEY, SONARR_API_KEY_FILE, \
          --api-key, or api_key in config.toml"
     )]
-    Authentication,
+    Authentication(ApiError),
 
     /// Sonarr, or a proxy in front of it, refused the request with HTTP 403.
     #[error("Sonarr refused the request (403); check the API key and any reverse-proxy rules")]
-    Forbidden,
+    Forbidden(ApiError),
 
     /// A resource-addressed request returned HTTP 404.
     #[error("{kind} {id} not found.")]
@@ -72,6 +69,8 @@ pub enum Error {
         kind: &'static str,
         /// Resource identifier.
         id: String,
+        /// Sonarr's answer, or `None` when the client itself found no match.
+        response: Option<ApiError>,
     },
 
     /// The API returned a non-success status that no other variant describes.
@@ -83,6 +82,8 @@ pub enum Error {
     RateLimited {
         /// Time to wait before retrying.
         retry_after: Duration,
+        /// Sonarr's answer.
+        response: ApiError,
     },
 
     /// A local check refused the input before any request was sent.
@@ -183,10 +184,15 @@ const _: fn() = || {
 };
 
 impl Error {
-    /// Builds an [`Error::Api`] from a status and an already capped
-    /// message.
+    /// The error for a `status` that is neither a success, a redirect nor a
+    /// 429, answered with an already capped body.
     pub(crate) fn api(status: u16, message: String) -> Self {
-        Self::Api(ApiError { status, message })
+        let response = ApiError::new(status, message);
+        match status {
+            401 => Self::Authentication(response),
+            403 => Self::Forbidden(response),
+            _ => Self::Api(response),
+        }
     }
 
     /// Builds an [`Error::InvalidInput`].
@@ -221,10 +227,11 @@ impl Error {
     ///
     /// ```
     /// use sonarr_core::Error;
+    /// use sonarr_core::testing::api_error;
     ///
-    /// let error = Error::NotFound { kind: "Series", id: "7".to_owned() };
+    /// let error = Error::NotFound { kind: "Series", id: "7".to_owned(), response: None };
     /// assert!(error.is_not_found());
-    /// assert!(!Error::Authentication.is_not_found());
+    /// assert!(!api_error(401, "").is_not_found());
     /// ```
     pub fn is_not_found(&self) -> bool {
         matches!(self, Self::NotFound { .. }) || matches!(self, Self::Api(api) if api.status == 404)
@@ -245,10 +252,11 @@ impl Error {
     /// ```
     /// use sonarr_core::Error;
     /// use sonarr_core::error::TimeoutKind;
+    /// use sonarr_core::testing::api_error;
     ///
     /// assert!(Error::Timeout { kind: TimeoutKind::Request }.outcome_unknown());
     /// assert!(!Error::Timeout { kind: TimeoutKind::Connect }.outcome_unknown());
-    /// assert!(!Error::Authentication.outcome_unknown());
+    /// assert!(!api_error(401, "").outcome_unknown());
     /// ```
     pub fn outcome_unknown(&self) -> bool {
         match self {
@@ -260,8 +268,8 @@ impl Error {
             Self::Api(api) => api.status >= 500,
             Self::Deserialization { .. } | Self::PartialBulkDelete { .. } => true,
             Self::Redirected { .. }
-            | Self::Authentication
-            | Self::Forbidden
+            | Self::Authentication(_)
+            | Self::Forbidden(_)
             | Self::NotFound { .. }
             | Self::RateLimited { .. }
             | Self::InvalidInput { .. }
@@ -275,8 +283,8 @@ impl Error {
         }
     }
 
-    /// Text that is safe to log and to show to an end user, such as a CLI user
-    /// or an MCP client.
+    /// Text that is safe to log. To show an error to a user, use
+    /// [`user_message`](Self::user_message), which adds what Sonarr said.
     ///
     /// It never contains a URL, a response body or decoder text. A transport
     /// failure keeps its cause kind, such as "connection refused", "DNS
@@ -290,7 +298,7 @@ impl Error {
     /// use sonarr_core::Error;
     ///
     /// assert_eq!(
-    ///     Error::NotFound { kind: "Series", id: "7".to_owned() }.public_message(),
+    ///     Error::NotFound { kind: "Series", id: "7".to_owned(), response: None }.public_message(),
     ///     "Series 7 not found."
     /// );
     /// ```
@@ -320,8 +328,8 @@ impl Error {
             )),
             Self::Timeout { .. }
             | Self::Redirected { .. }
-            | Self::Authentication
-            | Self::Forbidden
+            | Self::Authentication(_)
+            | Self::Forbidden(_)
             | Self::NotFound { .. }
             | Self::RateLimited { .. }
             | Self::InvalidInput { .. }
@@ -335,14 +343,19 @@ impl Error {
 }
 
 impl Error {
-    /// The reason Sonarr gave for rejecting the request with 400, 409 or 422,
-    /// to show to an end user next to [`public_message`](Self::public_message).
+    /// What Sonarr itself said about the failure, as it wrote it, or `None`
+    /// when it said nothing.
     ///
-    /// It is the body's `message`, `detail` or `error`, the `errorMessage`
-    /// of each entry of its `errors` list or of the body itself, or the texts
-    /// of an `errors` object keyed by field. It is as Sonarr wrote it, cut to
-    /// 1024 bytes, and can quote a rejected value, so do not log it. `None`
-    /// when the body holds none of them, and for every other error.
+    /// For an error response it is the body's message when the body is JSON with
+    /// one: its `message`, `detail` or `error`, the `errorMessage` of each
+    /// entry of its `errors` list or of the body itself, the texts of an
+    /// `errors` object keyed by field, or its `title` when it has no `errors`.
+    /// Otherwise it is the whole body, cut to its first 8192 bytes and marked
+    /// `… (truncated)` when longer. For a failed
+    /// command it is the command's message, and for a partial bulk delete what
+    /// Sonarr said about the request that failed.
+    ///
+    /// It can quote a rejected value or a URL, so do not log it.
     ///
     /// # Examples
     ///
@@ -350,42 +363,60 @@ impl Error {
     /// use sonarr_core::testing::api_error;
     ///
     /// let error = api_error(400, r#"[{"errorMessage": "Path is invalid"}]"#);
-    /// assert_eq!(error.validation_message().as_deref(), Some("Path is invalid"));
-    /// assert_eq!(api_error(500, "internals").validation_message(), None);
+    /// assert_eq!(error.sonarr_message().as_deref(), Some("Path is invalid"));
+    /// let error = api_error(502, "Bad Gateway");
+    /// assert_eq!(error.sonarr_message().as_deref(), Some("Bad Gateway"));
+    /// assert_eq!(api_error(500, "").sonarr_message(), None);
     /// ```
     #[must_use]
-    pub fn validation_message(&self) -> Option<String> {
-        let Self::Api(api) = self else {
-            return None;
-        };
-        if !matches!(api.status, 400 | 409 | 422) {
-            return None;
+    pub fn sonarr_message(&self) -> Option<Cow<'_, str>> {
+        match self {
+            Self::Api(response)
+            | Self::Authentication(response)
+            | Self::Forbidden(response)
+            | Self::RateLimited { response, .. }
+            | Self::NotFound {
+                response: Some(response),
+                ..
+            } => response.reason(),
+            Self::CommandFailed { message, .. } => Some(Cow::Borrowed(message)),
+            Self::PartialBulkDelete { source, .. } => source.sonarr_message(),
+            Self::NotFound { response: None, .. }
+            | Self::Http(_)
+            | Self::Timeout { .. }
+            | Self::Redirected { .. }
+            | Self::InvalidInput { .. }
+            | Self::Deserialization { .. }
+            | Self::Config(_)
+            | Self::Io(_)
+            | Self::MissingApiKey
+            | Self::Unsupported { .. }
+            | Self::CommandAborted { .. }
+            | Self::CommandTimedOut { .. } => None,
         }
-        let body: Value = serde_json::from_str(&api.message).ok()?;
-        let message = ["message", "detail", "error"]
-            .into_iter()
-            .find_map(|key| body.get(key).and_then(Value::as_str).map(str::to_owned))
-            .or_else(|| {
-                let errors = body.get("errors");
-                let messages: Vec<&str> = if let Some(Value::Object(by_field)) = errors {
-                    by_field
-                        .values()
-                        .filter_map(Value::as_array)
-                        .flatten()
-                        .filter_map(Value::as_str)
-                        .collect()
-                } else {
-                    errors
-                        .unwrap_or(&body)
-                        .as_array()?
-                        .iter()
-                        .filter_map(|entry| entry.get("errorMessage").and_then(Value::as_str))
-                        .collect()
-                };
-                (!messages.is_empty()).then(|| messages.join("; "))
-            })?;
-        let end = message.floor_char_boundary(VALIDATION_MESSAGE_LIMIT);
-        message.get(..end).map(str::to_owned)
+    }
+
+    /// Text to show to an end user, such as a CLI user or an MCP client: the
+    /// [`public_message`](Self::public_message), then what Sonarr said, if it
+    /// said anything. Log `public_message` instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use sonarr_core::testing::api_error;
+    ///
+    /// assert_eq!(
+    ///     api_error(500, r#"{"message": "disk full"}"#).user_message(),
+    ///     "Sonarr API request failed with status 500: disk full"
+    /// );
+    /// ```
+    #[must_use]
+    pub fn user_message(&self) -> String {
+        let public = self.public_message();
+        match self.sonarr_message() {
+            Some(said) => format!("{}: {said}", public.trim_end_matches('.')),
+            None => public.into_owned(),
+        }
     }
 }
 
@@ -512,7 +543,8 @@ fn transport_cause(error: &(dyn std::error::Error + 'static)) -> TransportCause 
     }
 }
 
-/// A non-success response that no other [`enum@Error`] variant describes.
+/// Sonarr's answer to a request that failed: its status and body. Every
+/// [`enum@Error`] variant for an error status except a redirect holds one.
 ///
 /// It quotes the response body as Sonarr sent it, so its `Display` and
 /// `Debug` text can hold whatever the body held; log
@@ -532,6 +564,11 @@ pub struct ApiError {
 }
 
 impl ApiError {
+    /// A response with `status` and an already capped body.
+    pub(crate) fn new(status: u16, message: String) -> Self {
+        Self { status, message }
+    }
+
     /// The HTTP status code.
     pub fn status(&self) -> u16 {
         self.status
@@ -542,6 +579,51 @@ impl ApiError {
     pub fn message(&self) -> &str {
         &self.message
     }
+
+    /// The body's own message when it is JSON with one, or else the whole body;
+    /// `None` when that is blank.
+    fn reason(&self) -> Option<Cow<'_, str>> {
+        let body = self.message.trim();
+        serde_json::from_str(body)
+            .ok()
+            .and_then(|body: Value| json_message(&body))
+            .map(Cow::Owned)
+            .or(Some(Cow::Borrowed(body)))
+            .filter(|reason| !reason.trim().is_empty())
+    }
+}
+
+/// The message in a JSON error body: its `message`, `detail` or `error`, the
+/// `errorMessage` of each entry of its `errors` list or of the body itself, the
+/// texts of an `errors` object keyed by field, or its `title` when it has no
+/// `errors`.
+fn json_message(body: &Value) -> Option<String> {
+    ["message", "detail", "error"]
+        .into_iter()
+        .find_map(|key| body.get(key).and_then(Value::as_str).map(str::to_owned))
+        .or_else(|| {
+            let errors = body.get("errors");
+            let messages: Vec<&str> = if let Some(Value::Object(by_field)) = errors {
+                by_field
+                    .values()
+                    .filter_map(Value::as_array)
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .collect()
+            } else {
+                errors
+                    .unwrap_or(body)
+                    .as_array()?
+                    .iter()
+                    .filter_map(|entry| entry.get("errorMessage").and_then(Value::as_str))
+                    .collect()
+            };
+            (!messages.is_empty()).then(|| messages.join("; "))
+        })
+        .or_else(|| match (body.get("title"), body.get("errors")) {
+            (Some(Value::String(title)), None) => Some(title.clone()),
+            _ => None,
+        })
 }
 
 /// Shows the body's `message`, `detail`, `error.message`, or (on 404 only)
@@ -793,7 +875,8 @@ mod tests {
     use std::time::Duration;
 
     use super::{
-        ConfigError, DeserializationError, Error, TimeoutKind, TransportCause, transport_cause,
+        ApiError, ConfigError, DeserializationError, Error, TimeoutKind, TransportCause,
+        transport_cause,
     };
 
     fn api(status: u16, message: &str) -> Error {
@@ -996,10 +1079,11 @@ mod tests {
             http_error(),
             api(400, ""),
             api(499, ""),
-            Error::Authentication,
-            Error::Forbidden,
+            api(401, ""),
+            api(403, ""),
             Error::RateLimited {
                 retry_after: Duration::from_secs(1),
+                response: ApiError::new(429, String::new()),
             },
             Error::MissingApiKey,
         ];
@@ -1164,25 +1248,84 @@ mod tests {
     }
 
     #[test]
-    fn a_validation_message_is_every_reason_a_rejection_gives() {
-        for (body, reason) in [
-            (r#"{"message": "Too short"}"#, Some("Too short")),
+    fn sonarrs_message_is_every_reason_in_the_body_or_the_whole_body() {
+        for (body, said) in [
+            (
+                r#"{"message": "Too short", "description": "at Foo()"}"#,
+                Some("Too short"),
+            ),
+            (r#"{"detail": "bad detail"}"#, Some("bad detail")),
+            (r#"{"error": "bad request"}"#, Some("bad request")),
             (
                 r#"[{"errorMessage": "Too short"}, {"errorMessage": "Not a path"}]"#,
                 Some("Too short; Not a path"),
             ),
             (
+                r#"{"errors": [{"errorMessage": "Too short"}]}"#,
+                Some("Too short"),
+            ),
+            (
                 r#"{"title": "Invalid", "errors": {"$.id": ["Not a number"]}}"#,
                 Some("Not a number"),
             ),
-            (r#"{"title": "Invalid", "errors": []}"#, None),
-            ("<html>", None),
+            (
+                r#"{"title": "Invalid", "errors": []}"#,
+                Some(r#"{"title": "Invalid", "errors": []}"#),
+            ),
+            (
+                "<html>Bad Gateway</html>\n",
+                Some("<html>Bad Gateway</html>"),
+            ),
+            (
+                r#"{"title": "Not Found", "status": 404, "traceId": "00-1"}"#,
+                Some("Not Found"),
+            ),
+            (" \n", None),
+            ("", None),
         ] {
-            for status in [400, 409, 422] {
-                assert_eq!(api(status, body).validation_message().as_deref(), reason);
+            for status in [400, 401, 403, 404, 409, 422, 500, 502] {
+                assert_eq!(api(status, body).sonarr_message().as_deref(), said);
             }
-            assert_eq!(api(500, body).validation_message(), None);
         }
-        assert_eq!(Error::Authentication.validation_message(), None);
+    }
+
+    #[test]
+    fn every_failure_that_carries_an_answer_shows_it() {
+        let answer = |status| ApiError::new(status, r#"{"message": "said"}"#.to_owned());
+        for error in [
+            api(500, r#"{"message": "said"}"#),
+            Error::Authentication(answer(401)),
+            Error::Forbidden(answer(403)),
+            Error::RateLimited {
+                retry_after: Duration::from_secs(1),
+                response: answer(429),
+            },
+            Error::NotFound {
+                kind: "Series",
+                id: "7".to_owned(),
+                response: Some(answer(404)),
+            },
+            Error::CommandFailed {
+                command_id: crate::models::CommandId::try_from(9).unwrap(),
+                message: "said".to_owned(),
+            },
+            Error::PartialBulkDelete {
+                deleted_ids: vec![3],
+                source: Box::new(api(500, r#"{"message": "said"}"#)),
+            },
+        ] {
+            let public = error.public_message();
+            assert!(!public.contains("said"), "{public}");
+            assert_eq!(
+                error.user_message(),
+                format!("{}: said", public.trim_end_matches('.'))
+            );
+        }
+        let silent = Error::NotFound {
+            kind: "Series",
+            id: "7".to_owned(),
+            response: None,
+        };
+        assert_eq!(silent.user_message(), "Series 7 not found.");
     }
 }

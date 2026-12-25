@@ -390,19 +390,19 @@ fn a_closed_stdout_pipe_exits_zero_with_nothing_on_stderr() {
 }
 
 #[test]
-fn a_failed_request_prints_the_public_message_and_its_causes_once() {
+fn a_failed_request_prints_what_sonarr_said_once() {
     let memory = memory();
     memory.respond(
         Method::GET,
         "/api/v3/tag",
         500,
-        json!({"message": "secret body text at http://internal.example"}),
+        json!({"message": "database is locked", "description": "at Foo()"}),
     );
     let run = run_in_memory(&memory, &["sonarr", "tags", "list"]);
     assert_eq!(run.code, ExitCode::FAILURE);
     assert_eq!(
         run.err,
-        "sonarr: Sonarr API request failed with status 500\n"
+        "sonarr: Sonarr API request failed with status 500: database is locked\n"
     );
 }
 

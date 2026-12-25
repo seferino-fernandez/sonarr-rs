@@ -190,6 +190,7 @@ impl Operation for Add {
                 .ok_or_else(|| Error::NotFound {
                     kind: "Series matching",
                     id: format!("{term:?}"),
+                    response: None,
                 })?,
             AddLookup::Tvdb(tvdb_id) => series
                 .lookup(&format!("tvdb:{tvdb_id}"))
@@ -199,6 +200,7 @@ impl Operation for Add {
                 .ok_or_else(|| Error::NotFound {
                     kind: "Series with TVDB id",
                     id: tvdb_id.to_string(),
+                    response: None,
                 })?,
         };
         let request = SeriesAdd::from_lookup(

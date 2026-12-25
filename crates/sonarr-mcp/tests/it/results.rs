@@ -102,20 +102,29 @@ async fn an_oversized_error_is_budgeted_too() {
 }
 
 #[tokio::test]
-async fn an_upstream_validation_failure_carries_its_message_and_no_secret() {
-    let upstream = memory();
-    upstream.respond(
-        Method::POST,
-        "/api/v3/tag",
-        400,
-        json!({"errors": [{"errorMessage": "Path is invalid"}], "apikey": "SECRET"}),
-    );
-    let call = Mcp::over(&upstream)
-        .call("sonarr_add_tag", json!({"label": "x"}))
-        .await;
-    let text = call.error_text();
-    assert!(text.contains("Path is invalid"), "{text}");
-    assert!(!text.contains("SECRET"), "{text}");
+async fn a_failure_carries_sonarrs_message_or_its_whole_answer() {
+    for (status, answer, said) in [
+        (
+            400,
+            json!({"errors": [{"errorMessage": "Path is invalid"}]}),
+            "status 400: Path is invalid",
+        ),
+        (
+            500,
+            json!({"message": "disk full"}),
+            "status 500: disk full",
+        ),
+        (403, json!("blocked"), r#"reverse-proxy rules: "blocked""#),
+        (409, json!({"code": 7}), r#"status 409: {"code":7}"#),
+    ] {
+        let upstream = memory();
+        upstream.respond(Method::POST, "/api/v3/tag", status, answer);
+        let call = Mcp::over(&upstream)
+            .call("sonarr_add_tag", json!({"label": "x"}))
+            .await;
+        let text = call.error_text();
+        assert!(text.contains(said), "{text}");
+    }
 }
 
 #[tokio::test]

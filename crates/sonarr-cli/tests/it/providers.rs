@@ -151,7 +151,7 @@ fn series_rename_preview_404_reports_not_found() {
         .args(["series", "rename-preview", "--series-id", "999"])
         .assert()
         .failure()
-        .stderr(contains("Series 999 not found."));
+        .stderr(contains("Series 999 not found: NotFound"));
 }
 
 #[test]

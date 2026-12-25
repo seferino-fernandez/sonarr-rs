@@ -307,7 +307,7 @@ async fn api_error_body_is_surfaced() {
 
     let err = client_for(&memory).series().get(id(9)).await.unwrap_err();
     assert_eq!(err.to_string(), "Series 9 not found.");
-    assert!(matches!(err, Error::NotFound { kind: "Series", ref id } if id == "9"));
+    assert!(matches!(err, Error::NotFound { kind: "Series", ref id, .. } if id == "9"));
 }
 
 #[tokio::test]
@@ -1563,7 +1563,7 @@ async fn test_all_429_maps_to_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == std::time::Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == std::time::Duration::from_secs(7)
         ),
         "expected RateLimited, got {err:?}"
     );

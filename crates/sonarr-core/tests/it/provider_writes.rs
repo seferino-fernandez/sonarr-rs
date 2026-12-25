@@ -410,7 +410,7 @@ macro_rules! provider_write_tests {
                     .unwrap_err();
                 assert_eq!(calls(&memory), [call(Method::GET, ITEM)]);
                 match err {
-                    Error::NotFound { kind, id } => {
+                    Error::NotFound { kind, id, .. } => {
                         assert_eq!(id, "5");
                         let expected = match $path {
                             "indexer" => "Indexer",

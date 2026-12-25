@@ -87,8 +87,8 @@ impl CliError {
                     .map(AsRef::as_ref)
             });
             let text = match core {
-                // A core error's own text can quote a response body.
-                Some(core) => core_text(core),
+                // A core error's own text shows a response body less readably.
+                Some(core) => core.user_message(),
                 None => cause.to_string(),
             };
             // A message that already embeds its cause's text is not repeated.
@@ -108,22 +108,11 @@ impl CliError {
     }
 }
 
-/// The public message of `error`, then why Sonarr rejected the request when it
-/// said so.
-fn core_text(error: &sonarr_core::Error) -> String {
-    let mut text = error.public_message().into_owned();
-    if let Some(reason) = error.validation_message() {
-        text.push_str(": ");
-        text.push_str(&reason);
-    }
-    text
-}
-
 impl fmt::Display for CliError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Usage(message) | Self::CheckFailed { summary: message } => f.write_str(message),
-            Self::Core(error) => f.write_str(&core_text(error)),
+            Self::Core(error) => f.write_str(&error.user_message()),
             Self::Input {
                 source_name,
                 reason,
@@ -220,7 +209,7 @@ mod tests {
     fn exit_codes_follow_the_failure_kind() {
         let cases = [
             (CliError::Usage("bad".into()), 2),
-            (CliError::Core(sonarr_core::Error::Authentication), 1),
+            (CliError::Core(sonarr_core::testing::api_error(401, "")), 1),
             (CliError::input("stdin", "not JSON"), 1),
             (
                 CliError::CheckFailed {
@@ -254,7 +243,7 @@ mod tests {
     }
 
     #[test]
-    fn a_rejection_shows_sonarrs_reason_and_nothing_else_of_the_body() {
+    fn a_rejection_shows_the_reason_in_sonarrs_answer() {
         let body = r#"[{"propertyName": "Path", "errorMessage": "Path is invalid at http://x/?apikey=hunter2", "attemptedValue": "SENTINEL"}]"#;
         let rejected = || sonarr_core::testing::api_error(400, body);
         let reason = "Sonarr API request failed with status 400: Path is invalid at http://x/?apikey=hunter2";
@@ -266,10 +255,11 @@ mod tests {
             deleted_ids: vec![1],
             source: Box::new(rejected()),
         });
-        let partial = reported(&partial);
-        assert!(
-            partial.contains(&format!("  caused by: {reason}\n")),
-            "{partial}"
+        assert_eq!(
+            reported(&partial),
+            format!(
+                "sonarr: bulk delete failed after deleting ids [1]: {reason}\n  hint: Sonarr may have applied the change; check its state before retrying\n"
+            )
         );
     }
 
@@ -286,13 +276,13 @@ mod tests {
     fn a_cause_already_in_the_message_is_not_repeated() {
         let error = CliError::Core(sonarr_core::Error::PartialBulkDelete {
             deleted_ids: vec![1],
-            source: Box::new(sonarr_core::Error::Forbidden),
+            source: Box::new(sonarr_core::testing::api_error(403, "")),
         });
         assert_eq!(
             reported(&error),
             format!(
                 "sonarr: bulk delete failed after deleting ids [1]: {}\n  hint: Sonarr may have applied the change; check its state before retrying\n",
-                sonarr_core::Error::Forbidden
+                sonarr_core::testing::api_error(403, "")
             )
         );
     }

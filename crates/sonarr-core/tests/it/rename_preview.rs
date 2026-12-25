@@ -84,7 +84,7 @@ async fn series_rename_preview_maps_unknown_series_to_api_404() {
         .await
         .unwrap_err();
     assert_previewed(&memory, &[("seriesId", "999")]);
-    let Error::NotFound { kind, id } = err else {
+    let Error::NotFound { kind, id, .. } = err else {
         panic!("expected Error::NotFound, got {err:?}");
     };
     assert_eq!(kind, "Series");

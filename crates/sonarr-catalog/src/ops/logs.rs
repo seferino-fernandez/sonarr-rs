@@ -122,6 +122,7 @@ async fn read(
             .ok_or_else(|| Error::NotFound {
                 kind,
                 id: "(newest)".to_owned(),
+                response: None,
             })?
             .to_owned()
     };

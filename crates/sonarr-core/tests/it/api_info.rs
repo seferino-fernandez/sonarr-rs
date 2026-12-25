@@ -77,7 +77,7 @@ async fn api_info_maps_429_to_rate_limited_with_retry_after() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == Duration::from_secs(7)
+            Error::RateLimited { retry_after, .. } if retry_after == Duration::from_secs(7)
         ),
         "{err:?}"
     );
@@ -231,7 +231,7 @@ async fn server_info_propagates_401_and_does_not_cache_it() {
     let client = client_for(&memory);
     for _ in 0..2 {
         let err = client.system().server_info().await.unwrap_err();
-        assert!(matches!(err, Error::Authentication), "{err:?}");
+        assert!(matches!(err, Error::Authentication(_)), "{err:?}");
     }
     assert_eq!(paths(&memory), ["/api", "/api"]);
 }
@@ -254,7 +254,7 @@ async fn server_info_propagates_429_as_rate_limited() {
     assert!(
         matches!(
             err,
-            Error::RateLimited { retry_after } if retry_after == Duration::from_secs(12)
+            Error::RateLimited { retry_after, .. } if retry_after == Duration::from_secs(12)
         ),
         "{err:?}"
     );

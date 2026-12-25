@@ -20,7 +20,7 @@ macro_rules! by_id {
                 if status == 404 {
                     assert!(error.is_not_found());
                     assert_eq!(error.to_string(), concat!($kind, " 5 not found."));
-                    assert!(matches!(error, Error::NotFound { kind: $kind, ref id } if id == "5"), "{error:?}");
+                    assert!(matches!(error, Error::NotFound { kind: $kind, ref id, .. } if id == "5"), "{error:?}");
                 } else {
                     assert!(!error.is_not_found());
                     assert!(matches!(error, Error::Api(ref api) if api.status() == 500 && api.message() == "server body"), "{error:?}");
@@ -174,7 +174,7 @@ macro_rules! provider_post_404 {
                 (Method::GET, concat!("/api/v3/", $segment, "/5").to_owned()),
                 (Method::POST, concat!("/api/v3/", $segment, "/test").to_owned()),
             ]);
-            assert!(matches!(error, Error::NotFound { kind: $kind, ref id } if id == "5"), "{error:?}");
+            assert!(matches!(error, Error::NotFound { kind: $kind, ref id, .. } if id == "5"), "{error:?}");
         }
     };
 }
