@@ -641,14 +641,6 @@ fn indexers_create_force_save_shows_the_returned_indexer_as_sent() {
 #[test]
 fn notifications_update_sends_the_mask_and_shows_the_returned_notification_as_sent() {
     let memory = memory();
-    // A masked update first fetches the stored notification, to check that the
-    // kept secret's other settings are unchanged.
-    memory.respond(
-        Method::GET,
-        "/api/v3/{kind}/{id}",
-        200,
-        notification_with_secret(),
-    );
     memory.respond(
         Method::PUT,
         "/api/v3/{kind}/{id}",
@@ -673,12 +665,8 @@ fn notifications_update_sends_the_mask_and_shows_the_returned_notification_as_se
         stdout.contains("visible-user-key"),
         "visible field missing: {stdout}"
     );
-    assert_eq!(
-        sent(&memory),
-        ["GET /api/v3/notification/4", "PUT /api/v3/notification/4"]
-    );
-    let requests = memory.requests();
-    let put = &requests[1];
+    let put = &only_request(&memory);
+    assert_eq!(put.path, "/api/v3/notification/4");
     assert!(
         !put.query.iter().any(|(name, _)| name == "forceSave"),
         "{:?}",

@@ -5,11 +5,7 @@ use std::fmt::{self, Debug};
 use std::marker::PhantomData;
 
 use super::test_results::{fill_names, provider_test, provider_test_all};
-use super::write_guard::{
-    provider_has_masked_field, refuse_case_variant_provider_keys,
-    refuse_exact_provider_keys_in_extra, refuse_masked_provider_secret_with_changed_settings,
-    reject_masked_fields,
-};
+use super::write_guard::reject_masked_fields;
 use super::{
     BulkProviderKind, ProviderKind, ProviderResource, ProviderTestAllResult, ProviderTestResult,
 };
@@ -138,33 +134,16 @@ impl<K: ProviderKind> Providers<'_, K> {
     /// [`ForceSave::Yes`](models::ForceSave::Yes), `forceSave=true` is sent;
     /// otherwise the parameter is omitted.
     ///
-    /// Field values are sent as given. Sonarr returns `********` in place of a
-    /// `password` or `apiKey` value and keeps the stored secret when that mask
-    /// is sent back, so a fetched provider can be edited and resubmitted.
-    ///
-    /// When a field holds the mask, the stored provider is fetched first. A
-    /// masked field the stored provider marks `password` or `apiKey` keeps its
-    /// secret, and the update is then refused unless `implementation`,
-    /// `configContract` and every other `fields[]` value match the stored
-    /// ones, so a stored secret is never sent to a changed destination.
-    /// Top-level settings such as `name`, `enable`, `priority` and `tags` may
-    /// change alongside a masked secret.
+    /// The resource is sent as given, in one request. Sonarr returns
+    /// `********` in place of a `password` or `apiKey` value and keeps the
+    /// stored secret when that mask is sent back, so a fetched provider can be
+    /// edited and resubmitted. Sonarr then uses the kept secret with whatever
+    /// else the update changes, a new host or URL included.
     ///
     /// # Errors
     ///
-    /// See [errors](crate#errors). Returns [`Error::InvalidInput`] when the resource has no required `id`.
-    /// Returns [`Error::InvalidInput`] without sending a request when the body spells `id`, `fields`,
-    /// `implementation`, `configContract` or a field's `name`, `value` or
-    /// `privacy` in another letter case, which Sonarr would bind unchecked; or
-    /// when the resource's `extra` map holds `id`, `fields`, `implementation`
-    /// or `configContract`, or a field's `extra` holds `name`, `value` or
-    /// `privacy`, spelled exactly, which would send a second copy of that typed
-    /// field. Those messages name each such key, an `extra` key with its
-    /// location such as `extra.id` or `fields[0].extra.value`, but no values.
-    /// Returns [`Error::InvalidInput`] without sending the update when
-    /// a masked secret is kept while another setting changed (after the GET of the
-    /// stored provider); that message names the secret fields and changed keys
-    /// but no values. Returns
+    /// See [errors](crate#errors). Returns [`Error::InvalidInput`] without
+    /// sending a request when the resource has no `id`, and
     /// [`Error::NotFound`](crate::Error::NotFound) for an unknown id.
     /// Sonarr's HTTP 400 validation-failure array is returned as the raw body.
     pub async fn update(
@@ -173,7 +152,6 @@ impl<K: ProviderKind> Providers<'_, K> {
         force_save: models::ForceSave,
     ) -> Result<K::Resource> {
         let id = require_id(resource.id(), K::NOUN)?;
-        refuse_masked_provider_secret_update(&resource, || self.get(id)).await?;
         let query = Query::default().opt("forceSave", force_save.is_yes().then_some(true));
         self.client
             .call(
@@ -271,22 +249,4 @@ impl<K: BulkProviderKind> Providers<'_, K> {
             .await
             .map(drop)
     }
-}
-
-/// Checks exact extra collisions, then case variants, before fetching only for a mask.
-async fn refuse_masked_provider_secret_update<R, F>(
-    outgoing: &R,
-    stored: impl FnOnce() -> F,
-) -> Result<()>
-where
-    R: ProviderResource,
-    F: Future<Output = Result<R>>,
-{
-    refuse_exact_provider_keys_in_extra(outgoing.extra(), outgoing.fields())?;
-    refuse_case_variant_provider_keys(outgoing)?;
-    if !provider_has_masked_field(outgoing) {
-        return Ok(());
-    }
-    let stored = stored().await?;
-    refuse_masked_provider_secret_with_changed_settings(outgoing, &stored)
 }
