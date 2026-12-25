@@ -265,8 +265,10 @@ summary! {
         /// Id of the series the download is for.
         series_id: models::LinkedId<models::SeriesId>,
         /// The download's total size, in bytes.
+        #[serde(serialize_with = "models::serialize_decimal")]
         size: f64,
         /// The number of bytes still left to download.
+        #[serde(serialize_with = "models::serialize_decimal")]
         sizeleft: f64,
         /// How much time remains, as reported by the download client.
         timeleft: String,
@@ -337,6 +339,7 @@ summary! {
         /// The release's size, in bytes.
         size: i64,
         /// The release's age, in hours since it was published.
+        #[serde(serialize_with = "models::serialize_decimal")]
         age_hours: f64,
         /// The number of torrent seeders, if known.
         seeders: i32,
@@ -514,10 +517,13 @@ summary! {
         /// The quality's weight, used to order qualities from worst to best.
         weight: i32,
         /// The minimum file size allowed for this quality.
+        #[serde(serialize_with = "models::serialize_decimal")]
         min_size: f64,
         /// The maximum file size allowed for this quality.
+        #[serde(serialize_with = "models::serialize_decimal")]
         max_size: f64,
         /// The preferred file size for this quality.
+        #[serde(serialize_with = "models::serialize_decimal")]
         preferred_size: f64,
     }
 }

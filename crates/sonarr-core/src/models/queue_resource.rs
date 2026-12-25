@@ -30,6 +30,7 @@ pub struct QueueResource {
     /// The download's total custom format score.
     pub custom_format_score: Option<i32>,
     /// The download's total size, in bytes.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub size: Option<f64>,
     /// The download's title.
     pub title: Option<String>,
@@ -63,6 +64,7 @@ pub struct QueueResource {
     /// Whether the episode already has a file on disk.
     pub episode_has_file: Option<bool>,
     /// The number of bytes still left to download.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub sizeleft: Option<f64>,
     /// How much time remains, as reported by the download client.
     pub timeleft: Option<String>,

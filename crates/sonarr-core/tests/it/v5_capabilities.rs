@@ -617,7 +617,7 @@ fn approved_release() -> serde_json::Value {
             "size": 1_500_000_000_i64,
             "age": 2,
             "ageHours": 50.5,
-            "ageMinutes": 3030.0,
+            "ageMinutes": 3030,
             "seeders": 42,
             "leechers": null,
             "publishDate": "2026-11-04T10:00:00Z",
@@ -661,7 +661,7 @@ fn rejected_release() -> serde_json::Value {
             "size": 700_000_000_i64,
             "age": 0,
             "ageHours": 1.25,
-            "ageMinutes": 75.0,
+            "ageMinutes": 75,
             "seeders": null,
             "publishDate": "2026-11-06T08:45:00Z",
             "indexerFlags": 0

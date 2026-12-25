@@ -203,7 +203,7 @@ fn media_management_develop_fields_round_trip() {
         "media_management_config",
         json!({
             "seasonPackUpgrade": "threshold",
-            "seasonPackUpgradeThreshold": 75.0,
+            "seasonPackUpgradeThreshold": 75,
             "skipFreeSpaceCheckWhenGrabbing": true,
             "userRejectedExtensions": ".exe,.lnk"
         }),
@@ -311,7 +311,7 @@ fn release_profile_develop_fields_round_trip() {
 fn quality_profile_quality_item_develop_fields_round_trip() {
     let sample = with(
         quality_profile_item(),
-        json!({ "minSize": 4.5, "maxSize": 1000.0, "preferredSize": null }),
+        json!({ "minSize": 4.5, "maxSize": 1000, "preferredSize": null }),
     );
     let item: models::QualityProfileQualityItemResource =
         assert_keys_round_trip(&sample, &["minSize", "maxSize", "preferredSize"]);

@@ -61,9 +61,9 @@ exit 0
     },
     "title": "SDTV",
     "weight": 1,
-    "minSize": 0.0,
-    "maxSize": 100.0,
-    "preferredSize": 95.0
+    "minSize": 0,
+    "maxSize": 100,
+    "preferredSize": 95
   },
   {
     "id": 2,
@@ -75,8 +75,8 @@ exit 0
     },
     "title": "HDTV-720p",
     "weight": 6,
-    "minSize": 3.0,
-    "preferredSize": 120.0
+    "minSize": 3,
+    "preferredSize": 120
   }
 ]
 ␄

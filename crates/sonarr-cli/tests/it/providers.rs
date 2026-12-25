@@ -545,7 +545,7 @@ fn quality_definitions_update_renders_the_put_reply_without_a_refetch() {
     let memory = memory();
     let definitions = json!([
         {"id": 1, "quality": {"id": 1, "name": "SDTV", "source": "television", "resolution": 480},
-         "title": "SDTV", "weight": 2, "minSize": 2.0, "maxSize": 100.0, "preferredSize": 95.0}
+         "title": "SDTV", "weight": 2, "minSize": 2, "maxSize": 100, "preferredSize": 95}
     ]);
     // Sonarr answers with every definition after the update, not only the ones sent.
     memory.respond(
@@ -554,9 +554,9 @@ fn quality_definitions_update_renders_the_put_reply_without_a_refetch() {
         202,
         json!([
             {"id": 1, "quality": {"id": 1, "name": "SDTV", "source": "television", "resolution": 480},
-             "title": "SDTV", "weight": 2, "minSize": 2.0, "maxSize": 100.0, "preferredSize": 95.0},
+             "title": "SDTV", "weight": 2, "minSize": 2, "maxSize": 100, "preferredSize": 95},
             {"id": 2, "quality": {"id": 4, "name": "HDTV-720p", "source": "television", "resolution": 720},
-             "title": "HDTV-720p", "weight": 6, "minSize": 3.0, "maxSize": 125.0, "preferredSize": 120.0}
+             "title": "HDTV-720p", "weight": 6, "minSize": 3, "maxSize": 125, "preferredSize": 120}
         ]),
     );
 

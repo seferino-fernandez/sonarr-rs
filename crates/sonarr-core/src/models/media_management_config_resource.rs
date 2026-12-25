@@ -62,6 +62,7 @@ pub struct MediaManagementConfigResource {
     pub season_pack_upgrade: Option<models::SeasonPackUpgradeType>,
     /// The threshold a season pack must meet when
     /// [`season_pack_upgrade`](Self::season_pack_upgrade) is `threshold`.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub season_pack_upgrade_threshold: Option<f64>,
     /// Whether to skip the free disk space check before grabbing a release.
     pub skip_free_space_check_when_grabbing: Option<bool>,

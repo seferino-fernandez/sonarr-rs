@@ -43,9 +43,9 @@ exit 0
   },
   "title": "SDTV",
   "weight": 1,
-  "minSize": 0.0,
-  "maxSize": 100.0,
-  "preferredSize": 95.0
+  "minSize": 0,
+  "maxSize": 100,
+  "preferredSize": 95
 }
 ␄
 --- stderr

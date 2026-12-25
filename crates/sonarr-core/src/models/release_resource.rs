@@ -21,8 +21,10 @@ pub struct ReleaseResource {
     /// The release's age, in days since it was published.
     pub age: Option<i32>,
     /// The release's age, in hours since it was published.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub age_hours: Option<f64>,
     /// The release's age, in minutes since it was published.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub age_minutes: Option<f64>,
     /// The release's size, in bytes.
     pub size: Option<i64>,

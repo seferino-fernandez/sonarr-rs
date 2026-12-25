@@ -1,6 +1,7 @@
 //! Integration tests for the Sonarr client.
 
 mod api_info;
+mod as_sent;
 mod auto_tagging;
 mod bulk_update;
 mod command_run;

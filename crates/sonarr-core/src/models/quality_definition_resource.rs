@@ -19,10 +19,13 @@ pub struct QualityDefinitionResource {
     /// The quality's weight, used to order qualities from worst to best.
     pub weight: Option<i32>,
     /// The minimum file size allowed for this quality.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub min_size: Option<f64>,
     /// The maximum file size allowed for this quality.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub max_size: Option<f64>,
     /// The preferred file size for this quality.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub preferred_size: Option<f64>,
     /// Server fields this model doesn't type, kept so a GET then PUT round trip
     /// doesn't drop them. Serialized back as top-level keys of this object.

@@ -14,6 +14,7 @@ pub struct MediaInfoResource {
     /// The audio stream's bitrate.
     pub audio_bitrate: Option<i64>,
     /// The number of audio channels.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub audio_channels: Option<f64>,
     /// The audio codec name.
     pub audio_codec: Option<String>,
@@ -28,6 +29,7 @@ pub struct MediaInfoResource {
     /// The video codec name.
     pub video_codec: Option<String>,
     /// The video's frame rate, in frames per second.
+    #[serde(serialize_with = "models::serialize_decimal")]
     pub video_fps: Option<f64>,
     /// The video's dynamic range.
     pub video_dynamic_range: Option<String>,

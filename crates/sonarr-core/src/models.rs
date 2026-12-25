@@ -12,6 +12,9 @@ mod wire_enum;
 #[cfg(feature = "v5")]
 pub mod v5;
 
+mod decimal;
+pub use self::decimal::serialize_decimal;
+pub(crate) use self::decimal::{serialize_decimals, serialize_rating};
 mod flags;
 pub use self::flags::{
     AddImportListExclusion, Blocklist, DeleteFiles, ForceSave, ForceTest, RemoveFromClient,

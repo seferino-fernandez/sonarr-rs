@@ -95,7 +95,7 @@ exit 0
         "releaseGroups": [
           "NTb"
         ],
-        "percentOfEpisodes": 100.0
+        "percentOfEpisodes": 100
       }
     }
   ],
@@ -138,7 +138,7 @@ exit 0
     "releaseGroups": [
       "NTb"
     ],
-    "percentOfEpisodes": 100.0
+    "percentOfEpisodes": 100
   },
   "languageProfileId": 1
 }
